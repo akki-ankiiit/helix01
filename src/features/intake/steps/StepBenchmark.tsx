@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Check, FileUp, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { Check, FileUp, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { BENCHMARKS } from '@/data/benchmarks';
 import { PROP } from '@/data/properties';
@@ -47,12 +47,12 @@ export function ExtractionReview({ bm, animate = true }: { bm: Benchmark; animat
             <td className="td mono text-right text-xs text-ink3">{v.page ? `p.${v.page}` : '—'}</td>
             <td className="td">{v.confidence !== undefined && <ConfidenceMeter value={v.confidence} />}</td>
             <td className="td">
-              <div className="flex gap-1 text-ink3">
-                <button className="rounded p-0.5 hover:bg-surface2 hover:text-pass" title="Accept">
-                  <Check size={13} />
+              <div className="flex gap-1">
+                <button className="btn btn-ghost btn-sm btn-icon" title="Accept" aria-label="Accept">
+                  <Check size={16} />
                 </button>
-                <button className="rounded p-0.5 hover:bg-surface2 hover:text-ink" title="Edit">
-                  <Pencil size={13} />
+                <button className="btn btn-ghost btn-sm btn-icon" title="Edit" aria-label="Edit">
+                  <Pencil size={16} />
                 </button>
               </div>
             </td>
@@ -149,7 +149,7 @@ function Upload() {
           { t: 'step', index: 3, status: 'running' },
           { t: 'handoff', to: 'benchmark', note: 'Values extracted. Compare them with the brief.' },
           { t: 'tool', name: 'compare_values', args: `values=${bm.values.length}`, result: 'tagged TDS / MSDS / lab', ms: 600 },
-          { t: 'effect', run: () => useProjects.getState().setDraft('benchmarks', [...useProjects.getState().draft.benchmarks, bm].slice(0, 3), { by: 'helix', agent: 'benchmark', confidence: 0.88, reason: `Extracted by Iris from ${name}, compared by Echo` }) },
+          { t: 'effect', run: () => useProjects.getState().setDraft('benchmarks', [...useProjects.getState().draft.benchmarks, bm].slice(0, 3), { by: 'helix', agent: 'benchmark', confidence: 0.88, reason: `Extracted by Curie from ${name}, compared by Lavoisier` }) },
           { t: 'step', index: 3, status: 'done' },
           { t: 'done', summary: `${bm.values.length} values extracted — review below` },
         ],
@@ -170,13 +170,12 @@ function Upload() {
           if (f) start(f.name);
         }}
         onClick={() => ref.current?.click()}
-        className={cn('flex h-28 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed text-sm text-ink2', drag ? 'border-accent bg-accent-soft' : 'border-line hover:border-ink3')}
+        className={cn('flex h-28 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed text-sm text-ink2', drag ? 'border-accent bg-accent-soft' : 'border-line hover:border-ink3')}
       >
-        <FileUp size={18} />
+        <FileUp size={16} />
         Drop a TDS PDF here or click to choose
-        <span className="text-2xs text-ink3">or</span>
-        <button onClick={(e) => (e.stopPropagation(), start('competitor-tds-sample.pdf'))} className="text-xs font-medium text-accent">
-          use a sample TDS
+        <button onClick={(e) => (e.stopPropagation(), start('competitor-tds-sample.pdf'))} className="btn btn-ghost btn-sm">
+          Use a sample TDS
         </button>
         <input ref={ref} type="file" accept="application/pdf" className="hidden" onChange={(e) => e.target.files?.[0] && start(e.target.files[0].name)} />
       </div>
@@ -204,7 +203,7 @@ function OwnValues() {
   };
   return (
     <div className="space-y-2">
-      <table className="w-full overflow-hidden rounded-lg border border-line">
+      <table className="w-full overflow-hidden rounded-xl border border-line">
         <thead>
           <tr>
             <th className="th">Property</th>
@@ -230,8 +229,8 @@ function OwnValues() {
               </td>
               <td className="td text-xs text-ink3">{PROP[r.propertyId]?.unit}</td>
               <td className="td">
-                <button onClick={() => setRows(rows.filter((_, k) => k !== i))} className="text-ink3 hover:text-fail">
-                  <Trash2 size={13} />
+                <button onClick={() => setRows(rows.filter((_, k) => k !== i))} className="btn btn-ghost btn-sm btn-icon" aria-label="Remove row">
+                  <Trash2 size={16} />
                 </button>
               </td>
             </tr>
@@ -239,10 +238,10 @@ function OwnValues() {
         </tbody>
       </table>
       <div className="flex gap-2">
-        <Button size="sm" variant="ghost" onClick={() => setRows([...rows, { propertyId: s.targets[0].propertyId, value: '' }])}>
-          <Plus size={13} /> Add row
+        <Button size="sm" variant="secondary" onClick={() => setRows([...rows, { propertyId: s.targets[0].propertyId, value: '' }])}>
+          <Plus size={16} /> Add row
         </Button>
-        <Button size="sm" onClick={save} disabled={!rows.some((r) => r.value)}>
+        <Button size="sm" variant="primary" onClick={save} disabled={!rows.some((r) => r.value)}>
           Save as benchmark
         </Button>
       </div>
@@ -258,8 +257,8 @@ export function StepBenchmark() {
 
   if (mode === 'non-scientist') {
     return (
-      <div className="card space-y-4 p-6" data-ai-path="benchmarks">
-        <h3 className="text-xl font-semibold">Which product do you use or want to match?</h3>
+      <div className="card space-y-4 p-5" data-ai-path="benchmarks">
+        <h3 className="h2">Which product do you use or want to match?</h3>
         <div className="flex flex-wrap gap-2">
           {BENCHMARKS.slice(0, 7).map((b) => (
             <Chip key={b.id} active={d.benchmarks.some((x) => x.id === b.id || x.name.startsWith(b.name))} onClick={() => userSet('benchmarks', [b], 'Benchmark')}>
@@ -269,12 +268,12 @@ export function StepBenchmark() {
         </div>
         {d.benchmarks[0] && (
           <p className="flex items-center gap-2 text-sm text-ink2">
-            <AgentBot id="benchmark" preset="micro" placement="bm-plain" /> Matching <b className="text-ink">{d.benchmarks[0].name}</b> — Echo will make sure yours grips and lasts at least as well.
+            <AgentBot id="benchmark" as="tile" size={24} placement="bm-plain" /> Matching <span className="font-medium text-ink">{d.benchmarks[0].name}</span>
           </p>
         )}
-        <button onClick={() => userSet('benchmarks', [], 'Benchmark')} className="text-sm text-ink3 underline-offset-2 hover:underline">
-          Skip — this is optional
-        </button>
+        <Button variant="ghost" size="sm" onClick={() => userSet('benchmarks', [], 'Benchmark')}>
+          Skip
+        </Button>
       </div>
     );
   }
@@ -283,11 +282,11 @@ export function StepBenchmark() {
     <div className="space-y-4" data-ai-path="benchmarks">
       {created && (
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="card overflow-hidden">
-          <div className="flex items-center gap-2 border-b border-line px-3 py-2">
-            <span className="text-sm font-semibold">{created.name}</span>
-            <span className="ml-auto flex items-center gap-3 text-2xs text-ink3">
-              <AgentTag id="reader" placement="bm-review" prefix="Extracted by" title={false} />
-              <AgentTag id="benchmark" placement="bm-review" prefix="compared by" title={false} />
+          <div className="flex items-center gap-2 border-b border-line px-5 py-4">
+            <span className="text-sm font-medium">{created.name}</span>
+            <span className="ml-auto flex items-center gap-3 text-xs text-ink3">
+              <AgentTag id="reader" placement="bm-review" prefix="Extracted by" iconOnly size={24} />
+              <AgentTag id="benchmark" placement="bm-review" prefix="Compared by" iconOnly size={24} />
               <span>· {created.values.length} values</span>
             </span>
           </div>
@@ -312,10 +311,12 @@ export function StepBenchmark() {
       {d.benchmarks.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {d.benchmarks.map((b, i) => (
-            <span key={b.id} className="flex items-center gap-1.5 rounded-md border border-line bg-surface px-2 py-1 text-xs">
-              <span className="mono font-semibold text-accent">{String.fromCharCode(65 + i)}</span> {b.name}
-              <button onClick={() => userSet('benchmarks', d.benchmarks.filter((x) => x.id !== b.id), 'Benchmarks')} className="text-ink3 hover:text-fail">
-                ×
+            <span key={b.id} className="inline-flex items-center gap-1">
+              <Tag>
+                <span className="mono text-accent">{String.fromCharCode(65 + i)}</span> {b.name}
+              </Tag>
+              <button onClick={() => userSet('benchmarks', d.benchmarks.filter((x) => x.id !== b.id), 'Benchmarks')} className="btn btn-ghost btn-sm btn-icon" aria-label={`Remove ${b.name}`}>
+                <X size={16} />
               </button>
             </span>
           ))}

@@ -30,14 +30,14 @@ export function Tooltip({ tip, width }: { tip: TipData | null; width: number }) 
   const t = shown.trial;
   const q = shown.suggestion;
   return (
-    <div role="tooltip" className="pointer-events-none absolute z-30 w-max max-w-[300px] rounded-lg bg-[#0E1116] px-3 py-2 text-[12px] leading-5 text-white shadow-pop" style={style}>
+    <div role="tooltip" className="pointer-events-none absolute z-30 w-max max-w-[300px] rounded-lg bg-ink px-3 py-2 text-xs leading-5 text-bg shadow-pop" style={style}>
       <div className="flex items-center gap-2">
-        <b className="font-semibold">{q ? 'Q Suggestion' : t?.name}</b>
-        {shown.best && <span className="rounded bg-[#F59E0B] px-1 text-[10px] font-semibold text-[#0E1116]">★ Best</span>}
-        {t?.status === 'pending' && <span className="rounded border border-white/30 px-1 text-[10px]">Pending</span>}
-        {t?.status === 'failed' && <span className="rounded bg-white/15 px-1 text-[10px]">Failed</span>}
+        <b className="font-medium">{q ? 'Q Suggestion' : t?.name}</b>
+        {shown.best && <span className="chip bg-[var(--borderline-soft)] text-borderline">★ Best</span>}
+        {t?.status === 'pending' && <span className="rounded border border-white/30 px-1 text-xs">Pending</span>}
+        {t?.status === 'failed' && <span className="rounded bg-white/15 px-1 text-xs">Failed</span>}
       </div>
-      {q && <div className="text-[11px] text-white/60">next trial proposed by Delta</div>}
+      {q && <div className="text-xs text-white/60">next trial proposed by Dalton</div>}
       {shown.lines.map((l) => (
         <div key={l.name} className="flex justify-between gap-4">
           <span className="text-white/70">{middleEllipsis(l.name, 28)}:</span>
@@ -49,13 +49,13 @@ export function Tooltip({ tip, width }: { tip: TipData | null; width: number }) 
           {e}
         </div>
       ))}
-      {q && shown.ei !== undefined && <div className="mono text-[11px] text-white/70">Expected improvement {fmt(shown.ei)}</div>}
+      {q && shown.ei !== undefined && <div className="mono text-xs text-white/70">Expected improvement {fmt(shown.ei)}</div>}
       {t && (
-        <div className="mt-0.5 text-[11px] text-white/50">
+        <div className="mt-0.5 text-xs text-white/50">
           Iteration {t.iteration} · by {t.createdBy.kind === 'agent' ? agentName(t.createdBy.id as AgentId) : t.createdBy.id}
         </div>
       )}
-      <div className="text-[11px] text-white/40">{q ? 'Click for “Why here?”' : 'Click to pin'}</div>
+      <div className="text-xs text-white/40">{q ? 'Click for “Why here?”' : 'Click to pin'}</div>
     </div>
   );
 }

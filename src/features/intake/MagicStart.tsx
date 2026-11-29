@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { ArrowRight, FastForward, FileUp, ListOrdered } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { HelixOrb } from '@/components/ai/HelixOrb';
@@ -28,8 +28,8 @@ function CrewSeat({ id, phase, wokeAt, now }: { id: AgentId; phase: 'rest' | 'li
       className={cn('flex w-[84px] flex-col items-center', phase === 'lineup' && !inPlan && 'pointer-events-none')}
     >
       <AgentBot id={id} preset="hero" placement="magic-crew" size={48} status={status} />
-      <span className={cn('mt-1 text-[10px] font-medium leading-3', awake ? 'text-ink' : 'text-ink3')}>{name}</span>
-      <span className="mt-0.5 h-8 w-[80px] text-center text-[10px] leading-[13px] text-ink2">{awake && <TypeText inline text={AGENTS[id].greeting} id={`greet:${id}:${wokeAt}`} />}</span>
+      <span className={cn('mt-1 text-xs font-medium leading-3', awake ? 'text-ink' : 'text-ink3')}>{name}</span>
+      <span className="mt-0.5 h-8 w-[80px] text-center text-xs leading-[13px] text-ink2">{awake && <TypeText inline text={AGENTS[id].greeting} id={`greet:${id}:${wokeAt}`} />}</span>
     </motion.div>
   );
 }
@@ -86,49 +86,24 @@ export function MagicStart({ onSubmit, onStepByStep }: { onSubmit: (input: strin
   const seats = lineup ? [...MAGIC_CREW, ...AGENT_IDS.filter((x) => !MAGIC_CREW.includes(x))] : AGENT_IDS;
 
   return (
-    <div className="agent-grid -mx-4 -mb-14 -mt-6 flex min-h-[calc(100vh-60px)] flex-col items-center justify-start gap-6 px-4 pb-12 pt-16 sm:-mx-6 md:-mt-7 xl:-mx-8">
-      {/* the orb is the mind: it listens while you type */}
-      <div className="relative z-10 flex w-full max-w-md flex-col items-center justify-center">
-        <motion.div layoutId="magic-orb" className="relative z-10">
-          <HelixOrb state={lineup ? 'weaving' : 'listening'} size={lineup ? 96 : 168} speed={lineup ? 1.3 : 1} />
-        </motion.div>
-      </div>
-
-      {/* the crew: resting until you submit, then the agents on this run wake one by one */}
-      <div className="relative z-10 w-full max-w-[1000px]" aria-label={lineup ? 'The crew is joining the run' : 'The crew is resting'}>
-        <motion.div layout className="flex flex-wrap items-start justify-center gap-x-1 gap-y-1">
-          {seats.map((id) => (
-            <CrewSeat key={id} id={id} phase={lineup ? 'lineup' : 'rest'} wokeAt={wokeAt(id)} now={now} />
-          ))}
-        </motion.div>
-        <AnimatePresence>
-          {lineup && (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="mt-2 flex justify-center">
-              <button onClick={() => go(lineup.input, lineup.kind)} className="flex items-center gap-1 rounded px-2 py-1 text-xs font-medium text-accent hover:bg-accent-soft">
-                <FastForward size={12} /> Skip intro <kbd className="mono ml-1 rounded border border-line px-1 text-[10px] text-ink3">Esc</kbd>
-              </button>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-
-      <motion.div animate={{ opacity: lineup ? 0.5 : 1 }} className={cn('relative z-10 mb-8 w-full max-w-[500px] rounded-2xl border border-line bg-surface p-6 shadow-pop md:p-8', lineup && 'pointer-events-none')}>
-        <div className="mb-10 text-center">
-          <div className="eyebrow mb-3 text-[11px] tracking-widest text-accent">Helix Intelligence</div>
-          <h1 className="mb-3 font-display text-4xl font-bold tracking-tighter text-ink">Formulation Agent</h1>
-          <p className="mx-auto max-w-[380px] text-[15px] leading-relaxed text-ink2">Connecting dots, analyzing TDS, and formulating the best possible solutions for your project.</p>
-        </div>
+    <div className="mx-auto flex w-full max-w-[560px] flex-col gap-8 py-4 md:py-8">
+      <motion.div animate={{ opacity: lineup ? 0.5 : 1 }} className={cn('card w-full p-6 md:p-8', lineup && 'pointer-events-none')}>
+        <header className="mb-8">
+          <p className="eyebrow mb-3">New formulation</p>
+          <h1 className="h1">What should we formulate?</h1>
+          <p className="mt-2 max-w-[460px] text-base text-ink2">Paste a link, drop a data sheet or describe it. Helix drafts the brief.</p>
+        </header>
 
         <div className="space-y-6">
           <div>
             <label className="mb-2 block text-sm font-medium text-ink">
-              Project Name <span className="font-normal text-ink3">(Optional)</span>
+              Project name <span className="font-normal text-ink3">· optional</span>
             </label>
-            <input value={projectName} onChange={(e) => setProjectName(e.target.value)} placeholder="e.g. High-strength Tile Adhesive" className="input" />
+            <input value={projectName} onChange={(e) => setProjectName(e.target.value)} placeholder="e.g. High-strength tile adhesive" className="input" />
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-ink">Reference Material</label>
+            <label className="mb-2 block text-sm font-medium text-ink">Source</label>
             <input
               autoFocus
               value={value}
@@ -139,10 +114,10 @@ export function MagicStart({ onSubmit, onStepByStep }: { onSubmit: (input: strin
             />
 
             <div className="mt-4 flex gap-3">
-              <button onClick={() => fileRef.current?.click()} className="flex h-10 flex-1 items-center justify-center gap-2 rounded-lg border border-line bg-surface px-4 text-xs font-medium text-ink2 transition-colors hover:border-accent hover:text-ink">
+              <button onClick={() => fileRef.current?.click()} className="btn btn-md btn-secondary flex-1">
                 <FileUp size={16} /> Upload TDS
               </button>
-              <button onClick={onStepByStep} className="flex h-10 flex-1 items-center justify-center gap-2 rounded-lg border border-line bg-surface px-4 text-xs font-medium text-ink2 transition-colors hover:border-accent hover:text-ink">
+              <button onClick={onStepByStep} className="btn btn-md btn-secondary flex-1">
                 <ListOrdered size={16} /> Manual Start
               </button>
             </div>
@@ -161,12 +136,29 @@ export function MagicStart({ onSubmit, onStepByStep }: { onSubmit: (input: strin
           <button
             onClick={() => submit()}
             disabled={!value.trim() || !!lineup}
-            className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-accent px-4 text-[15px] font-medium text-on-accent transition-colors hover:bg-accent-hover disabled:opacity-50"
+            className="btn btn-lg btn-primary mt-2 w-full"
           >
-            Run Process <ArrowRight size={16} />
+            Start <ArrowRight />
           </button>
         </div>
       </motion.div>
+
+      {lineup && (
+        <div className="w-full" aria-label="The crew is joining the run">
+          <div className="mb-4 flex items-center gap-3">
+            <HelixOrb state="weaving" size={32} speed={1.3} />
+            <span className="text-sm text-ink2">Crew joining the run</span>
+            <button onClick={() => go(lineup.input, lineup.kind)} className="btn btn-ghost btn-sm ml-auto">
+              <FastForward /> Skip <kbd className="mono ml-1 rounded border border-line px-1 text-xs text-ink3">Esc</kbd>
+            </button>
+          </div>
+          <div className="flex flex-wrap items-start gap-x-1 gap-y-1">
+            {seats.map((id) => (
+              <CrewSeat key={id} id={id} phase="lineup" wokeAt={wokeAt(id)} now={now} />
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

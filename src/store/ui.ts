@@ -37,7 +37,7 @@ interface UIState {
 export const useUI = create<UIState>()(
   persist(
     (set) => ({
-      theme: 'light',
+      theme: 'dark',
       mode: 'scientist',
       modeRemembered: false,
       role: 'chemist',
@@ -54,7 +54,7 @@ export const useUI = create<UIState>()(
       autopilot: true,
       showReasoning: true,
       botMotion: 'calm',
-      graphsDataset: 'cream22',
+      graphsDataset: 'project',
       graphsReadOnly: false,
       devStates: {},
       setTheme: (theme) => set({ theme }),
@@ -71,6 +71,12 @@ export const useUI = create<UIState>()(
     }),
     {
       name: 'helix:v1',
+      version: 2,
+      // v1 persisted the global cream fixture as the default for every project; reset it to project-bound data.
+      migrate: (persisted, version) => {
+        const s = persisted as UIState;
+        return version < 2 ? { ...s, graphsDataset: 'project' as const } : s;
+      },
       partialize: (s) => {
         const { askOpen: _a, paletteOpen: _p, devOpen: _d, navOpen: _n, ...rest } = s;
         void _a; void _p; void _d; void _n;
@@ -83,4 +89,9 @@ export const useUI = create<UIState>()(
 export function speedFactor(): number {
   const s = useUI.getState().speed;
   return s === 'instant' ? Infinity : s;
+}
+
+/** Scientist view shows methods, codes, scores and tools; Non-scientist view shows outcomes in plain words. */
+export function useIsScientist(): boolean {
+  return useUI((s) => s.mode === 'scientist');
 }

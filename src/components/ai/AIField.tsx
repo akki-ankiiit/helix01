@@ -50,6 +50,7 @@ export function AIChip({ meta, label, path, onAccept, onChange }: { meta: AIMeta
   const id = metaAgent(meta, path);
   const name = useAgentName(id);
   const user = useUI((s) => s.userName);
+  const sci = useUI((s) => s.mode === 'scientist');
   const low = !edited && (meta.confidence ?? 1) < 0.7;
   return (
     <Popover
@@ -58,14 +59,11 @@ export function AIChip({ meta, label, path, onAccept, onChange }: { meta: AIMeta
       trigger={() => (
         <button
           type="button"
-          className={cn(
-            'inline-flex h-5 items-center gap-1 rounded pl-0.5 pr-1.5 text-[10px] font-semibold transition-colors',
-            edited ? 'bg-surface2 text-ink3' : 'bg-accent-soft text-accent hover:brightness-95',
-          )}
-          title={edited ? 'Edited by you' : `Filled by ${name}`}
+          className="grid h-8 w-8 shrink-0 place-items-center rounded-full transition-colors hover:bg-ink/[0.06] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          title={edited ? 'Edited by you' : `${name} · ${AGENTS[id].title}`}
+          aria-label={edited ? 'Edited by you' : `Filled by ${name}`}
         >
-          {edited ? <HumanAvatar name={user} size={16} /> : <AgentBot id={id} preset="micro" placement={`chip-${path ?? label ?? ''}`} status={low ? 'low-confidence' : 'idle'} size={16} />}
-          {edited ? 'Edited by you' : `Filled by ${name}`}
+          {edited ? <HumanAvatar name={user} size={24} /> : <AgentBot id={id} as="tile" placement={`chip-${path ?? label ?? ''}`} status={low ? 'low-confidence' : 'idle'} size={24} />}
         </button>
       )}
     >
@@ -73,35 +71,32 @@ export function AIChip({ meta, label, path, onAccept, onChange }: { meta: AIMeta
         edited ? (
           <div className="flex items-start gap-2 text-xs text-ink2">
             <HumanAvatar name={user} size={24} />
-            <span>You changed this value. The crew will treat it as a hard requirement.</span>
+            <span>Edited by you</span>
           </div>
         ) : (
           <div className="space-y-2 text-xs">
             <div className="flex items-center gap-2">
-              <AgentBot id={id} preset="compact" placement={`chip-pop-${path ?? label ?? ''}`} status={low ? 'low-confidence' : 'idle'} />
-              <span className="min-w-0">
-                <span className="block font-semibold text-ink">
-                  {name} <span className="font-normal text-ink3">· {AGENTS[id].title}</span>
-                </span>
-                <span className="block text-2xs text-ink3">Filled this value</span>
+              <AgentBot id={id} as="tile" size={28} placement={`chip-pop-${path ?? label ?? ''}`} status={low ? 'low-confidence' : 'idle'} />
+              <span className="min-w-0 font-medium text-ink">
+                {name} <span className="font-normal text-ink3">· {AGENTS[id].title}</span>
               </span>
-              {meta.confidence !== undefined && <ConfidenceMeter value={meta.confidence} className="ml-auto" />}
+              {sci && meta.confidence !== undefined && <ConfidenceMeter value={meta.confidence} className="ml-auto" />}
             </div>
             {meta.source && (
               <div className="text-ink2">
                 from <i className="text-ink">{meta.source}</i>
               </div>
             )}
-            {meta.reason && <div className="text-ink2">Reason: {meta.reason}</div>}
-            <div className="flex flex-wrap gap-1.5 pt-1">
-              <button className="rounded bg-accent px-2 py-1 font-medium text-on-accent" onClick={() => (onAccept?.(), close())}>
+            {meta.reason && <div className="text-ink2">{meta.reason}</div>}
+            <div className="flex flex-wrap gap-2 pt-1">
+              <button className="btn btn-sm btn-primary" onClick={() => (onAccept?.(), close())}>
                 Accept
               </button>
-              <button className="rounded border border-line px-2 py-1" onClick={() => (onChange?.(), close())}>
+              <button className="btn btn-sm btn-secondary" onClick={() => (onChange?.(), close())}>
                 Change
               </button>
               <button
-                className="rounded border border-line px-2 py-1"
+                className="btn btn-sm btn-secondary"
                 onClick={() => {
                   openAskAgent(id, `why did you set ${label ?? 'this field'}?`, [label ?? 'field']);
                   close();
@@ -169,7 +164,7 @@ export function AIField({
         )}
       >
         {pending ? (
-          <div className="flex h-8 items-center gap-2 rounded-md border border-dashed border-line px-2">
+          <div className="flex h-10 items-center gap-2 rounded-md border border-dashed border-line px-3">
             <HelixOrb state="listening" size={20} />
             <div className="skeleton h-3 flex-1" />
           </div>
@@ -183,7 +178,7 @@ export function AIField({
         )}
         {low && <div className="pointer-events-none absolute -bottom-0.5 left-1 right-1 border-b border-dashed border-borderline" />}
       </div>
-      {low && !compact && <span className="text-2xs font-medium text-borderline">Low confidence — please check</span>}
+      {low && !compact && <span className="text-xs font-medium text-borderline">Low confidence</span>}
       {!label && meta && phase !== 'filling' && (
         <span className="absolute -top-2 right-1 z-10">
           <AIChip meta={meta} label={labelText} path={path} onAccept={onAccept} />

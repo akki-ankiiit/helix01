@@ -1,7 +1,7 @@
 import type { OrbState } from '@/components/ai/HelixOrb';
 import type { ResearchData } from '@/data/demo/research';
 
-/** Timeline of the Research preview: 6 Lumen steps, the handoff, then 4 Weave steps (~60 s at 1×). */
+/** Timeline of the Research preview: 6 Boyle steps, the handoff, then 4 Woodward steps (~60 s at 1×). */
 
 export type StepId = 'analyse' | 'identify' | 'strategy' | 'search' | 'cluster' | 'extract' | 'generate' | 'predict' | 'score' | 'rank';
 

@@ -28,7 +28,7 @@ export function rankForAxes(ds: Dataset, importance: { paramId: string; score: n
 
 /**
  * Fits the surrogate in the worker whenever the data changes (debounced 800 ms after the first fit),
- * then importance, the Q Suggestion and Delta's "peak" caption. Delta is `working` while it fits.
+ * then importance, the Q Suggestion and Dalton's "peak" caption. Dalton is `working` while it fits.
  */
 export function useGraphModel(ds: Dataset, enabled: boolean) {
   const set = useGraphsRuntime((s) => s.set);
@@ -65,7 +65,7 @@ export function useGraphModel(ds: Dataset, enabled: boolean) {
           } catch {
             /* no suggestion when the model can't propose one */
           }
-          // Delta's caption: where the primary result peaks over the two leading levers
+          // Dalton's caption: where the primary result peaks over the two leading levers
           const ranked = rankForAxes(ds, importance);
           let peak: Peak | null = null;
           if (ranked.length >= 2) {

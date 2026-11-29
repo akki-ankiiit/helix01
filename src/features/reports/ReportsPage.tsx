@@ -40,19 +40,17 @@ export function ReportsPage() {
 
   return (
     <div className="space-y-4">
-      <SectionTitle title="Reports" sub="Trial sheet, results comparison and final dossier — PDF or Excel." />
-      <div className="grid gap-3 md:grid-cols-3">
+      <SectionTitle title="Reports" />
+      <div className="grid gap-4 md:grid-cols-3">
         {(Object.keys(REPORT_LABEL) as ReportKind[]).map((k) => (
-          <button key={k} onClick={() => setKind(k)} className={cn('card p-4 text-left transition-shadow', kind === k ? 'border-accent shadow-glow' : 'hover:border-ink3')}>
-            <FileText size={18} className="text-accent" />
-            <div className="mt-2 font-semibold">{REPORT_LABEL[k]}</div>
-            <div className="text-xs text-ink2">
-              {k === 'trial-sheet' ? 'Recipes, mixing protocol and test plan for the lab' : k === 'results' ? 'Properties × trials with pass / borderline / fail' : 'Locked recipe, test summary, sources and approvals'}
-            </div>
+          <button key={k} onClick={() => setKind(k)} className={cn('card p-5 text-left transition-shadow', kind === k ? 'border-accent shadow-glow' : 'hover:border-ink3')}>
+            <FileText size={16} className="text-accent" />
+            <div className="mt-2 font-medium">{REPORT_LABEL[k]}</div>
+            <div className="text-xs text-ink2">{k === 'trial-sheet' ? 'Recipes and test plan' : k === 'results' ? 'Results by trial' : 'Final recipe and approvals'}</div>
           </button>
         ))}
       </div>
-      <div className="card flex flex-wrap items-center gap-3 p-4">
+      <div className="card flex flex-wrap items-center gap-4 p-5">
         <Select value={pid} onChange={setPid} options={projects.map((x) => ({ value: x.id, label: x.name }))} className="w-full sm:w-80" />
         <Tabs
           value={fmt}
@@ -67,21 +65,20 @@ export function ReportsPage() {
         </Button>
       </div>
       {kind === 'results' && <ChartGallery />}
-      {!runId && <StateFrame state="empty" agent="scribe" message="Pick a report type and a project — I'll lay it out, fill every table and hand you the file." />}
       {runId && <AgentConsole runId={runId} />}
       {sheets && run?.status === 'done' && (
         <div className="card overflow-hidden">
-          <div className="flex items-center gap-2 border-b border-line px-3 py-2">
-            {fmt === 'xlsx' ? <FileSpreadsheet size={14} className="text-pass" /> : <FileText size={14} className="text-fail" />}
-            <span className="text-sm font-semibold">Preview · {REPORT_LABEL[kind]}</span>
+          <div className="flex items-center gap-2 border-b border-line px-5 py-4">
+            {fmt === 'xlsx' ? <FileSpreadsheet size={16} className="text-pass" /> : <FileText size={16} className="text-fail" />}
+            <span className="text-sm font-medium">Preview · {REPORT_LABEL[kind]}</span>
             <Button size="sm" variant="primary" className="ml-auto" onClick={download}>
-              <Download size={13} /> Download {fmt.toUpperCase()}
+              <Download size={16} /> Download {fmt.toUpperCase()}
             </Button>
           </div>
-          <div className="space-y-4 p-4">
+          <div className="space-y-4 p-5">
             {sheets.map((s) => (
               <div key={s.name}>
-                <div className="label mb-1">{s.name}</div>
+                <div className="eyebrow mb-1">{s.name}</div>
                 <table className="w-full">
                   <tbody>
                     {s.rows.slice(0, 14).map((r, i) => (
@@ -114,22 +111,22 @@ export function ReportsPage() {
 function ChartGallery() {
   const items = useChartSnapshots((s) => s.items);
   const remove = useChartSnapshots((s) => s.remove);
-  if (!items.length) return <p className="text-xs text-ink3">Tip: in Graphs, use ⋯ → Export → Add to report to include charts here.</p>;
+  if (!items.length) return null;
   return (
-    <div className="card p-4">
-      <div className="label mb-2">Charts from Graphs · included in the Results comparison</div>
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+    <div className="card p-5">
+      <div className="eyebrow mb-4">Charts from Graphs</div>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {items.map((c) => (
-          <figure key={c.id} className="rounded-lg border border-line p-2">
-            <img src={c.image} alt={`${c.view} — ${c.axes}`} className="w-full rounded bg-white" />
-            <figcaption className="mt-1 flex items-start gap-2 text-2xs text-ink2">
+          <figure key={c.id} className="rounded-xl border border-line p-4">
+            <img src={c.image} alt={`${c.view} — ${c.axes}`} className="w-full rounded bg-surface" />
+            <figcaption className="mt-1 flex items-start gap-2 text-xs text-ink2">
               <span className="flex-1">
-                <b className="text-ink">{c.view}</b> · {c.axes}
+                <span className="font-medium text-ink">{c.view}</span> · {c.axes}
                 {c.selection ? ` · ${c.selection} selected` : ''}
                 <br />
                 <span className="text-ink3">{c.dataset}</span>
               </span>
-              <button onClick={() => remove(c.id)} className="text-ink3 hover:text-fail">
+              <button onClick={() => remove(c.id)} className="btn btn-ghost btn-sm">
                 Remove
               </button>
             </figcaption>

@@ -7,7 +7,7 @@ import { useProjects } from '@/store/project';
 import { AgentConsole } from '@/components/ai/AgentConsole';
 import { Button } from '@/components/ui/Button';
 import { Drawer, Modal } from '@/components/ui/primitives';
-import { StatusPill, Tag } from '@/components/ui/Pill';
+import { StatusPill } from '@/components/ui/Pill';
 import { StateFrame } from '@/components/ui/StateFrame';
 import { useStageRun } from '@/agent/useAgentRun';
 import { startAnalysis, startResults } from '@/agent/controller';
@@ -40,20 +40,23 @@ function useResultsSync(projectId: string) {
   };
 }
 
+const STATUS_TITLE: Record<string, string> = { pass: 'Meets target', borderline: 'Near target', fail: 'Does not meet target', pending: 'Pending' };
+
 const FAILURE_MODES = ['Adhesive (tile interface)', 'Cohesive in adhesive', 'Cohesive in substrate', 'Tile failure'];
 
 export function ResultCell({ r, onOpen }: { r?: Result; onOpen?: () => void }) {
   if (!r) return <span className="text-ink3">—</span>;
   if (r.status === 'pending')
     return (
-      <button onClick={onOpen} title="Results pending" className="ml-auto flex items-center justify-end gap-1 whitespace-nowrap rounded-[6px] border border-dashed border-line px-2 py-1 text-2xs text-ink2 hover:border-accent">
-        <Clock size={11} /> {r.dueDate ? `Due ${shortDate(r.dueDate)}` : 'Pending'}
+      <button onClick={onOpen} title={r.dueDate ? `Due ${shortDate(r.dueDate)}` : 'Results pending'} className="ml-auto flex h-7 items-center justify-end gap-1.5 rounded-md px-2 text-ink3 hover:bg-surface2 hover:text-ink">
+        <span className="h-1.5 w-1.5 rounded-full border border-current" aria-hidden />
+        <span className="mono text-sm">—</span>
       </button>
     );
   return (
-    <button onClick={onOpen} className="flex w-full items-center justify-end gap-1.5 rounded px-1 py-0.5 hover:bg-surface2">
-      <span className="mono text-sm">{r.mean.toFixed(2)}</span>
-      <StatusPill status={r.status} />
+    <button onClick={onOpen} className="ml-auto flex h-7 items-center justify-end gap-2 rounded-md px-2 hover:bg-surface2" title={STATUS_TITLE[r.status]}>
+      <span className="mono text-sm text-ink">{r.mean.toFixed(2)}</span>
+      <span className={cn('h-2 w-2 rounded-full', r.status === 'pass' ? 'bg-pass' : r.status === 'borderline' ? 'bg-borderline' : 'bg-fail')} aria-label={STATUS_TITLE[r.status]} />
     </button>
   );
 }
@@ -97,44 +100,53 @@ export function StageResults({ p }: { p: Project }) {
       {run && (run.status === 'running' || run.status === 'paused') && <AgentConsole runId={run.id} />}
       <div className="flex flex-wrap items-center gap-2">
         {status === 'running' && run?.status !== 'running' && pending.length > 0 && (
-          <span className="flex items-center gap-2 text-sm text-ink2">
-            <AgentBadge id="lab" preset="compact" placement={`results-${p.id}`} status="waiting" /> <b className="font-semibold text-ink">Probe</b> is waiting for the lab
+          <span className="flex items-center gap-3 text-sm text-ink2">
+            <AgentBadge id="lab" preset="console" size={40} placement={`results-${p.id}`} status="waiting" /> Waiting for the lab
           </span>
         )}
-        {dueChips.map((r) => {
-          const days = r.dueDate ? daysUntil(r.dueDate) : 0;
-          return (
-            <Tag key={r.propertyId} tone="pending">
-              <Clock size={10} /> {mode === 'scientist' ? PROP[r.propertyId]?.name.replace('Tensile adhesion — ', '') : PROP[r.propertyId]?.plainName} · due {shortDate(r.dueDate!)} · {days} d
-            </Tag>
-          );
-        })}
         <div className="ml-auto flex gap-2">
-          <Button size="sm" variant="ghost" onClick={() => setPaste(true)} disabled={!pending.length}>
-            <Clipboard size={13} /> Paste from Excel
+          <Button size="sm" variant="secondary" onClick={() => setPaste(true)} disabled={!pending.length}>
+            <Clipboard /> Paste from Excel
           </Button>
           <Button size="sm" variant="primary" onClick={() => startResults(p.id, 'sample')} disabled={!pending.length}>
-            <FlaskRound size={13} /> Load sample lab results
+            <FlaskRound /> Load demo results
           </Button>
           {!pending.length && p.stages.analysis !== 'running' && (
-            <Button size="sm" onClick={() => startAnalysis(p.id)}>
+            <Button size="sm" variant="secondary" onClick={() => startAnalysis(p.id)}>
               Re-run analysis
             </Button>
           )}
         </div>
       </div>
 
-      <div className="scroll-thin overflow-auto rounded-lg border border-line">
+      {dueChips.length > 0 && (
+        <div className="rounded-xl border border-line p-4">
+          <div className="eyebrow mb-3">Test schedule</div>
+          <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+            {dueChips.map((r) => {
+              const days = daysUntil(r.dueDate!);
+              return (
+                <li key={r.propertyId} className="flex items-center justify-between gap-3 rounded-lg bg-surface2 px-3 py-2 text-sm">
+                  <span className="min-w-0 truncate text-ink">{mode === 'scientist' ? PROP[r.propertyId]?.name.replace('Tensile adhesion — ', 'Adhesion, ') : PROP[r.propertyId]?.plainName}</span>
+                  <span className={cn('mono shrink-0 text-xs', days < 0 ? 'text-fail' : days <= 2 ? 'text-borderline' : 'text-ink3')}>{shortDate(r.dueDate!)} · {days < 0 ? `${-days}d late` : `${days}d`}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+
+      <div className="scroll-thin overflow-auto rounded-xl border border-line">
         <table className="w-full">
           <thead>
             <tr>
-              <th className="th min-w-[220px]">Property</th>
-              <th className="th">Target</th>
+              <th className="th min-w-[200px]">Property</th>
+              {mode === 'scientist' && <th className="th">Target</th>}
               {trials.map((t) => (
                 <th
                   key={t.id}
                   data-trial-col={t.id}
-                  className={cn('th min-w-[120px] cursor-pointer text-right transition-colors', sync.selected.has(t.id) && 'bg-accent-soft text-accent', sync.hovered === t.id && 'outline outline-1 -outline-offset-1 outline-accent')}
+                  className={cn('th min-w-[84px] cursor-pointer text-right transition-colors', sync.selected.has(t.id) && 'bg-accent-soft text-accent', sync.hovered === t.id && 'outline outline-1 -outline-offset-1 outline-accent')}
                   onMouseEnter={() => sync.hover(t.id)}
                   onMouseLeave={() => sync.hover(undefined)}
                   onClick={() => sync.toggle(t.id)}
@@ -151,13 +163,13 @@ export function StageResults({ p }: { p: Project }) {
               return (
                 <tr key={pid}>
                   <td className="td">
-                    {mode === 'scientist' ? PROP[pid]?.name : PROP[pid]?.plainName} <span className="text-2xs text-ink3">{PROP[pid]?.unit}</span>
+                    {mode === 'scientist' ? PROP[pid]?.name : PROP[pid]?.plainName} {mode === 'scientist' && <span className="mono text-xs text-ink3">{PROP[pid]?.unit}</span>}
                   </td>
-                  <td className="td mono whitespace-nowrap text-xs text-ink2">{t ? targetText(t) : '—'}</td>
+                  {mode === 'scientist' && <td className="td mono whitespace-nowrap text-sm text-ink2">{t ? targetText(t) : '—'}</td>}
                   {trials.map((tr) => {
                     const r = p.results.find((x) => x.trialId === tr.id && x.propertyId === pid);
                     return (
-                      <td key={tr.id} className={cn('td text-right', r?.status === 'pending' && 'bg-surface2/40')}>
+                      <td key={tr.id} className="td px-2 py-1.5 text-right">
                         <ResultCell r={r} onOpen={() => setOpen({ t: tr.id, prop: pid })} />
                       </td>
                     );
@@ -181,7 +193,7 @@ export function StageResults({ p }: { p: Project }) {
               <span className="ml-auto">{cur.status !== 'pending' && <StatusPill status={cur.status} />}</span>
             </div>
             <div>
-              <div className="label mb-1">Specimen readings</div>
+              <div className="label mb-2">Specimen readings</div>
               <div className="grid grid-cols-5 gap-1.5">
                 {Array.from({ length: 5 }, (_, i) => (
                   <input
@@ -201,7 +213,7 @@ export function StageResults({ p }: { p: Project }) {
               </div>
               <div className="mt-2 flex items-center justify-between">
                 <span className="text-ink2">Mean</span>
-                <span className="mono text-lg font-semibold">{Number.isFinite(cur.mean) ? cur.mean.toFixed(2) : '—'}</span>
+                <span className="mono text-lg font-medium">{Number.isFinite(cur.mean) ? cur.mean.toFixed(2) : '—'}</span>
               </div>
             </div>
             <label className="block">
@@ -218,8 +230,8 @@ export function StageResults({ p }: { p: Project }) {
               <input type="date" className="input mono mt-1" value={cur.testDate ?? ''} onChange={(e) => setResult({ testDate: e.target.value })} />
             </label>
             {cur.dueDate && cur.status === 'pending' && (
-              <div className="flex items-center gap-2 rounded-md border border-dashed border-line p-2 text-xs text-ink2">
-                <Clock size={12} /> Aged test due {shortDate(cur.dueDate)} ({daysUntil(cur.dueDate)} days)
+              <div className="flex items-center gap-2 rounded-lg border border-dashed border-line2 px-3 py-2 text-sm text-ink2">
+                <Clock size={14} /> Aged test due {shortDate(cur.dueDate)} ({daysUntil(cur.dueDate)} days)
               </div>
             )}
             <div>
@@ -248,10 +260,10 @@ export function StageResults({ p }: { p: Project }) {
 
       <Modal open={paste} onClose={() => setPaste(false)} title="Paste from Excel">
         <div className="space-y-3">
-          <p className="text-xs text-ink2">Paste a block of readings (rows = properties, columns = trials). Helix maps them automatically.</p>
-          <textarea className="input mono h-40 py-2 text-xs" value={pasteText} onChange={(e) => setPasteText(e.target.value)} placeholder={'1.12\t1.28\t1.34\t1.41\n0.92\t1.04\t1.08\t1.12\n…'} />
+          <p className="text-sm text-ink2">Rows = properties, columns = trials.</p>
+          <textarea className="input mono h-40 text-sm" value={pasteText} onChange={(e) => setPasteText(e.target.value)} placeholder={'1.12\t1.28\t1.34\t1.41\n0.92\t1.04\t1.08\t1.12\n…'} />
           <div className="flex justify-between">
-            <button className="text-xs text-accent" onClick={() => setPasteText(s.measured.map((pid) => p.trials.map((t) => (s.resultMeans?.[pid]?.[t.id] ?? 1).toFixed(2)).join('\t')).join('\n'))}>
+            <button className="btn btn-ghost btn-sm" onClick={() => setPasteText(s.measured.map((pid) => p.trials.map((t) => (s.resultMeans?.[pid]?.[t.id] ?? 1).toFixed(2)).join('\t')).join('\n'))}>
               Fill with sample block
             </button>
             <Button

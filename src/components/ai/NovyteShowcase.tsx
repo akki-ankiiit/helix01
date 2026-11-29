@@ -62,7 +62,7 @@ function LiteraturePlaceholder({ caption }: { caption?: string }) {
       <div className="flex items-center gap-3">
         <AgentBadge id="scholar" preset="console" placement="showcase-lit" status="working" orb="searching" />
         <div>
-          <div className="text-sm font-semibold">Literature review <span className="font-normal text-ink3">· Lumen</span></div>
+          <div className="text-sm font-medium">Literature review <span className="font-normal text-ink3">· Boyle</span></div>
           <div className="text-xs text-ink2">{caption}</div>
           <div className="mono mt-1 text-xs text-ink2">
             Sources scanned <b className="text-ink"><CountUp value={phase ? 412 : 180} /></b> → Relevant <b className="text-accent"><CountUp value={phase ? 63 : 21} /></b>
@@ -79,7 +79,7 @@ function LiteraturePlaceholder({ caption }: { caption?: string }) {
           <Node key={i} {...n} />
         ))}
       </svg>
-      <div className="flex gap-3 text-2xs text-ink3">
+      <div className="flex gap-3 text-xs text-ink3">
         {SHAPES.map((s) => (
           <span key={s} className="flex items-center gap-1">
             <svg width="10" height="10">
@@ -99,7 +99,7 @@ function PathwaysPlaceholder({ caption }: { caption?: string }) {
       <div className="flex items-center gap-3">
         <AgentBadge id="weaver" preset="console" placement="showcase-pw" status="working" orb="weaving" />
         <div>
-          <div className="text-sm font-semibold">Synthesis pathways <span className="font-normal text-ink3">· Weave</span></div>
+          <div className="text-sm font-medium">Synthesis pathways <span className="font-normal text-ink3">· Woodward</span></div>
           <div className="text-xs text-ink2">{caption}</div>
         </div>
       </div>
@@ -107,9 +107,9 @@ function PathwaysPlaceholder({ caption }: { caption?: string }) {
         {[0.87, 0.81, 0.78].map((score, i) => (
           <motion.div key={i} initial={{ opacity: 0.2 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 + i * 0.7 }} className="rounded-md border border-dashed border-line bg-surface p-2.5">
             <div className="flex items-center gap-2">
-              <span className="mono text-2xs text-ink3">P{i + 1}</span>
+              <span className="mono text-xs text-ink3">P{i + 1}</span>
               <motion.div className="skeleton h-2.5" initial={{ width: 0 }} animate={{ width: 140 - i * 20 }} transition={{ delay: 0.8 + i * 0.7, duration: 0.5 }} />
-              <span className="mono ml-auto text-xs font-semibold text-accent">
+              <span className="mono ml-auto text-xs font-medium text-accent">
                 <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.6 + i * 0.7 }}>
                   {score.toFixed(2)}
                 </motion.span>

@@ -91,7 +91,7 @@ export function advanceTo(p: Project, upTo: StageId | 'final-approved'): Project
     out.finalCode = `${s.codePrefix}-014`;
     out.finalTrial = next[0].id;
     out.stages.final = 'complete';
-    out.stageNotes = { ...out.stageNotes, analysis: 'Targets met ✓', final: `Formulation ${s.codePrefix}-014 locked · 2 iterations · 11 days` };
+    out.stageNotes = { ...out.stageNotes, analysis: 'Target check complete · meets must-have targets (entered results)', final: `Formulation ${s.codePrefix}-014 locked · 2 iterations · 11 days` };
     out.approval = 'submitted';
     sign('analyst', `Targets met by ${out.finalTrial}`);
   }
@@ -110,7 +110,7 @@ export function seedProjects(): Project[] {
     return { ...p, owner, updated: d.toISOString() };
   };
   const tile = advanceTo({ ...mk('tile', 'p-tile', 'Saijal R.', 0), code: 'HX-TA-014' }, 'trials');
-  tile.comments = [{ id: 'c-guard-voc', target: 'project', author: 'Guard', agent: 'sentinel', text: 'VOC check pending supplier MSDS for RDP grade B.', at: new Date().toISOString() }];
+  tile.comments = [{ id: 'c-guard-voc', target: 'project', author: 'Priestley', agent: 'sentinel', text: 'VOC check pending supplier MSDS for RDP grade B.', at: new Date().toISOString() }];
   const wp = { ...mk('crystalline', 'p-wp', 'Atul K.', 0), stages: { ...blankProject(SCENARIO.crystalline, 'x').stages, literature: 'running' as StageStatus } };
   const mc = advanceTo(mk('microconcrete', 'p-mc', 'Atul K.', 12), 'final-approved');
   const pce = { ...mk('pce', 'p-pce', 'Priya S.', 2), stages: { ...blankProject(SCENARIO.pce, 'x').stages, literature: 'failed' as StageStatus }, stageNotes: { literature: 'Supplier sheet could not be parsed (scanned image, no text layer)' } };

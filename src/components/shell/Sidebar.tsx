@@ -1,103 +1,135 @@
-import { NavLink } from 'react-router-dom';
-import { BookOpen, Bot, Boxes, ChevronsLeft, ChevronsRight, FileBarChart2, FlaskConical, Layers, ListChecks, Settings, X } from 'lucide-react';
+import { NavLink, useLocation } from 'react-router-dom';
+import { Atom, Crosshair, FlaskConical, LayoutTemplate, ListTodo, PanelLeftClose, PanelLeftOpen, Plus, ScrollText, Settings2, TestTubes, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useUI } from '@/store/ui';
 import { useProjects } from '@/store/project';
 import { useRunningCount } from '@/store/tasks';
 import { cn } from '@/lib/cn';
-import { Wordmark } from './Wordmark';
+import { Wordmark, LogoMark } from './Wordmark';
 import { ModeSwitch } from './ModeSwitch';
 import { CrewMonitor } from '@/features/crew-monitor/CrewMonitor';
 import { RailStack } from '@/features/crew-monitor/RailStack';
+import { HumanAvatar } from '@/components/agents/AgentTag';
 
-const NAV = [
-  { to: '/projects', label: 'Projects', icon: FlaskConical },
-  { to: '/benchmarks', label: 'Benchmarks', icon: BookOpen },
-  { to: '/raw-materials', label: 'Raw materials', icon: Boxes },
-  { to: '/templates', label: 'Templates', icon: Layers },
-  { to: '/reports', label: 'Reports', icon: FileBarChart2 },
-  { to: '/tasks', label: 'Task queue', icon: ListChecks },
-  { to: '/agents', label: 'Agents', icon: Bot },
+type Item = { to: string; label: string; icon: typeof FlaskConical; count?: 'projects' | 'running' };
+const GROUPS: { title: string; items: Item[] }[] = [
+  {
+    title: 'Research',
+    items: [
+      { to: '/projects', label: 'Projects', icon: FlaskConical, count: 'projects' },
+      { to: '/benchmarks', label: 'Benchmarks', icon: Crosshair },
+      { to: '/raw-materials', label: 'Raw materials', icon: TestTubes },
+      { to: '/templates', label: 'Templates', icon: LayoutTemplate },
+    ],
+  },
+  {
+    title: 'Output',
+    items: [
+      { to: '/reports', label: 'Reports', icon: ScrollText },
+      { to: '/tasks', label: 'Task queue', icon: ListTodo, count: 'running' },
+    ],
+  },
+  { title: 'Crew', items: [{ to: '/agents', label: 'Agents', icon: Atom }] },
 ];
 
 const ROLE_LABEL = { chemist: 'Chemist', technician: 'Technician', reviewer: 'Reviewer', admin: 'Admin' };
 
-const initials = (n: string) =>
-  n
-    .split(' ')
-    .map((x) => x[0])
-    .join('');
+function NavItem({ item, rail, onNavigate, layoutKey }: { item: Item; rail?: boolean; onNavigate: () => void; layoutKey: string }) {
+  const { pathname } = useLocation();
+  const projects = useProjects((s) => s.projects.length);
+  const running = useRunningCount();
+  const active = pathname === item.to || (pathname.startsWith(item.to + '/') && !(item.to === '/projects' && pathname === '/projects/new'));
+  const n = item.count === 'projects' ? projects : item.count === 'running' ? running : 0;
+  const Icon = item.icon;
+  return (
+    <NavLink to={item.to} onClick={onNavigate} title={rail ? item.label : undefined} aria-current={active ? 'page' : undefined} className={cn('nav-item outline-none focus-visible:shadow-glow', rail ? 'w-10 justify-center' : 'gap-3 px-2.5')}>
+      {active && <motion.span layoutId={`nav-active-${layoutKey}`} transition={{ type: 'spring', stiffness: 480, damping: 38 }} className="absolute inset-0 rounded-lg bg-surface2 shadow-[inset_0_0_0_1px_var(--line)]" />}
+      {active && !rail && <motion.span layoutId={`nav-bar-${layoutKey}`} transition={{ type: 'spring', stiffness: 480, damping: 38 }} className="absolute -left-3 top-2 bottom-2 w-[3px] rounded-r-full bg-accent" />}
+      <Icon size={18} className={cn('nav-ico relative', active ? 'text-accent' : 'text-ink3')} />
+      {!rail && <span className={cn('relative flex-1 truncate', active && 'text-ink')}>{item.label}</span>}
+      {!rail && n > 0 && (
+        <span className={cn('mono relative grid h-5 min-w-5 place-items-center rounded-md px-1.5 text-xs', item.count === 'running' ? 'bg-accent-soft text-accent' : 'text-ink3')}>{n}</span>
+      )}
+      {rail && item.count === 'running' && n > 0 && <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-accent ring-2 ring-surface" />}
+    </NavLink>
+  );
+}
 
-function SidebarBody({ onNavigate, rail }: { onNavigate: () => void; rail?: boolean }) {
+function SidebarBody({ onNavigate, rail, layoutKey }: { onNavigate: () => void; rail?: boolean; layoutKey: string }) {
   const role = useUI((s) => s.role);
   const userName = useUI((s) => s.userName);
   const set = useUI((s) => s.set);
-  const projects = useProjects((s) => s.projects.length);
-  const running = useRunningCount();
+  const { pathname } = useLocation();
   return (
-    <div className={cn('flex h-full flex-col pb-3 pt-5', rail ? 'items-center px-2' : 'px-3')}>
-      <div className={cn('mb-5 flex h-8 items-center', rail ? 'justify-center' : 'justify-between pl-3 pr-1')}>
-        {!rail && <Wordmark />}
-        <button onClick={() => set({ sidebarCollapsed: !rail })} className="hidden h-7 w-7 place-items-center rounded-md text-ink3 hover:bg-surface2 hover:text-ink lg:grid" title={rail ? 'Expand sidebar' : 'Collapse sidebar'} aria-label={rail ? 'Expand sidebar' : 'Collapse sidebar'}>
-          {rail ? <ChevronsRight size={15} /> : <ChevronsLeft size={15} />}
-        </button>
+    <div className={cn('flex h-full flex-col', rail ? 'items-center px-3' : 'px-3')}>
+      {/* brand row: same height as the top bar so the two read as one band */}
+      <div className={cn('flex h-[var(--header-h)] shrink-0 items-center', rail ? 'justify-center' : 'justify-between pl-1.5')}>
+        {rail ? (
+          <button onClick={() => set({ sidebarCollapsed: false })} className="group relative grid place-items-center outline-none" title="Expand sidebar" aria-label="Expand sidebar">
+            <span className="transition-opacity group-hover:opacity-0"><LogoMark /></span>
+            <PanelLeftOpen size={18} className="absolute text-ink2 opacity-0 transition-opacity group-hover:opacity-100" />
+          </button>
+        ) : (
+          <>
+            <NavLink to="/projects" onClick={onNavigate} className="rounded-lg outline-none focus-visible:shadow-glow">
+              <Wordmark />
+            </NavLink>
+            <button onClick={() => set({ sidebarCollapsed: true })} className="btn btn-ghost btn-icon btn-sm hidden lg:inline-flex" title="Collapse sidebar" aria-label="Collapse sidebar">
+              <PanelLeftClose />
+            </button>
+          </>
+        )}
       </div>
-      {!rail && <div className="label mb-1.5 px-3">Workspace</div>}
-      <nav className={cn('space-y-0.5', rail && 'w-full')} aria-label="Main">
-        {NAV.map(({ to, label, icon: Icon }) => (
-          <NavLink
-            key={to}
-            to={to}
-            onClick={onNavigate}
-            title={rail ? label : undefined}
-            className={({ isActive }) =>
-              cn(
-                'relative flex h-9 items-center rounded-md text-sm font-medium transition-colors',
-                rail ? 'justify-center' : 'gap-3 px-3',
-                isActive ? 'bg-accent-soft text-accent before:absolute before:left-0 before:top-1/2 before:h-4 before:w-[3px] before:-translate-y-1/2 before:rounded-full before:bg-accent' : 'text-ink2 hover:bg-surface2 hover:text-ink',
-              )
-            }
-          >
-            <Icon size={17} strokeWidth={1.8} />
-            {!rail && <span className="flex-1">{label}</span>}
-            {!rail && to === '/projects' && <span className="mono rounded bg-surface2 px-1.5 text-2xs text-ink2">{projects}</span>}
-            {!rail && to === '/tasks' && running > 0 && <span className="mono rounded bg-accent px-1.5 text-2xs font-semibold text-on-accent">{running}</span>}
-          </NavLink>
+
+      <NavLink
+        to="/projects/new"
+        onClick={onNavigate}
+        title={rail ? 'New formulation' : undefined}
+        className={cn('btn btn-primary mt-2 shrink-0', rail ? 'btn-icon h-10 w-10' : 'btn-md w-full justify-start', pathname === '/projects/new' && 'pointer-events-none opacity-60')}
+      >
+        <Plus />
+        {!rail && 'New formulation'}
+      </NavLink>
+
+      <nav className={cn('mt-5 shrink-0 space-y-5', rail && 'flex flex-col items-center')} aria-label="Main">
+        {GROUPS.map((g) => (
+          <div key={g.title} className={cn(rail && 'flex flex-col items-center gap-1')}>
+            {rail ? <span className="mb-1 h-px w-6 bg-line first:hidden" /> : <div className="eyebrow mb-1.5 px-2.5">{g.title}</div>}
+            <div className={cn('space-y-0.5', rail && 'flex flex-col items-center')}>
+              {g.items.map((it) => (
+                <NavItem key={it.to} item={it} rail={rail} onNavigate={onNavigate} layoutKey={layoutKey} />
+              ))}
+            </div>
+          </div>
         ))}
       </nav>
-      {/* 8 px under the last nav item: the live crew monitor */}
-      <div className={cn('mt-2', rail ? 'w-full' : '-mx-1')}>{rail ? <RailStack /> : <CrewMonitor />}</div>
+
+      {/* live crew monitor: takes the remaining height and scrolls inside itself */}
+      <div className={cn('mt-5 flex min-h-0 flex-1 flex-col', rail && 'w-full items-center')}>{rail ? <RailStack /> : <CrewMonitor />}</div>
+
       {!rail && (
         <div className="mt-3 lg:hidden">
-          <div className="label mb-2 px-1">Who is using Helix</div>
           <ModeSwitch full />
         </div>
       )}
-      <div className={cn('mt-auto pt-4', rail && 'flex w-full flex-col items-center')}>
+
+      <div className={cn('mt-3 flex h-16 shrink-0 items-center border-t border-line', rail ? 'w-full flex-col justify-center gap-2 py-3 h-auto' : 'gap-3 px-1')}>
+        <HumanAvatar name={userName} size={32} className="bg-accent-soft text-accent ring-0" />
+        {!rail && (
+          <div className="min-w-0 flex-1">
+            <div className="truncate text-sm font-medium text-ink">{userName}</div>
+            <div className="text-xs text-ink3">{ROLE_LABEL[role]}</div>
+          </div>
+        )}
         <NavLink
           to="/settings"
           onClick={onNavigate}
-          title={rail ? 'Settings' : undefined}
-          className={({ isActive }) => cn('flex h-9 items-center rounded-md text-sm font-medium', rail ? 'w-full justify-center' : 'gap-3 px-3', isActive ? 'bg-accent-soft text-accent' : 'text-ink2 hover:bg-surface2 hover:text-ink')}
+          title="Settings"
+          aria-label="Settings"
+          className={({ isActive }) => cn('btn btn-icon btn-sm', isActive ? 'bg-accent-soft text-accent' : 'btn-ghost')}
         >
-          <Settings size={17} strokeWidth={1.8} /> {!rail && 'Settings'}
+          <Settings2 />
         </NavLink>
-        {!rail && (
-          <p className="px-3 py-2 text-[11px] leading-4 text-ink3">
-            <b className="font-semibold text-ink2">Demo workspace.</b> Agent runs are simulated; values are demo data for R&D to confirm.
-          </p>
-        )}
-        <div className={cn('mt-1 flex items-center border-t border-line pt-3', rail ? 'justify-center' : 'gap-2.5 px-2')}>
-          <div className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-accent-soft text-2xs font-semibold text-accent" title={rail ? `${userName} · ${ROLE_LABEL[role]}` : undefined}>
-            {initials(userName)}
-          </div>
-          {!rail && (
-            <div className="min-w-0">
-              <div className="truncate text-xs font-medium">{userName}</div>
-              <div className="text-2xs text-ink3">{ROLE_LABEL[role]}</div>
-            </div>
-          )}
-        </div>
       </div>
     </div>
   );
@@ -110,24 +142,24 @@ export function Sidebar() {
   const close = () => set({ navOpen: false });
   return (
     <>
-      <aside className={cn('fixed inset-y-0 left-0 z-30 hidden overflow-y-auto border-r border-line bg-surface transition-[width] duration-200 lg:block', rail ? 'w-16' : 'w-[248px]')}>
-        <SidebarBody onNavigate={() => {}} rail={rail} />
+      <aside className="app-sidebar hidden border-r border-line bg-surface lg:block">
+        <SidebarBody onNavigate={() => {}} rail={rail} layoutKey="desk" />
       </aside>
       <AnimatePresence>
         {open && (
           <>
-            <motion.div className="fixed inset-0 z-40 bg-[#11132255] lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={close} />
+            <motion.div className="fixed inset-0 z-40 bg-ink/40 backdrop-blur-[2px] lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={close} />
             <motion.aside
-              className="fixed inset-y-0 left-0 z-50 w-[min(290px,86vw)] overflow-y-auto border-r border-line bg-surface shadow-pop lg:hidden"
+              className="fixed inset-y-0 left-0 z-50 w-[min(288px,86vw)] border-r border-line bg-surface shadow-pop lg:hidden"
               initial={{ x: -300 }}
               animate={{ x: 0 }}
               exit={{ x: -300 }}
               transition={{ duration: 0.22, ease: [0.2, 0.8, 0.2, 1] }}
             >
-              <button onClick={close} className="absolute right-3 top-5 rounded-md p-2 text-ink3 hover:bg-surface2" aria-label="Close menu">
-                <X size={16} />
+              <button onClick={close} className="btn btn-ghost btn-icon btn-sm absolute right-3 top-3 z-10" aria-label="Close menu">
+                <X />
               </button>
-              <SidebarBody onNavigate={close} />
+              <SidebarBody onNavigate={close} layoutKey="mobile" />
             </motion.aside>
           </>
         )}
@@ -135,4 +167,3 @@ export function Sidebar() {
     </>
   );
 }
-

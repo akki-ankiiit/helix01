@@ -26,7 +26,7 @@ export function RailStack() {
               </button>
             );
           })}
-          {attention > 0 && <span className="mono grid h-5 min-w-5 place-items-center rounded-full bg-[var(--borderline-soft)] px-1.5 text-[10.5px] font-semibold text-borderline ring-1 ring-borderline/30">{attention}</span>}
+          {attention > 0 && <span className="mono grid h-5 min-w-5 place-items-center rounded-full bg-[var(--borderline-soft)] px-1.5 text-xs font-medium text-borderline ring-1 ring-borderline/30">{attention}</span>}
           {!running.length && !attention && <AgentBot id="conductor" preset="compact" size={24} placement="rail-idle" status="queued" />}
         </div>
       )}

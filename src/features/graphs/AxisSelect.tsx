@@ -83,11 +83,11 @@ export function AxisSelect({
         onClick={() => setOpen(!open)}
         className="group flex h-9 items-center gap-1.5 rounded-full border border-line bg-surface/80 px-3 text-xs shadow-sm transition-colors hover:border-ink3 hover:bg-surface"
       >
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-ink3 group-hover:text-ink2">{label}:</span>
+        <span className="text-xs font-medium text-ink3 group-hover:text-ink2">{label}:</span>
         <span className="min-w-[40px] max-w-[160px] truncate font-medium text-ink text-left">{middleEllipsis(text, 30)}</span>
         {picked && (
-          <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent" title="✦ Picked by Delta" aria-label="Picked by Delta">
-            <AgentBot id="analyst" preset="micro" placement="axis-pick" size={12} />
+          <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent" title="✦ Picked by Dalton" aria-label="Picked by Dalton">
+            <AgentBot id="analyst" preset="micro" placement="axis-pick" size={14} />
           </span>
         )}
         <ChevronDown size={14} className={cn('ml-0.5 shrink-0 text-ink3 transition-transform group-hover:text-ink2', open && 'rotate-180')} />
@@ -108,13 +108,13 @@ export function AxisSelect({
                 heading={
                   g === 'Constant' ? (
                     <button type="button" onClick={() => setShowConst((s) => !s)} className="flex items-center gap-1">
-                      <ChevronRight size={11} className={cn('transition-transform', showConst && 'rotate-90')} /> Constant ({items.length})
+                      <ChevronRight size={14} className={cn('transition-transform', showConst && 'rotate-90')} /> Constant ({items.length})
                     </button>
                   ) : (
                     g
                   )
                 }
-                className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-ink3"
+                className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-ink3"
               >
                 {(g !== 'Constant' || showConst) &&
                   items.map((o) => {
@@ -130,11 +130,11 @@ export function AxisSelect({
                           setOpen(false);
                         }}
                         title={dis ?? o.name}
-                        className={cn('flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-xs data-[selected=true]:bg-surface2', o.id === value && 'font-semibold text-accent', dis && 'cursor-not-allowed opacity-45')}
+                        className={cn('flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-xs data-[selected=true]:bg-surface2', o.id === value && 'font-medium text-accent', dis && 'cursor-not-allowed opacity-45')}
                       >
                         <span className="min-w-0 flex-1">
                           <span className="block truncate">{middleEllipsis(o.name, 36)}</span>
-                          <span className="mono block text-[10px] text-ink3">
+                          <span className="mono block text-xs text-ink3">
                             {o.unit && `${o.unit}${f.length || o.group !== 'Trials' ? ' · ' : ''}`}
                             {f.length ? `${fmt(Math.min(...f))} – ${fmt(Math.max(...f))}` : o.group === 'Trials' || o.group === 'Suggestions' ? '' : 'no data'}
                             {dis && ` · ${dis}`}

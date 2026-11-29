@@ -43,38 +43,30 @@ export function CrewMonitor({ variant = 'sidebar' }: { variant?: 'sidebar' | 'po
   const hidden = running.slice(MAX_ROWS);
 
   return (
-    <section aria-label="Crew monitor" className={cn('relative overflow-hidden rounded-xl border border-line bg-surface', variant === 'sidebar' && 'max-h-[340px]', variant === 'popover' && 'w-[256px] border-0')}>
+    <section aria-label="Crew monitor" className={cn('relative flex min-h-0 flex-col overflow-hidden rounded-xl border border-line bg-bg/60', variant === 'sidebar' && 'max-h-full', variant === 'popover' && 'w-[272px] border-0 bg-surface')}>
       {/* activity hairline: only while something runs */}
       {active.length > 0 && !reduced && <span className="monitor-hairline pointer-events-none absolute inset-x-0 top-0 h-[2px]" aria-hidden />}
 
-      <button onClick={() => variant === 'sidebar' && setMon({ collapsed: !collapsedPref })} aria-expanded={!collapsed} className="group flex h-11 w-full items-center gap-2.5 px-4 text-left">
+      <button onClick={() => variant === 'sidebar' && setMon({ collapsed: !collapsedPref })} aria-expanded={!collapsed} className="group flex h-10 w-full shrink-0 items-center gap-2.5 px-3 text-left">
         <span className="relative grid h-2 w-2 place-items-center">
           {active.length > 0 && !reduced && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60" />}
           <span className={cn('relative h-[7px] w-[7px] rounded-full', active.length || needsOnly ? 'bg-accent' : allPaused ? 'bg-borderline' : 'bg-ink3/60')} />
         </span>
-        <span className="min-w-0 flex-1 truncate text-[14px] font-semibold text-ink">{title}</span>
-        {count && <span className="mono shrink-0 text-[12px] text-ink2">{count}</span>}
-        {variant === 'sidebar' && <ChevronDown size={14} className={cn('shrink-0 text-ink3 opacity-0 transition group-hover:opacity-100', collapsed && '-rotate-90')} />}
+        <span className="eyebrow min-w-0 flex-1 truncate text-ink2">{title}</span>
+        {count && <span className="mono shrink-0 text-xs text-ink2">{count}</span>}
+        {variant === 'sidebar' && <ChevronDown size={16} className={cn('shrink-0 text-ink3 transition', collapsed && '-rotate-90')} />}
       </button>
 
       <AnimatePresence initial={false}>
         {!collapsed && (
-          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2 }} className="overflow-hidden">
-            <div className="scroll-thin max-h-[268px] space-y-0.5 overflow-y-auto px-1 pb-1">
+          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2 }} className="flex min-h-0 flex-col overflow-hidden">
+            <div className="scroll-thin min-h-0 flex-1 space-y-0.5 overflow-y-auto px-1 pb-1">
               {projects === 0 && idle ? (
-                <div className="flex items-center gap-2 px-2 py-2 text-[12px] text-ink2">
-                  No jobs yet ·{' '}
-                  <Link to="/projects/new" className="font-medium text-accent hover:underline">
-                    New formulation
-                  </Link>
-                </div>
+                <div className="px-2 py-2 text-sm text-ink3">No jobs yet</div>
               ) : idle && !needs.length ? (
                 <div className="flex items-center gap-2.5 px-2 py-1.5">
-                  <AgentBot id="conductor" preset="compact" size={28} placement="monitor-idle" status="queued" wakeOnHover override={{ interactive: true }} />
-                  <span className="min-w-0 text-[11px] leading-4 text-ink2">
-                    <span className="block font-medium text-ink">All caught up</span>
-                    {projects} projects
-                  </span>
+                  <AgentBot id="conductor" as="mascot" size={32} placement="monitor-idle" status="queued" wakeOnHover />
+                  <span className="text-sm text-ink2">All caught up</span>
                 </div>
               ) : null}
 
@@ -88,19 +80,19 @@ export function CrewMonitor({ variant = 'sidebar' }: { variant?: 'sidebar' | 'po
               </AnimatePresence>
 
               {hidden.length > 0 && (
-                <Link to="/tasks" className="flex h-8 items-center gap-2 rounded-lg px-2 text-[12px] text-ink2 hover:bg-surface2/70">
-                  <CrewStack ids={hidden.map((h) => h.ownerAgent)} animate={[]} size={18} max={3} scope="monitor-more" />
+                <Link to="/tasks" className="flex h-9 items-center gap-2 rounded-lg px-2 text-sm text-ink2 hover:bg-surface2">
+                  <CrewStack ids={hidden.map((h) => h.ownerAgent)} animate={[]} size={20} max={3} scope="monitor-more" />
                   +{hidden.length} more running
                 </Link>
               )}
               {allPaused && (
-                <button onClick={() => running.forEach((j) => agent.resume(j.id))} className="flex h-8 w-full items-center gap-1.5 rounded-lg px-2 text-[12px] font-medium text-accent hover:bg-accent-soft">
-                  <Play size={12} /> Resume all
+                <button onClick={() => running.forEach((j) => agent.resume(j.id))} className="flex h-9 w-full items-center gap-2 rounded-lg px-2 text-sm font-medium text-accent hover:bg-accent-soft">
+                  <Play size={16} /> Resume all
                 </button>
               )}
             </div>
             {(needs.length > 0 || lab.length > 0) && (
-              <div className="space-y-1 border-t border-line px-2 py-2">
+              <div className="shrink-0 space-y-0.5 border-t border-line p-1">
                 <NeedYouLine items={needs} highlight={needsOnly} />
                 <AwaitingLabLine tests={lab} />
               </div>
@@ -109,12 +101,6 @@ export function CrewMonitor({ variant = 'sidebar' }: { variant?: 'sidebar' | 'po
         )}
       </AnimatePresence>
 
-      <div className="border-t border-line p-1.5">
-        <Link to="/tasks" className="flex h-9 items-center justify-between rounded-lg px-2 text-[12px] font-medium text-ink2 transition-colors hover:bg-surface2 hover:text-ink">
-          Open task queue
-          <kbd className="mono rounded-md border border-line bg-surface2 px-1.5 py-0.5 text-[10px] shadow-sm">⌘⇧T</kbd>
-        </Link>
-      </div>
     </section>
   );
 }

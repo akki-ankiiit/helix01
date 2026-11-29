@@ -23,7 +23,10 @@ import { printPdf } from '@/lib/exporter';
 import { targetText } from '@/lib/format';
 import type { UseCase } from '@/types';
 import { BriefHeader } from './BriefHeader';
-import { FlowRail, type FlowNode } from './FlowRail';
+import { StageTabs, type JourneyId } from './StageTabs';
+import { ResearchStatusStrip } from './ResearchStatusStrip';
+import { useStageRunAny } from '@/agent/useAgentRun';
+import type { FlowNode } from './FlowRail';
 import { StageShell } from './StageShell';
 import { ActivityLog, CommentsThread } from './Comments';
 import { StageLiterature } from './stages/StageLiterature';
@@ -51,32 +54,24 @@ function flowState(p: Project): { current: FlowNode; done: Set<FlowNode> } {
 function SpecCard({ p }: { p: Project }) {
   const s = SCENARIO[p.scenarioId];
   return (
-    <div className="card agent-grid flex flex-col gap-4 p-5 md:flex-row">
-      <div className="flex shrink-0 flex-col items-center gap-1">
-        <AgentBot id="scribe" preset="hero" size={96} placement={`spec-${p.id}`} />
-        <span className="text-xs font-semibold">Quill</span>
-      </div>
-      <div className="flex-1 space-y-2 rounded-lg bg-surface/90 p-1">
-        <div className="label">Recommended product spec · written by Quill</div>
-        <TypeText text={s.summary.plain} id={`spec:${p.id}`} className="text-sm leading-6 text-ink2" />
-        <div className="flex flex-wrap gap-1.5 pt-1">
+    <div className="card flex flex-col gap-5 p-5 md:flex-row md:items-start">
+      <AgentBot id="scribe" as="mascot" size={48} placement={`spec-${p.id}`} />
+      <div className="min-w-0 flex-1 space-y-3">
+        <div className="eyebrow">Recommended product spec</div>
+        <TypeText text={s.summary.plain} id={`spec:${p.id}`} className="text-base text-ink2" />
+        <div className="flex flex-wrap gap-2">
           {p.targets
             .filter((t) => t.priority === 'must')
             .map((t) => (
-              <span key={t.propertyId} className="rounded border border-line bg-surface px-1.5 py-0.5 text-2xs">
-                {PROP[t.propertyId]?.plainName}: <b className="mono">{targetText(t)}</b> {t.unit}
+              <span key={t.propertyId} className="chip bg-surface2 text-ink2 shadow-[inset_0_0_0_1px_var(--line)]">
+                {PROP[t.propertyId]?.plainName} <span className="mono text-ink">{targetText(t)} {t.unit}</span>
               </span>
             ))}
         </div>
       </div>
-      <div className="flex flex-wrap gap-2 md:flex-col">
-        <Button variant="primary" size="sm" onClick={() => printPdf(`R&D brief — ${p.name}`, buildReport('dossier', p).slice(0, 1), s.summary.plain.replace(/\*\*/g, ''))}>
-          <FileText size={13} /> Brief to hand to R&D
-        </Button>
-        <Link to="/settings" className="text-center text-2xs text-ink3 hover:text-accent">
-          Output: spec · change in Settings
-        </Link>
-      </div>
+      <Button variant="primary" size="md" onClick={() => printPdf(`R&D brief — ${p.name}`, buildReport('dossier', p).slice(0, 1), s.summary.plain.replace(/\*\*/g, ''))}>
+        <FileText /> Brief for R&D
+      </Button>
     </div>
   );
 }
@@ -112,15 +107,17 @@ function FullBrief({ p }: { p: Project }) {
 }
 
 export function ProjectPage() {
+  const wide = useWideLayout();
+  const [activity, setActivity] = useState(false);
+  const activeRun = useStageRunAny(useParams().id ?? '');
   const { id } = useParams();
   const { hash } = useLocation();
   const p = useProject(id);
   const mode = useMode();
   const nsOutput = useUI((s) => s.nonScientistOutput);
-  const role = useUI((s) => s.role);
   const [open, setOpen] = useState<Set<StageId>>(new Set());
   const [brief, setBrief] = useState(false);
-  const [looping, setLooping] = useState(false);
+  const [, setLooping] = useState(false);
   const lastIter = useRef(p?.iteration);
 
   // opening a stage marks its finished jobs as seen in the Crew Monitor
@@ -161,7 +158,7 @@ export function ProjectPage() {
 
   if (!p) return <StateFrame state="empty" message="Project not found." action={<Link to="/projects" className="text-sm text-accent">Back to projects</Link>} />;
 
-  const { current, done } = flowState(p);
+  const { current } = flowState(p);
   const toggle = (s: StageId) =>
     setOpen((cur) => {
       const n = new Set(cur);
@@ -178,42 +175,88 @@ export function ProjectPage() {
     final: <StageFinal p={p} />,
   };
   const approved = p.approval === 'approved';
+  const sidePanels = (
+    <div className="divide-y divide-line">
+      <section className="pb-5">
+        <h2 className="eyebrow mb-4">Activity</h2>
+        <div className="scroll-thin max-h-[420px] overflow-auto">
+          <ActivityLog projectId={p.id} />
+        </div>
+      </section>
+      <section className="pt-5">
+        <h2 className="eyebrow mb-4">Comments</h2>
+        <CommentsThread projectId={p.id} target="project" />
+      </section>
+    </div>
+  );
 
   return (
     <div className="space-y-5">
+      <StageTabs
+        current={journeyStep(current)}
+        mode={mode}
+        status={{
+          brief: 'complete',
+          evidence: p.stages.literature,
+          candidates: p.stages.pathways,
+          experiments: p.stages.trials,
+          results: p.stages.results,
+          decision: p.stages.final === 'waiting' ? p.stages.analysis : p.stages.final,
+        }}
+      />
+      <ResearchStatusStrip run={activeRun} />
       <BriefHeader p={p} onViewBrief={() => setBrief(true)} onExport={() => printPdf(`Formulation brief — ${p.name}`, buildReport('dossier', p), p.summary.replace(/\*\*/g, ''))} />
-      <div className="card px-4 py-4 md:px-6 md:pb-4 md:pt-5">
-        <FlowRail current={current} done={done} iteration={p.iteration} looping={looping} anchorScope={`rail:${p.id}`} />
-      </div>
       {approved && <StateFrame state="read-only" message="Approved project — changes require a new revision" />}
       {mode === 'non-scientist' && nsOutput === 'spec' && <SpecCard p={p} />}
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
-        <div className="min-w-0 space-y-4">
+      {!wide && (
+        <div className="flex justify-end">
+          <Button size="sm" variant="secondary" onClick={() => setActivity(true)}>
+            Activity and comments
+          </Button>
+        </div>
+      )}
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="card min-w-0 divide-y divide-line overflow-hidden">
           {STAGES.map((s, i) => (
             <StageShell key={s} n={i + 1} id={s} projectId={p.id} status={p.stages[s]} note={p.stageNotes?.[s]} open={open.has(s)} onToggle={() => toggle(s)} frozen={approved}>
               {BODY[s]}
             </StageShell>
           ))}
         </div>
-        <aside className="grid gap-4 self-start md:grid-cols-2 xl:sticky xl:top-[150px] xl:grid-cols-1">
-          <div className="card p-4">
-            <div className="label mb-3">Activity · crew and team</div>
-            <div className="scroll-thin max-h-[420px] overflow-auto">
-              <ActivityLog projectId={p.id} />
-            </div>
-          </div>
-          <div className="card p-4">
-            <div className="label mb-3">Comments · project</div>
-            <CommentsThread projectId={p.id} target="project" />
-          </div>
-          <div className="card p-4 text-2xs leading-4 text-ink3 md:col-span-2 xl:col-span-1">
-            Signed in as <b className="capitalize text-ink2">{role}</b>. Technicians enter results · Reviewers approve · Admins edit templates.
-          </div>
-        </aside>
+        {wide && (
+          <aside className="card scroll-thin sticky top-16 max-h-[calc(100dvh-var(--header-h)-64px-24px)] self-start overflow-y-auto p-5">{sidePanels}</aside>
+        )}
       </div>
       <Drawer open={brief} onClose={() => setBrief(false)} title="Full brief" width={760}>
         <FullBrief p={p} />
       </Drawer>
+      <Drawer open={activity} onClose={() => setActivity(false)} title="Activity and comments" width={420}>
+        {sidePanels}
+      </Drawer>
     </div>
   );
+}
+
+/** Journey step for the flow node the project is on (Brief → Evidence → Candidates → Experiments → Results → Decision). */
+function journeyStep(node: string): JourneyId {
+  if (['who', 'category', 'subcategory', 'usecase', 'brief'].includes(node)) return 'brief';
+  if (node === 'literature') return 'evidence';
+  if (node === 'pathways') return 'candidates';
+  if (node === 'trials') return 'experiments';
+  if (node === 'results') return 'results';
+  return 'decision';
+}
+
+/** True at the 1280 px layout, where activity and comments sit beside the stages. Below it they open in a drawer. */
+function useWideLayout(): boolean {
+  const query = '(min-width: 1280px)';
+  const [wide, setWide] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.(query).matches);
+  useEffect(() => {
+    const mq = window.matchMedia?.(query);
+    if (!mq) return;
+    const h = () => setWide(mq.matches);
+    mq.addEventListener('change', h);
+    return () => mq.removeEventListener('change', h);
+  }, []);
+  return wide;
 }

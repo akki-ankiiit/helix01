@@ -6,10 +6,10 @@ import { CATEGORIES, GROUPS } from '@/data/categories';
 import { useFillPhase } from '@/components/ai/AIField';
 import { useMode } from '@/lib/useModeText';
 import { cn } from '@/lib/cn';
-import { SCENARIO } from '@/data/scenarios';
 import { useDraft, userSet } from '../useDraft';
 import { AgentBot } from '@/components/agents/AgentBot';
 import { agentName } from '@/store/agents';
+import { Tag } from '@/components/ui/Pill';
 
 function highlight(text: string, q: string) {
   if (!q) return text;
@@ -38,7 +38,6 @@ export function StepCategory() {
     }
     return CATEGORIES.filter((c) => c.group === group);
   }, [q, group]);
-  const scenario = SCENARIO[d.scenarioId];
   const alsoPossible = d.categoryId ? CATEGORIES.filter((c) => c.group === group && c.id !== d.categoryId).slice(0, 2).map((c) => c.id) : [];
   const meta = d.meta.categoryId;
 
@@ -57,7 +56,7 @@ export function StepCategory() {
           >
             {group === g.id && !q && <motion.span layoutId="group-pill" className="absolute inset-0 rounded-md bg-surface shadow-card" />}
             <span className="relative block">
-              <span className="mono text-2xs text-ink3">{g.id}</span>
+              {mode === 'scientist' && <span className="mono text-xs text-ink3">{g.id}</span>}
               <span className="block text-xs font-medium leading-tight">{mode === 'scientist' ? g.name : g.plain}</span>
             </span>
           </button>
@@ -72,7 +71,7 @@ export function StepCategory() {
         <span className="text-xs text-ink3">{list.length} categories</span>
       </div>
 
-      <div data-ai-path="categoryId" className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
+      <div data-ai-path="categoryId" className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-3">
         {list.map((c, i) => {
           const selected = d.categoryId === c.id;
           const also = alsoPossible.includes(c.id);
@@ -89,7 +88,7 @@ export function StepCategory() {
                 userSet('subcategoryId', undefined, 'Subcategory');
               }}
               className={cn(
-                'relative flex flex-col rounded-lg border bg-surface p-3 text-left transition-shadow',
+                'relative flex flex-col rounded-xl border bg-surface p-4 text-left transition-shadow',
                 selected ? 'border-accent shadow-glow' : 'border-line hover:border-ink3',
                 selected && catPhase === 'filling' && 'ai-shimmer',
                 also && 'border-dashed',
@@ -100,24 +99,24 @@ export function StepCategory() {
                   <Icon name={c.icon} size={16} />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <div className="truncate text-sm font-semibold">{highlight(c.name, q)}</div>
-                  <div className="text-2xs text-ink3">
-                    {c.subcategories.length} sub-SKUs · group {c.group}
+                  <div className="truncate text-sm font-medium">{highlight(c.name, q)}</div>
+                  <div className="text-xs text-ink3">
+                    {c.subcategories.length} types{mode === 'scientist' && ` · group ${c.group}`}
                   </div>
                 </div>
               </div>
               <p className="mt-2 line-clamp-2 text-xs text-ink2">{mode === 'scientist' ? highlight(c.example, q) : c.plainExample}</p>
               {selected && meta?.by === 'helix' && (
-                <span className="mt-2 inline-flex w-fit items-center gap-1 rounded-full bg-accent-soft py-0.5 pl-0.5 pr-2 text-2xs font-medium text-accent">
-                  <AgentBot id={meta.agent ?? 'classifier'} preset="micro" placement={`cat-${c.id}`} /> Picked by {agentName(meta.agent ?? 'classifier')} · {meta.confidence?.toFixed(2)}
+                <span className="mt-2 inline-flex w-fit items-center gap-2 text-xs text-ink3" title={`Picked by ${agentName(meta.agent ?? 'classifier')}`}>
+                  <AgentBot id={meta.agent ?? 'classifier'} as="tile" placement={`cat-${c.id}`} size={24} />
+                  {mode === 'scientist' && <span className="mono">{meta.confidence?.toFixed(2)}</span>}
                 </span>
               )}
-              {also && meta?.by === 'helix' && <span className="mt-2 text-2xs text-ink3">Also possible</span>}
+              {also && meta?.by === 'helix' && <Tag className="mt-2 w-fit">Also possible</Tag>}
             </motion.button>
           );
         })}
       </div>
-      {scenario && !d.categoryId && <p className="text-xs text-ink3">Atlas will suggest a category from your request.</p>}
     </div>
   );
 }

@@ -34,7 +34,7 @@ export const SUGGESTED: Record<string, string[]> = {
   results: ['Which trial is best so far?', 'Why did T1 fail heat ageing?', 'When are aged tests due?'],
   analysis: ['Why raise RDP instead of MHEC?', 'What if we keep Ca-formate at 0.8 %?', 'Explain the borderline result'],
   final: ['Summarise the final formulation', 'What should the reviewer check?', 'Draft the R&D hand-over note'],
-  projects: ['Which project needs attention?', 'What is running right now?', '@Lumen what are you reading?'],
+  projects: ['Which project needs attention?', 'What is running right now?', '@Boyle what are you reading?'],
   default: ['What can you do?', 'How do I start a new formulation?'],
 };
 
@@ -60,7 +60,7 @@ export function answer(q: string, ctx: AskContext): AskAnswer {
         thought: ['Locate T2 recipe', 'Rebalance with sand to keep 100.00 %', `Cost ₹ ${costPerKg(tr.recipe).toFixed(2)} → ₹ ${costPerKg(next).toFixed(2)}`],
         text: `Raising MHEC to **0.40 %** in ${tr.id} improves water retention and open time [2]. Sand drops to ${next.sand?.toFixed(2)} % to keep the total at 100.00 %. Cost rises to **₹ ${costPerKg(next).toFixed(2)}/kg**.`,
         diffs: [
-          { label: `MHEC in ${tr.id}`, from: `${tr.recipe.mhec.toFixed(2)} %`, to: '0.40 %', apply: () => upd(p.id, (x) => ({ ...x, trials: x.trials.map((y) => (y.id === tr.id ? { ...y, recipe: next, meta: { ...y.meta, mhec: { by: 'helix', agent: 'mixer', confidence: 0.86, reason: 'Proposed by Batch in Ask Helix' } } } : y)) })) },
+          { label: `MHEC in ${tr.id}`, from: `${tr.recipe.mhec.toFixed(2)} %`, to: '0.40 %', apply: () => upd(p.id, (x) => ({ ...x, trials: x.trials.map((y) => (y.id === tr.id ? { ...y, recipe: next, meta: { ...y.meta, mhec: { by: 'helix', agent: 'mixer', confidence: 0.86, reason: 'Proposed by Carothers in Ask Helix' } } } : y)) })) },
           { label: `Sand in ${tr.id}`, from: `${tr.recipe.sand?.toFixed(2)} %`, to: `${next.sand?.toFixed(2)} %`, apply: () => {} },
         ],
       };
@@ -114,7 +114,7 @@ export function answer(q: string, ctx: AskContext): AskAnswer {
     const tested = p.results.filter((r) => r.status !== 'pending');
     if (!tested.length) {
       const due = p.results.map((r) => r.dueDate).filter(Boolean).sort()[0];
-      return { agent: 'lab', thought: ['Check lab results', 'All results still pending'], text: `No lab results are in yet, so I can't rank the trials. The first tests are due **${due ? new Date(due).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : 'soon'}**. Use **Load sample lab results** to see the analysis on demo data.` };
+      return { agent: 'lab', thought: ['Check lab results', 'All results still pending'], text: `No lab results are in yet, so I can't rank the trials. The first tests are due **${due ? new Date(due).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : 'soon'}**. Use **Load demo results** to see the analysis on demo data.` };
     }
     const ids = [...new Set(tested.map((r) => r.trialId))];
     const scored = ids.map((id) => ({ id, pass: p.results.filter((r) => r.trialId === id && r.status === 'pass').length })).sort((a, b) => b.pass - a.pass);

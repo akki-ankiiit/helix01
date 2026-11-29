@@ -2,7 +2,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import { AIField } from '@/components/ai/AIField';
 import { Chip } from '@/components/ui/primitives';
 import { COMPLIANCE, MUST_HAVES } from '@/data/standards';
-import { MAT, RAW_MATERIALS } from '@/data/rawMaterials';
+import { RAW_MATERIALS } from '@/data/rawMaterials';
 import { useMode } from '@/lib/useModeText';
 import { cn } from '@/lib/cn';
 import type { Constraints } from '@/types';
@@ -31,9 +31,9 @@ export function StepConstraints() {
 
   if (mode === 'non-scientist') {
     return (
-      <div className="space-y-5">
+      <div className="space-y-4">
         <AIField {...f('budgetBand', 'Budget band', c.budgetBand)}>
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-3">
             {BANDS.map((b) => (
               <button
                 key={b.id}
@@ -41,8 +41,8 @@ export function StepConstraints() {
                 onClick={() => set('budgetBand', b.id, 'Budget band')}
                 className={cn('rounded-xl border bg-surface p-4 text-left transition-shadow', c.budgetBand === b.id ? 'border-accent shadow-glow' : 'border-line hover:border-ink3')}
               >
-                <div className="mono text-lg font-semibold text-accent">{b.range}</div>
-                <div className="mt-1 text-md font-semibold">{b.label}</div>
+                <div className="mono text-lg font-medium text-accent">{b.range}</div>
+                <div className="mt-1 text-md font-medium">{b.label}</div>
                 <div className="text-xs text-ink2">{b.sub}</div>
               </button>
             ))}
@@ -66,28 +66,28 @@ export function StepConstraints() {
   const cheapest = Math.min(...(SCENARIO[d.scenarioId]?.pathways.map((x) => x.costPerKg) ?? [0]));
   const over = Number.isFinite(cheapest) ? checkCost(cheapest, c.costCeiling) : null;
   return (
-    <div className="grid gap-x-6 gap-y-5 md:grid-cols-2">
+    <div className="grid gap-4 md:grid-cols-2">
       <AIField {...f('costCeiling', 'Cost ceiling (raw material)', `₹ ${c.costCeiling} / kg`)} className="md:col-span-2">
         <div className="flex items-center gap-3">
           <input type="range" min={5} max={Math.max(150, cost * 2)} step={0.5} value={cost} onChange={(e) => set('costCeiling', Number(e.target.value), 'Cost ceiling')} className="flex-1 accent-[var(--accent)]" />
           <div className="relative w-28">
             <span className="absolute left-2 top-1.5 text-xs text-ink3">₹</span>
             <input type="number" className="input mono pl-5 pr-9 text-right" value={cost} onChange={(e) => set('costCeiling', Number(e.target.value), 'Cost ceiling')} />
-            <span className="absolute right-2 top-1.5 text-2xs text-ink3">/ kg</span>
+            <span className="absolute right-2 top-1.5 text-xs text-ink3">/ kg</span>
           </div>
         </div>
         {over && over.kind === 'cost-over-ceiling' && (
-          <div role="alert" className="mt-2 flex items-center gap-2 rounded-md border border-fail/30 bg-[var(--fail-soft)] px-2.5 py-1.5 text-xs text-fail">
-            <AgentBot id="sentinel" preset="compact" placement="constraints-over" size={24} status="low-confidence" />
+          <div role="alert" className="mt-2 flex items-center gap-2 rounded-xl border border-fail/30 bg-[var(--fail-soft)] p-4 text-sm text-fail">
+            <AgentBot id="sentinel" as="tile" placement="constraints-over" size={24} status="low-confidence" />
             <span>
-              <b className="font-semibold">Guard:</b> cost over ceiling — the cheapest known route is ₹ {cheapest.toFixed(2)}/kg (+{over.overPct} %). Raise the ceiling or relax a target.
+              Over ceiling: cheapest known route is ₹ {cheapest.toFixed(2)}/kg (+{over.overPct} %).
             </span>
           </div>
         )}
       </AIField>
 
       <AIField {...f('materialLimits', 'Raw material limits')} className="md:col-span-2">
-        <div className="overflow-hidden rounded-lg border border-line">
+        <div className="overflow-hidden rounded-xl border border-line">
           <table className="w-full">
             <thead>
               <tr>
@@ -101,7 +101,7 @@ export function StepConstraints() {
               {limits.map((l, i) => (
                 <tr key={i}>
                   <td className="td">
-                    <select className="input h-7 text-xs" value={l.materialId} onChange={(e) => set('materialLimits', limits.map((x, k) => (k === i ? { ...x, materialId: e.target.value } : x)), 'Material limits')}>
+                    <select className="input input-sm" value={l.materialId} onChange={(e) => set('materialLimits', limits.map((x, k) => (k === i ? { ...x, materialId: e.target.value } : x)), 'Material limits')}>
                       {RAW_MATERIALS.map((m) => (
                         <option key={m.id} value={m.id}>
                           {m.name}
@@ -110,25 +110,24 @@ export function StepConstraints() {
                     </select>
                   </td>
                   <td className="td">
-                    <input disabled={l.exclude} type="number" className="input mono h-7 text-right text-xs" value={l.maxPct ?? ''} onChange={(e) => set('materialLimits', limits.map((x, k) => (k === i ? { ...x, maxPct: Number(e.target.value) } : x)), 'Material limits')} />
+                    <input disabled={l.exclude} type="number" className="input input-sm mono text-right" value={l.maxPct ?? ''} onChange={(e) => set('materialLimits', limits.map((x, k) => (k === i ? { ...x, maxPct: Number(e.target.value) } : x)), 'Material limits')} />
                   </td>
                   <td className="td">
                     <input type="checkbox" className="accent-[var(--accent)]" checked={!!l.exclude} onChange={(e) => set('materialLimits', limits.map((x, k) => (k === i ? { ...x, exclude: e.target.checked } : x)), 'Material limits')} />
                   </td>
                   <td className="td">
-                    <button onClick={() => set('materialLimits', limits.filter((_, k) => k !== i), 'Material limits')} className="text-ink3 hover:text-fail">
-                      <Trash2 size={13} />
+                    <button onClick={() => set('materialLimits', limits.filter((_, k) => k !== i), 'Material limits')} className="btn btn-ghost btn-sm btn-icon" aria-label="Remove limit">
+                      <Trash2 size={16} />
                     </button>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <button onClick={() => set('materialLimits', [...limits, { materialId: RAW_MATERIALS[0].id, maxPct: 5 }], 'Material limits')} className="flex w-full items-center gap-1 px-3 py-1.5 text-xs text-ink2 hover:bg-surface2">
-            <Plus size={12} /> Add limit
+          <button onClick={() => set('materialLimits', [...limits, { materialId: RAW_MATERIALS[0].id, maxPct: 5 }], 'Material limits')} className="btn btn-ghost btn-sm m-1">
+            <Plus size={16} /> Add limit
           </button>
         </div>
-        {limits.length > 0 && <p className="mt-1 text-2xs text-ink3">{limits.map((l) => `${MAT[l.materialId]?.name}: ${l.exclude ? 'excluded' : `≤ ${l.maxPct} %`}`).join(' · ')}</p>}
       </AIField>
 
       <AIField {...f('compliance', 'Compliance', (c.compliance ?? []).join(', '))}>
@@ -150,7 +149,7 @@ export function StepConstraints() {
               ['rhMax', 'RH max %'],
             ] as const
           ).map(([k, lab]) => (
-            <label key={k} className="text-2xs text-ink3">
+            <label key={k} className="text-xs text-ink3">
               {lab}
               <input
                 type="number"
@@ -164,7 +163,7 @@ export function StepConstraints() {
       </AIField>
 
       <AIField {...f('remark', 'Remark (general constraints)', c.remark)} className="md:col-span-2">
-        <textarea rows={2} className="input h-auto py-1.5" value={c.remark ?? ''} onChange={(e) => set('remark', e.target.value, 'Remark')} placeholder="e.g. Grey colour only; 20 kg valve bag" />
+        <textarea rows={2} className="input h-auto py-2" value={c.remark ?? ''} onChange={(e) => set('remark', e.target.value, 'Remark')} placeholder="Grey colour only; 20 kg bag" />
       </AIField>
     </div>
   );

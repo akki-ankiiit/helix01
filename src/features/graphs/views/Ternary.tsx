@@ -93,7 +93,7 @@ export function Ternary({ ctx, act, comps, underlay }: { ctx: VizCtx; act: VizAc
         onClick={(id, e) => act.click(id, e)}
         onSelected={(ids) => act.select(ids)}
       />
-      <p className="pointer-events-none absolute bottom-1 left-2 text-[10px] text-ink3">Renormalised to the 3 selected components (other ingredients excluded)</p>
+      <p className="pointer-events-none absolute bottom-1 left-2 text-xs text-ink3">Renormalised to the 3 selected components (other ingredients excluded)</p>
     </>
   );
 }

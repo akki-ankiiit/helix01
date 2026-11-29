@@ -51,7 +51,7 @@ export interface ViewState {
   pieLeft?: string;
   pieRight?: string;
   pieOther: number;
-  /** axes Delta picked (chip "✦ Picked by Delta" until the user changes them) */
+  /** axes Dalton picked (chip "✦ Picked by Dalton" until the user changes them) */
   picked: Partial<Record<'x' | 'y' | 'z' | 'colorBy' | 'result', boolean>>;
   collapsed: boolean;
   scrubber: boolean;
@@ -148,7 +148,7 @@ interface Runtime {
   regenIndex: number;
   drawer: Drawer;
   importance: { paramId: string; score: number }[];
-  /** where the primary result peaks (Delta's caption) */
+  /** where the primary result peaks (Dalton's caption) */
   peak: { x: string; y: string; at: [number, number]; value: number } | null;
   introSeen: boolean;
   dismissedInsights: string[];

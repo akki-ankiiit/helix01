@@ -15,7 +15,7 @@ import { startLiterature } from '@/agent/controller';
 import { AgentConsole } from '@/components/ai/AgentConsole';
 import { HelixOrb } from '@/components/ai/HelixOrb';
 import { Button } from '@/components/ui/Button';
-import { Toggle } from '@/components/ui/primitives';
+import { PageHeader, Toggle } from '@/components/ui/primitives';
 import { domainOf, uid } from '@/lib/format';
 import { cn } from '@/lib/cn';
 import { EASE } from '@/lib/motion';
@@ -34,9 +34,9 @@ import { StepBenchmark } from './steps/StepBenchmark';
 import { PreviewSummary } from './steps/PreviewSummary';
 import { StepTargets } from './steps/StepTargets';
 import { StepConstraints } from './steps/StepConstraints';
-import { BriefReview, useLowConfidence } from './steps/BriefReview';
+import { BriefReview } from './steps/BriefReview';
 import { notifyInfo } from '@/agent/notify';
-import { AgentBadge } from '@/components/agents/AgentBadge';
+import { AgentBot } from '@/components/agents/AgentBot';
 import { TypeText } from '@/components/ai/TypeText';
 import { AGENTS, INTAKE_OWNER, type AgentStatus } from '@/agents/registry';
 import { useAgentName } from '@/store/agents';
@@ -50,13 +50,13 @@ function StepHost({ step, run, mode }: { step: IntakeStep; run?: RunState; mode:
   const status: AgentStatus = mine ? (run.status === 'running' ? 'working' : run.status === 'paused' ? 'paused' : run.status === 'done' ? 'done' : 'idle') : step === 'who' ? 'waiting' : 'idle';
   return (
     <div className="flex items-center gap-3">
-      <AgentBadge id={id} preset="console" size={40} placement={`step-host-${step}`} status={status} orb={mine ? run.orb : undefined} />
+      <AgentBot id={id} preset="console" size={40} placement={`step-host-${step}`} status={status} />
       <div className="min-w-0">
-        <div className="text-sm font-semibold text-ink">
+        <div className="text-sm font-medium text-ink">
           {name} <span className="font-normal text-ink3">· {AGENTS[id].title}</span>
         </div>
         {step === 'who' ? (
-          <TypeText inline text="Pick how you'd like me to talk to you." id="step0-helix" className="font-display text-[17px] leading-6 text-ink2" />
+          <TypeText inline text="Pick how you'd like me to talk to you." id="step0-helix" className="font-display text-md leading-6 text-ink2" />
         ) : (
           <div className="truncate text-xs text-ink2">{mode === 'scientist' ? AGENTS[id].role : AGENTS[id].plainRole}</div>
         )}
@@ -118,7 +118,6 @@ export function IntakeWizard() {
   const interacted = useRef(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const visitedLow = useRef<Set<Element>>(new Set());
-  const lows = useLowConfidence();
 
   const view: 'hero' | 'magic' | 'steps' = stepMode ? 'steps' : draft.magic === 'idle' ? 'hero' : 'magic';
 
@@ -243,7 +242,7 @@ export function IntakeWizard() {
     resetDraft();
     nav(`/projects/${id}`);
     setTimeout(() => startLiterature(id), 400);
-    notifyInfo('Formulation started · Lumen is searching the literature', 'scholar');
+    notifyInfo('Formulation started · Boyle is searching the literature', 'scholar');
   };
 
   /* ---------- render ---------- */
@@ -261,43 +260,42 @@ export function IntakeWizard() {
   const doneCount = INTAKE_STEPS.filter((s) => draft.done[s]).length;
 
   return (
-    <div className="space-y-5">
-      {/* request + flow rail + controls */}
-      <section className="card p-4 md:p-5">
-        <div className="mb-4 flex flex-wrap items-center gap-3">
-          <div className="min-w-0 flex-1">
-            <div className="eyebrow">New formulation</div>
-            <div className="mt-0.5 flex min-w-0 items-center gap-2">
-              <h1 className="font-display text-[26px] font-semibold leading-8 md:text-xl">{view === 'magic' ? (run?.status === 'done' ? 'The crew drafted your brief' : 'The crew is drafting your brief') : 'Formulation brief'}</h1>
-            </div>
-          </div>
-          {draft.request && (
-            <motion.div layoutId="magic-request" className="flex max-w-full items-center gap-2 truncate rounded-md bg-surface2 px-3 py-1.5 text-xs text-ink2 sm:max-w-[360px]">
-              <span className="eyebrow">Request</span>
-              <span className="mono truncate">{draft.source?.domain ?? draft.request}</span>
-            </motion.div>
-          )}
-          <Toggle checked={autopilot} onChange={(v) => setUI({ autopilot: v })} label={<span className="whitespace-nowrap text-xs font-medium text-ink">Autopilot {autopilot ? 'on' : 'off'}</span>} />
-          {run?.status === 'running' && (
-            <Button size="sm" variant="ghost" onClick={() => draft.runId && agent.skip(draft.runId)} className="text-accent">
-              <FastForward size={13} /> Skip animation
+    <div className="space-y-4">
+      <PageHeader
+        eyebrow="New formulation"
+        title={view === 'magic' ? (run?.status === 'done' ? 'The crew drafted your brief' : 'The crew is drafting your brief') : 'Formulation brief'}
+        right={
+          <>
+            {draft.request && (
+              <motion.div layoutId="magic-request" className="flex max-w-full items-center gap-2 truncate rounded-md bg-surface2 px-3 py-1.5 text-xs text-ink2 sm:max-w-[360px]">
+                <span className="eyebrow">Request</span>
+                <span className="mono truncate">{draft.source?.domain ?? draft.request}</span>
+              </motion.div>
+            )}
+            <Toggle checked={autopilot} onChange={(v) => setUI({ autopilot: v })} label={<span className="whitespace-nowrap text-xs font-medium text-ink">Autopilot {autopilot ? 'on' : 'off'}</span>} />
+            {run?.status === 'running' && (
+              <Button size="sm" variant="secondary" onClick={() => draft.runId && agent.skip(draft.runId)}>
+                <FastForward size={16} /> Skip animation
+              </Button>
+            )}
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => {
+                if (draft.runId) agent.cancel(draft.runId);
+                resetDraft();
+                setStepMode(false);
+              }}
+              title="Start over"
+            >
+              <RotateCcw size={16} /> <span className="hidden sm:inline">Start over</span>
             </Button>
-          )}
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() => {
-              if (draft.runId) agent.cancel(draft.runId);
-              resetDraft();
-              setStepMode(false);
-            }}
-            title="Start over"
-          >
-            <RotateCcw size={13} /> <span className="hidden sm:inline">Start over</span>
-          </Button>
-        </div>
+          </>
+        }
+      />
+      <section className="card p-5">
       <nav aria-label="Intake steps">
-        <ol className="flex flex-wrap gap-1 rounded-[14px] bg-surface2/70 p-1.5">
+        <ol className="flex flex-wrap gap-1 rounded-xl bg-surface2/70 p-1.5">
           {INTAKE_STEPS.map((s, i) => {
             const done = !!draft.done[s];
             const cur = view === 'steps' && step === s;
@@ -305,10 +303,10 @@ export function IntakeWizard() {
               <li key={s}>
                 <button
                   onClick={() => goto(s)}
-                  className={cn('flex h-9 items-center gap-1.5 whitespace-nowrap rounded-[10px] pl-1 pr-2.5 text-xs font-medium transition-colors', cur ? 'bg-accent text-on-accent' : 'text-ink hover:bg-surface')}
+                  className={cn('flex h-9 items-center gap-1.5 whitespace-nowrap rounded-xl pl-1 pr-2.5 text-xs font-medium transition-colors', cur ? 'bg-accent text-on-accent' : 'text-ink hover:bg-surface')}
                 >
-                  <span className={cn('grid h-[26px] w-[26px] place-items-center rounded-full text-[11px] font-bold', cur ? 'bg-surface text-accent' : done ? 'bg-pass text-on-accent' : 'bg-surface2 text-ink3')}>
-                    {done && !cur ? <Check size={13} strokeWidth={3} /> : i + 1}
+                  <span className={cn('grid h-[26px] w-[26px] place-items-center rounded-full text-xs font-medium', cur ? 'bg-surface text-accent' : done ? 'bg-pass text-on-accent' : 'bg-surface2 text-ink3')}>
+                    {done && !cur ? <Check size={14} strokeWidth={3} /> : i + 1}
                   </span>
                   <T scientist={STEP_LABEL[s][0]} plain={STEP_LABEL[s][1]} />
                 </button>
@@ -322,20 +320,19 @@ export function IntakeWizard() {
       </div>
       </section>
 
-      <div className={cn('grid gap-5', !wide && 'xl:grid-cols-[minmax(0,1fr)_380px]')}>
-        <div ref={containerRef} className="min-w-0 space-y-5" onPointerDown={() => (interacted.current = true)} onKeyDown={() => (interacted.current = true)}>
+      <div className={cn('grid gap-4', !wide && 'xl:grid-cols-[minmax(0,1fr)_380px]')}>
+        <div ref={containerRef} className="min-w-0 space-y-4" onPointerDown={() => (interacted.current = true)} onKeyDown={() => (interacted.current = true)}>
           {view === 'magic' && (
             <>
               <AgentConsole runId={draft.runId} autoCollapse={false} />
               {run?.status === 'done' && (
                 <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="card flex flex-col gap-4 border-accent/40 p-5 md:flex-row md:items-center">
-                  <AgentBadge id="conductor" preset="console" placement="magic-done" status="done" />
+                  <AgentBot id="conductor" preset="console" size={48} placement="magic-done" status="done" />
                   <div className="flex-1">
                     <div className="eyebrow text-accent">Brief drafted</div>
-                    <div className="mt-1 font-display text-xl font-semibold">
+                    <div className="h2 mt-1">
                       <TypeText inline text={run.summary ?? 'Brief drafted'} id={`magic-done:${run.id}`} />
                     </div>
-                    <p className="lead mt-1">Everything is pre-filled. Walk through each step to approve it, or jump straight to the brief.</p>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <Button onClick={() => goto('who')}>Review step by step</Button>
@@ -352,14 +349,14 @@ export function IntakeWizard() {
           {view === 'steps' && (
             <>
               {run && SUGGESTABLE.includes(step) && run.scriptId.startsWith('intake.step') && <AgentConsole runId={draft.runId} />}
-              <section className="panel">
-                {/* the Research preview carries its own header (Lumen and Weave) */}
+              <section className="card p-5">
+                {/* the Research preview carries its own header (Boyle and Woodward) */}
                 {step !== 'showcase' && (
-                  <div className="mb-5 border-b border-line pb-4">
+                  <div className="mb-4 border-b border-line pb-4">
                     <StepHost step={step} run={run} mode={mode} />
                   </div>
                 )}
-                {step !== 'showcase' && <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+                {step !== 'showcase' && <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
                   <div className="max-w-2xl">
                     <div className="eyebrow text-accent">
                       Step {stepIdx + 1} of {INTAKE_STEPS.length} · {doneCount} done
@@ -393,8 +390,8 @@ export function IntakeWizard() {
                   </motion.div>
                 </AnimatePresence>
                 {step !== 'review' && step !== 'showcase' && (
-                  <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
-                    <Button variant="ghost" onClick={prev} disabled={step === 'who'}>
+                  <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-4">
+                    <Button variant="secondary" onClick={prev} disabled={step === 'who'}>
                       <ArrowLeft size={14} /> Back
                     </Button>
                     <div className="flex flex-wrap items-center gap-3">
@@ -403,8 +400,7 @@ export function IntakeWizard() {
                           <HelixOrb state="breathing" size={20} speed={0.7} /> Autopilot advancing…
                         </span>
                       )}
-                      {lows.length > 0 && <span className="hidden text-2xs text-ink3 md:inline">Tab visits low-confidence fields first</span>}
-                      <kbd className="mono hidden rounded border border-line px-1.5 text-2xs text-ink3 sm:inline">Enter</kbd>
+                      <kbd className="chip mono hidden bg-surface2 text-ink3 sm:inline-flex">Enter</kbd>
                       <Button variant="primary" onClick={next}>
                         <Check size={14} /> Confirm and continue
                       </Button>

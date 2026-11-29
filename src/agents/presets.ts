@@ -3,24 +3,29 @@ import type { Mode } from '@/types';
 import type { Personality } from '@/store/agents';
 
 export type Preset = 'hero' | 'console' | 'compact' | 'micro' | 'cursor';
-export type PresetProps = Readonly<Pick<BotAvatarProps, 'size' | 'shading' | 'saturation' | 'brightness' | 'interactive' | 'turn' | 'jumpEvery' | 'jumpHeight' | 'jumpTime' | 'speed'>> & { size: number };
+export type PresetProps = Readonly<
+  Pick<BotAvatarProps, 'size' | 'shading' | 'saturation' | 'brightness' | 'interactive' | 'turn' | 'jumpEvery' | 'jumpHeight' | 'jumpTime' | 'speed' | 'roundness' | 'highlight' | 'shadow' | 'rim' | 'depth'>
+> & { size: number };
 
 type Theme = 'light' | 'dark';
 
-function build(preset: Preset, mode: Mode, theme: Theme): PresetProps {
-  const plush = mode === 'non-scientist';
-  const lift = theme === 'dark' ? { brightness: 1.1 } : {};
+/**
+ * Helix look for the crew: soft vinyl toys rather than plush. `plastic` shading keeps the silhouette crisp
+ * at every size (fur turns to fuzz below ~40 px), colours stay clean, and the light is gentle in both themes.
+ */
+function build(preset: Preset, _mode: Mode, theme: Theme): PresetProps {
+  const vinyl = { shading: 'plastic' as const, roundness: 1, highlight: 0.9, shadow: 0.45, rim: 0.35, depth: 0.7, saturation: 1.05, brightness: theme === 'dark' ? 1.08 : 1 };
   switch (preset) {
     case 'hero':
-      return { size: 112, shading: plush ? 'fabric' : 'plastic', interactive: true, turn: 1, jumpEvery: 10 };
+      return { ...vinyl, size: 96, interactive: true, turn: 0.8, jumpEvery: 12 };
     case 'console':
-      return { size: 56, shading: plush ? 'fabric' : 'plastic', saturation: 1.2, interactive: true, turn: 0.6, jumpEvery: 0 };
+      return { ...vinyl, size: 48, interactive: true, turn: 0.5, jumpEvery: 0 };
     case 'compact':
-      return { size: 30, shading: 'smooth', saturation: 1.1, interactive: false, turn: 0.3, jumpEvery: 0, ...lift };
+      return { ...vinyl, size: 32, interactive: false, turn: 0.25, jumpEvery: 0 };
     case 'micro':
-      return { size: 18, shading: 'flat', saturation: 1.0, interactive: false, turn: 0, jumpEvery: 0, ...lift };
+      return { ...vinyl, shading: 'smooth', size: 22, interactive: false, turn: 0, jumpEvery: 0 };
     case 'cursor':
-      return { size: 28, shading: 'plastic', interactive: false, turn: 0, jumpEvery: 0, jumpHeight: 14, jumpTime: 0.45 };
+      return { ...vinyl, size: 28, interactive: false, turn: 0, jumpEvery: 0, jumpHeight: 14, jumpTime: 0.45 };
   }
 }
 
@@ -33,7 +38,7 @@ const TABLE = Object.freeze(
   Object.fromEntries(ALL.map((p) => [p, Object.freeze(Object.fromEntries(MODES.map((m) => [m, Object.freeze(Object.fromEntries(THEMES.map((t) => [t, Object.freeze(build(p, m, t))])))])))])),
 ) as Readonly<Record<Preset, Readonly<Record<Mode, Readonly<Record<Theme, PresetProps>>>>>>;
 
-export function presetProps(preset: Preset, mode: Mode, theme: Theme): PresetProps {
+export function presetProps(preset: Preset, mode: Mode = 'scientist', theme: Theme = 'light'): PresetProps {
   return TABLE[preset][mode][theme];
 }
 
@@ -44,8 +49,11 @@ export const PERSONALITY: Readonly<Record<Personality, Readonly<{ turn: number; 
   still: Object.freeze({ turn: 0, jumpEvery: 0, speed: 1, paused: true }),
 });
 
-/** Accessories show from `console` size up in Scientist mode, always in Non-scientist mode. */
-export function wearsAccessories(preset: Preset, mode: Mode): boolean {
-  if (mode === 'non-scientist') return true;
+/** Accessories show from `console` size up; smaller bots stay clean silhouettes. */
+export function wearsAccessories(preset: Preset, _mode: Mode, size?: number): boolean {
+  if (size !== undefined) return size >= 40;
   return preset === 'hero' || preset === 'console';
 }
+
+/** At or below this size an agent is drawn as its element tile, not as a face. */
+export const TILE_MAX = 26;

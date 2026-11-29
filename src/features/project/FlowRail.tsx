@@ -1,11 +1,12 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, RotateCcw } from 'lucide-react';
 import { cn } from '@/lib/cn';
+import { Tag } from '@/components/ui/Pill';
 import { EASE } from '@/lib/motion';
 import { useMode } from '@/lib/useModeText';
 import type { AgentId } from '@/agents/registry';
 
-/** Rail nodes owned by an agent: anchors for handoff arcs (e.g. Delta → Batch on a new iteration). */
+/** Rail nodes owned by an agent: anchors for handoff arcs (e.g. Dalton → Carothers on a new iteration). */
 const NODE_AGENT: Partial<Record<FlowNode, AgentId>> = { literature: 'scholar', pathways: 'weaver', trials: 'mixer', results: 'lab', met: 'analyst', final: 'scribe' };
 
 export type FlowNode = 'who' | 'category' | 'subcategory' | 'usecase' | 'brief' | 'literature' | 'pathways' | 'trials' | 'results' | 'met' | 'final';
@@ -37,11 +38,11 @@ export function FlowRail({ current, done, iteration = 1, looping, branch, compac
       <div className={compact ? '' : 'md:hidden'}>
         <div className="flex items-center justify-between gap-3 text-xs">
           <span className="text-ink2">
-            Workflow stage <b className="mono text-ink">{idx + 1}</b> of {NODES.length} · <b className="text-accent">{label(NODES[idx])}</b>
+            Stage <span className="mono font-medium text-ink">{idx + 1}</span> of {NODES.length} · <span className="font-medium text-accent">{label(NODES[idx])}</span>
             {branch && <span className="hidden text-ink3 sm:inline"> · {branch}</span>}
           </span>
-          {compact && <span className="hidden text-2xs text-ink3 md:inline">{NODES.slice(idx + 1, idx + 4).map(label).join(' → ')} →</span>}
-          {iteration > 1 && <span className="mono rounded bg-accent px-1.5 text-2xs font-semibold text-on-accent">Iteration {iteration}</span>}
+          {compact && <span className="hidden text-xs text-ink3 md:inline">{NODES.slice(idx + 1, idx + 4).map(label).join(' → ')} →</span>}
+          {iteration > 1 && <Tag tone="accent" className="mono">Iteration {iteration}</Tag>}
         </div>
         <div className="mt-2 flex gap-1">
           {NODES.map((n) => (
@@ -59,8 +60,8 @@ export function FlowRail({ current, done, iteration = 1, looping, branch, compac
             animate={{ borderColor: looping ? 'var(--accent)' : 'var(--line)' }}
             transition={{ duration: 0.3 }}
           >
-            <span className={cn('absolute -top-2.5 left-1/2 flex -translate-x-1/2 items-center gap-1 whitespace-nowrap bg-surface px-1.5 text-[10px]', looping ? 'font-semibold text-accent' : 'text-ink3')}>
-              <RotateCcw size={10} className={looping ? 'animate-[spin_1.5s_linear_infinite]' : ''} /> no → next iteration
+            <span className={cn('absolute -top-2.5 left-1/2 flex -translate-x-1/2 items-center gap-1 whitespace-nowrap bg-surface px-1.5 text-xs', looping ? 'font-medium text-accent' : 'text-ink3')}>
+              <RotateCcw size={14} className={looping ? 'animate-[spin_1.5s_linear_infinite]' : ''} /> no → next iteration
             </span>
 
             <AnimatePresence>
@@ -88,25 +89,25 @@ export function FlowRail({ current, done, iteration = 1, looping, branch, compac
                     <motion.div
                       data-bot-anchor={anchorScope && NODE_AGENT[n.id] ? `${anchorScope}:${NODE_AGENT[n.id]}` : undefined}
                       className={cn(
-                        'relative z-10 grid h-7 w-7 place-items-center rounded-full text-[11px] font-bold',
+                        'relative z-10 grid h-7 w-7 place-items-center rounded-full text-xs font-medium',
                         isCur ? 'bg-accent text-on-accent ring-4 ring-[color:var(--accent-soft)]' : isDone ? 'bg-pass text-on-accent' : 'bg-surface2 text-ink3',
                       )}
                       animate={isCur ? { scale: [1, 1.08, 1] } : { scale: 1 }}
                       transition={isCur ? { repeat: Infinity, duration: 2.2 } : {}}
                     >
-                      {isDone && !isCur ? <Check size={13} strokeWidth={3} /> : i + 1}
+                      {isDone && !isCur ? <Check size={14} strokeWidth={3} /> : i + 1}
                       {n.id === 'trials' && iteration > 1 && (
                         <motion.span 
-                          className="mono absolute -right-[42px] -top-1.5 rounded bg-accent px-1.5 py-0.5 text-[9px] font-semibold text-on-accent shadow-sm"
-                          animate={looping ? { scale: [1, 1.25, 1], backgroundColor: ['var(--accent)', '#4F46E5', 'var(--accent)'] } : {}}
+                          className="mono absolute -right-[42px] -top-1.5 rounded bg-accent px-1.5 py-0.5 text-xs font-medium text-on-accent shadow-sm"
+                          animate={looping ? { scale: [1, 1.25, 1], backgroundColor: ['var(--accent)', 'var(--accent-hover)', 'var(--accent)'] } : {}}
                           transition={{ duration: 0.6, delay: 1.8 }}
                         >
                           Iter {iteration}
                         </motion.span>
                       )}
                     </motion.div>
-                    <span className={cn('mt-1.5 whitespace-nowrap text-[11px] leading-4', isCur ? 'font-semibold text-accent' : isDone ? 'text-ink' : 'text-ink3')}>{label(n)}</span>
-                    {n.id === 'usecase' && branch && <span className="whitespace-nowrap text-[10px] leading-3 text-ink3">{branch}</span>}
+                    <span className={cn('mt-1.5 whitespace-nowrap text-xs leading-4', isCur ? 'font-medium text-accent' : isDone ? 'text-ink' : 'text-ink3')}>{label(n)}</span>
+                    {n.id === 'usecase' && branch && <span className="whitespace-nowrap text-xs leading-3 text-ink3">{branch}</span>}
                   </div>
                   {i < NODES.length - 1 && (
                     <div className="relative mt-3.5 h-0.5 flex-1 rounded bg-surface2">

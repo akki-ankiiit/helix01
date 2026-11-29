@@ -23,30 +23,34 @@ export default {
         pass: 'color-mix(in srgb, var(--pass) calc(<alpha-value> * 100%), transparent)',
         borderline: 'color-mix(in srgb, var(--borderline) calc(<alpha-value> * 100%), transparent)',
         fail: 'color-mix(in srgb, var(--fail) calc(<alpha-value> * 100%), transparent)',
+        line2: 'color-mix(in srgb, var(--line-2) calc(<alpha-value> * 100%), transparent)',
       },
       fontFamily: {
-        sans: ['DM Sans', 'system-ui', 'sans-serif'],
-        display: ['DM Sans', 'system-ui', 'sans-serif'],
-        mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+        sans: ['IBM Plex Sans', 'system-ui', 'sans-serif'],
+        display: ['IBM Plex Sans', 'system-ui', 'sans-serif'],
+        mono: ['IBM Plex Mono', 'ui-monospace', 'monospace'],
       },
+      fontWeight: { normal: '400', medium: '500', semibold: '500', bold: '500' },
       fontSize: {
-        '2xs': ['11px', '15px'],
-        xs: ['12px', '17px'],
-        sm: ['13px', '19px'],
-        base: ['14px', '22px'],
-        md: ['16px', '24px'],
-        lg: ['20px', { lineHeight: '28px', letterSpacing: '-0.01em' }],
-        xl: ['30px', { lineHeight: '36px', letterSpacing: '-0.03em' }],
+        // Type roles from the brief. No functional copy below 12/18.
+        '2xs': ['12px', '18px'], // metadata
+        xs: ['12px', '18px'], // metadata
+        sm: ['14px', '20px'], // field label
+        base: ['14px', '22px'], // body
+        md: ['16px', '24px'], // panel heading
+        lg: ['20px', { lineHeight: '28px', letterSpacing: '-0.01em' }], // section heading
+        xl: ['28px', { lineHeight: '36px', letterSpacing: '-0.02em' }], // page title
         '2xl': ['36px', { lineHeight: '42px', letterSpacing: '-0.04em' }],
         '3xl': ['42px', { lineHeight: '48px', letterSpacing: '-0.045em' }],
         '4xl': ['48px', { lineHeight: '52px', letterSpacing: '-0.05em' }],
         hero: ['56px', { lineHeight: '60px', letterSpacing: '-0.055em' }],
       },
       borderRadius: {
-        DEFAULT: '7px',
-        md: '7px',
-        lg: '12px',
-        xl: '16px',
+        DEFAULT: '8px',
+        md: '8px',
+        lg: '10px',
+        xl: '12px',
+        '2xl': '16px',
       },
       boxShadow: {
         glow: 'var(--focus-ring)',

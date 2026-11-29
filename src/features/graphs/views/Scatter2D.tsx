@@ -167,12 +167,12 @@ export function Scatter2D({ ctx, act, bubble, intro }: { ctx: VizCtx; act: VizAc
         <>
           {geom && (
             <>
-              <button className="absolute h-6 -translate-x-1/2 rounded px-2 text-[12px] text-transparent hover:bg-accent-soft/60" style={{ left: geom.l + geom.w / 2, top: geom.t + geom.h + 26, width: Math.min(280, geom.w) }} onClick={() => act.openAxis('x')} title={`Change X axis (${axisTitle(ctx, xId)})`} aria-label="Change X axis" />
+              <button className="absolute h-6 -translate-x-1/2 rounded px-2 text-xs text-transparent hover:bg-accent-soft/60" style={{ left: geom.l + geom.w / 2, top: geom.t + geom.h + 26, width: Math.min(280, geom.w) }} onClick={() => act.openAxis('x')} title={`Change X axis (${axisTitle(ctx, xId)})`} aria-label="Change X axis" />
               <button className="absolute w-6 -translate-y-1/2 rounded py-2 text-transparent hover:bg-accent-soft/60" style={{ left: Math.max(0, geom.l - 60), top: geom.t + geom.h / 2, height: Math.min(220, geom.h) }} onClick={() => act.openAxis('y')} title={`Change Y axis (${axisTitle(ctx, yId)})`} aria-label="Change Y axis" />
             </>
           )}
           {sizeLegend && geom && (
-            <div className="pointer-events-none absolute flex items-end gap-2 rounded-md bg-surface/80 px-2 py-1 text-[10px] text-ink2" style={{ left: geom.l + 8, top: geom.t + 6 }}>
+            <div className="pointer-events-none absolute flex items-end gap-2 rounded-md bg-surface/80 px-2 py-1 text-xs text-ink2" style={{ left: geom.l + 8, top: geom.t + 6 }}>
               <span className="self-center">{ctx.name(sizeId!)}</span>
               {sizeLegend.map((s, i) => (
                 <span key={i} className="flex flex-col items-center gap-0.5">

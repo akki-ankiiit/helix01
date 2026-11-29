@@ -57,7 +57,7 @@ export function DevStateSwitcher() {
           <Button variant="danger" size="sm" onClick={() => resetAll()}>
             Reset all demo data
           </Button>
-          <span className="text-2xs text-ink3">⌘⇧D to toggle</span>
+          <span className="text-xs text-ink3">⌘⇧D to toggle</span>
         </div>
       </div>
     </Modal>
@@ -72,7 +72,7 @@ function GraphsDev() {
   const debug = (opts: { failNext?: boolean; delayMs?: number }) => void import('@/features/graphs/modelClient').then((m) => m.model().debug(opts));
   return (
     <div className="space-y-2 rounded-lg border border-line p-3">
-      <div className="text-xs font-semibold">Graphs panel</div>
+      <div className="text-xs font-medium">Graphs panel</div>
       <Select
         value={ds}
         onChange={(v) => set({ graphsDataset: v as typeof ds })}

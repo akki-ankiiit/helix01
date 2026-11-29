@@ -1,14 +1,12 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, ChevronDown, MessageSquare } from 'lucide-react';
+import { ChevronDown, MessageSquare } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import type { StageId, StageStatus } from '@/types';
 import { StagePill, Tag } from '@/components/ui/Pill';
 import type { OrbState } from '@/components/ai/HelixOrb';
-import { AgentBadge } from '@/components/agents/AgentBadge';
 import { AgentBot } from '@/components/agents/AgentBot';
 import { AGENTS, STAGE_OWNER, type AgentStatus } from '@/agents/registry';
 import { useAgentName } from '@/store/agents';
-import { TypeText } from '@/components/ai/TypeText';
 import { ProgressBar } from '@/components/ui/primitives';
 import { useStageRun } from '@/agent/useAgentRun';
 import { T } from '@/lib/useModeText';
@@ -76,56 +74,45 @@ export function StageShell({
                 : 'working';
   const duration = run ? elapsed((run.endedAt ?? Date.now()) - run.startedAt) : undefined;
   return (
-    <section id={id} className={cn('card scroll-mt-[120px]', status === 'running' && 'border-accent/40')}>
-      <div className="flex min-h-[72px] w-full items-center gap-3 px-5 py-3 text-left">
-        {/* fixed columns (number · owner · title · status) so every stage header lines up */}
-        <button onClick={onToggle} className="grid min-w-0 flex-1 grid-cols-[28px_40px_minmax(0,200px)_132px_minmax(0,1fr)] items-center gap-x-4 text-left">
-          <span className="mono grid h-7 w-7 shrink-0 place-items-center rounded-md bg-surface2 text-xs font-semibold text-ink2">{n}</span>
-          <span className="relative inline-flex items-center" title={`${ownerName} · ${AGENTS[owner].title}`}>
-            <AgentBadge id={owner} preset="console" size={40} placement={`stage-${projectId}-${id}`} status={ownerStatus} orb={special ? STAGE_ORB[id] : orb} anchor={`project:${projectId}:${owner}`} frozen={frozen} />
-            {status === 'complete' && (
-              <span className="absolute -right-1 -top-1 grid h-4 w-4 place-items-center rounded-full bg-surface shadow-card">
-                <Check size={10} strokeWidth={3} className="text-accent" />
-              </span>
-            )}
+    <section id={id} className="scroll-mt-16">
+      <div className={cn('relative flex min-h-[68px] w-full items-center gap-2 py-3 pl-5 pr-3 text-left transition-colors', open ? 'bg-surface' : 'hover:bg-surface2/50')}>
+        {open && <span className="absolute inset-y-3 left-0 w-[3px] rounded-r-full bg-accent" aria-hidden />}
+        {/* fixed columns (owner tile · title · status · note) so every stage header lines up */}
+        <button onClick={onToggle} className="grid min-w-0 flex-1 grid-cols-[36px_minmax(0,180px)_136px_minmax(0,1fr)] items-center gap-x-4 rounded-lg text-left outline-none focus-visible:shadow-glow">
+          <span className="relative inline-flex" title={`${ownerName} · ${AGENTS[owner].title}`} data-bot-anchor={`project:${projectId}:${owner}`}>
+            <AgentBot id={owner} as="mascot" size={44} placement={`stage-${projectId}-${id}`} status={ownerStatus} frozen={frozen} />
           </span>
           <span className="flex min-w-0 flex-col">
-            <span className="truncate font-display text-[22px] font-semibold leading-7">
+            <span className="truncate text-md font-medium leading-6 text-ink">
+              <span className="mono mr-2 text-sm text-ink3">{String(n).padStart(2, '0')}</span>
               <T k={`stage.${id}` as const} />
             </span>
-            <span className="flex items-center gap-1 text-2xs text-ink3">
-              {ownerName} · {AGENTS[owner].title}
-              {id === 'final' && (
-                <>
-                  <span>+</span>
-                  <AgentBot id="conductor" preset="micro" placement={`stage-final-${projectId}`} size={14} />
-                  Helix
-                </>
-              )}
+            <span className="truncate text-xs text-ink3">
+              {AGENTS[owner].title}
             </span>
           </span>
-          <span className="flex">{special ? <Tag tone="accent">{special}</Tag> : <StagePill status={status} orb={orb} hideOrb />}</span>
-          <span className="min-w-0 truncate text-sm text-ink2" title={note}>{note && <TypeText inline text={note} id={`note:${id}:${note}`} />}</span>
+          <span className="flex">{special ? <Tag tone={id === 'results' ? 'info' : 'accent'}>{special}</Tag> : <StagePill status={status} orb={orb} />}</span>
+          <span className="min-w-0 truncate text-sm text-ink2" title={note}>{note}</span>
         </button>
         {right}
-        {duration && <span className="mono hidden text-2xs text-ink3 md:inline">{duration}</span>}
-        <button onClick={() => setShowComments((s) => !s)} className="grid h-8 w-8 place-items-center rounded-md text-ink3 hover:bg-surface2 hover:text-ink" title="Comments" aria-label="Comments">
-          <MessageSquare size={14} />
+        {duration && <span className="mono hidden text-xs text-ink3 md:inline">{duration}</span>}
+        <button onClick={() => setShowComments((s) => !s)} className={cn('btn btn-icon btn-sm', showComments ? 'bg-accent-soft text-accent' : 'btn-ghost')} title="Comments" aria-label="Comments" aria-pressed={showComments}>
+          <MessageSquare />
         </button>
-        <button onClick={onToggle} className="grid h-8 w-8 place-items-center rounded-md text-ink3 hover:bg-surface2" aria-label={open ? 'Collapse stage' : 'Expand stage'}>
-          <ChevronDown size={16} className={cn('transition-transform', open && 'rotate-180')} />
+        <button onClick={onToggle} className="btn btn-icon btn-sm btn-ghost" aria-label={open ? 'Collapse stage' : 'Expand stage'}>
+          <ChevronDown className={cn('transition-transform duration-200', open && 'rotate-180')} />
         </button>
       </div>
-      {status === 'running' && <ProgressBar value={run?.progress ?? 0.1} />}
+      {status === 'running' && <ProgressBar value={run?.progress ?? 0.1} className="rounded-none" />}
       {showComments && (
-        <div className="border-t border-line bg-surface2/50 px-4 py-3">
+        <div className="border-t border-line bg-surface2/50 px-5 py-4">
           <CommentsThread projectId={projectId} target={`stage:${id}`} />
         </div>
       )}
       <AnimatePresence initial={false}>
         {open && (
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.26, ease: EASE }}>
-            <div className="border-t border-line p-4 md:p-5">{children}</div>
+            <div className="border-t border-line p-5">{children}</div>
           </motion.div>
         )}
       </AnimatePresence>

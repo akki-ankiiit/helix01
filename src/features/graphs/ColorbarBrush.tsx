@@ -41,10 +41,10 @@ export function ColorbarBrush({ geom, min, max, range, onRange, x = 1.02 }: { ge
       {shown && (
         <>
           <div className="absolute left-0 right-0 rounded-sm border-2 border-[var(--text)] bg-white/10" style={{ top: shown[0], height: Math.max(2, shown[1] - shown[0]) }} />
-          <span className="mono absolute right-full mr-1 whitespace-nowrap rounded bg-surface/90 px-1 text-[10px] text-ink" style={{ top: shown[0] - 6 }}>
+          <span className="mono absolute right-full mr-1 whitespace-nowrap rounded bg-surface/90 px-1 text-xs text-ink" style={{ top: shown[0] - 6 }}>
             {fmt(toVal(shown[0]))}
           </span>
-          <span className="mono absolute right-full mr-1 whitespace-nowrap rounded bg-surface/90 px-1 text-[10px] text-ink" style={{ top: shown[1] - 6 }}>
+          <span className="mono absolute right-full mr-1 whitespace-nowrap rounded bg-surface/90 px-1 text-xs text-ink" style={{ top: shown[1] - 6 }}>
             {fmt(toVal(shown[1]))}
           </span>
         </>

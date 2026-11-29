@@ -41,8 +41,8 @@ export function DesignSpace({ data, routes, typing }: { data: ResearchData; rout
       <div className="min-w-0 px-6 py-5">
         <div className="mb-2 flex items-center justify-between">
           <div>
-            <div className="text-sm font-semibold text-ink">{sci ? 'Design space' : 'All recipe ideas'}</div>
-            <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-2xs text-ink3">
+            <div className="text-sm font-medium text-ink">{sci ? 'Design space' : 'All recipe ideas'}</div>
+            <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink3">
               <span>
                 {routes.length} generated · {sci ? `${L.targetMatch} vs cost per kg` : 'how well each fits vs its price'}
               </span>
@@ -50,7 +50,7 @@ export function DesignSpace({ data, routes, typing }: { data: ResearchData; rout
                 <span className="h-2 w-2 rounded-full bg-accent" /> Feasible
               </span>
               <span className="inline-flex items-center gap-1">
-                <span className="font-semibold">×</span> Rejected
+                <span className="font-medium">×</span> Rejected
               </span>
               <span className="inline-flex items-center gap-1">
                 <span className="h-0.5 w-3 bg-accent" /> Pareto front
@@ -61,7 +61,7 @@ export function DesignSpace({ data, routes, typing }: { data: ResearchData; rout
             </div>
           </div>
           <button type="button" onClick={() => setTable((x) => !x)} className="inline-flex h-8 items-center gap-1 rounded-md px-2 text-xs font-medium text-accent hover:bg-accent-soft">
-            <Table2 size={13} /> {table ? 'View as chart' : 'View as table'}
+            <Table2 size={14} /> {table ? 'View as chart' : 'View as table'}
           </button>
         </div>
         <div ref={box} className="relative">
@@ -144,8 +144,8 @@ export function DesignSpace({ data, routes, typing }: { data: ResearchData; rout
           {hover && !table && (
             <div className="pointer-events-none absolute z-10 w-[260px] rounded-lg border border-line bg-surface p-3 text-xs shadow-pop" style={{ left: Math.min(X(hover.costPerKg) + 14, w - 270), top: Math.max(0, Y(hover.scores.targetMatch) - 20) }}>
               <div className="flex items-center gap-2">
-                <span className="mono font-semibold text-ink">{hover.id}</span>
-                <span className={cn('ml-auto text-2xs font-semibold', hover.feasible ? 'text-accent' : 'text-ink3')}>{hover.feasible ? 'Feasible' : 'Rejected'}</span>
+                <span className="mono font-medium text-ink">{hover.id}</span>
+                <span className={cn('ml-auto text-xs font-medium', hover.feasible ? 'text-accent' : 'text-ink3')}>{hover.feasible ? 'Feasible' : 'Rejected'}</span>
               </div>
               <div className="mt-1 font-medium leading-4 text-ink">{hover.name}</div>
               <div className="mono mt-1.5 text-ink2">
@@ -153,7 +153,7 @@ export function DesignSpace({ data, routes, typing }: { data: ResearchData; rout
                 {hover.feasible && ` · overall ${hover.scores.overall.toFixed(2)}`}
               </div>
               {!hover.feasible && <div className="mt-1 text-fail">{hover.reason}</div>}
-              {hover.feasible && <div className="mt-1 text-2xs text-ink3">Click to open its card</div>}
+              {hover.feasible && <div className="mt-1 text-xs text-ink3">Click to open its card</div>}
             </div>
           )}
         </div>
@@ -161,7 +161,7 @@ export function DesignSpace({ data, routes, typing }: { data: ResearchData; rout
       <aside className="border-t border-line bg-surface2/40 px-6 py-5 xl:border-l xl:border-t-0">
         <div className="flex items-center gap-2">
           <AgentBot id="weaver" preset="micro" placement="rp-why" status={typing ? 'working' : 'idle'} />
-          <span className="text-sm font-semibold text-ink">Why {top?.id ?? 'P1'} is first</span>
+          <span className="text-sm font-medium text-ink">Why {top?.id ?? 'P1'} is first</span>
         </div>
         <p className="mt-3 text-sm leading-6 text-ink2">{typing || top ? <CitedText text={sci ? data.why : data.plainWhy} id={`rp-why:${data.scenarioId}:${sci}`} data={data} route={top?.id} active={typing} /> : null}</p>
       </aside>

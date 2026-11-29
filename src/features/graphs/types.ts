@@ -8,7 +8,7 @@ export interface Parameter {
   min: number;
   max: number;
   group?: string;
-  /** a factor the trial plan deliberately varied (Delta prefers these for default axes) */
+  /** a factor the trial plan deliberately varied (Dalton prefers these for default axes) */
   lever?: boolean;
 }
 
@@ -60,6 +60,8 @@ export interface Dataset {
   modelTrainedOn: number;
   /** the ingredient that absorbs changes so recipes sum to 100 % */
   balanceId?: string;
+  /** true for bundled demo/fixture data; shown with a visible "Demo data" label */
+  demo?: boolean;
 }
 
 export type ViewId = 'parallel' | '2d' | '3d' | 'surface' | 'contour' | 'bar' | 'pie' | 'bubble' | 'splom' | 'pareto' | 'ternary' | 'parity' | 'progress' | 'pca';

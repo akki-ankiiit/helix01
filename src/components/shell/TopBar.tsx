@@ -3,11 +3,11 @@ import { ChevronRight, Menu, Moon, Search, Sparkles, Sun } from 'lucide-react';
 import { useProjects } from '@/store/project';
 import { useUI } from '@/store/ui';
 import { useTheme } from '@/store/theme';
+import { useRunningCount } from '@/store/tasks';
 import { BENCHMARKS } from '@/data/benchmarks';
 import { COPY } from '@/data/copy';
 import type { Mode, StageId } from '@/types';
 import { ModeSwitch } from './ModeSwitch';
-import { TaskQueuePopover } from './TaskQueuePopover';
 
 const SECTION: Record<string, string> = {
   projects: 'Projects',
@@ -19,7 +19,7 @@ const SECTION: Record<string, string> = {
   agents: 'Agents',
   settings: 'Settings',
   onboarding: 'Welcome',
-  playground: 'Component playground',
+  playground: 'Playground',
 };
 const STAGES = ['literature', 'pathways', 'trials', 'results', 'analysis', 'final'];
 
@@ -49,24 +49,22 @@ export function TopBar() {
   const set = useUI((s) => s.set);
   const askOpen = useUI((s) => s.askOpen);
   const { theme, toggle } = useTheme();
+  const running = useRunningCount();
   return (
-    <header className="sticky top-0 z-20 flex h-[60px] shrink-0 items-center gap-2 border-b border-line bg-[color-mix(in_srgb,var(--surface)_86%,transparent)] px-3 backdrop-blur-md md:gap-3 md:px-6 xl:px-8">
-      <button onClick={() => set({ navOpen: true })} className="grid h-10 w-10 place-items-center rounded-md text-ink2 hover:bg-surface2 lg:hidden" aria-label="Open menu">
-        <Menu size={18} />
+    <header className="app-topbar flex items-center gap-2 border-b border-line bg-surface px-4 md:gap-3 md:px-6">
+      <button onClick={() => set({ navOpen: true })} className="btn btn-ghost btn-icon lg:hidden" aria-label="Open menu">
+        <Menu />
       </button>
-      <Link to="/projects" className="lg:hidden">
-        <img src="/helix-logo.svg" alt="Helix" className="h-6 w-auto" />
-      </Link>
-      <nav aria-label="Breadcrumb" className="hidden min-w-0 flex-1 items-center gap-1.5 text-xs text-ink2 sm:flex">
+      <nav aria-label="Breadcrumb" className="hidden min-w-0 flex-1 items-center gap-1 text-sm sm:flex">
         {crumbs.map((c, i) => (
-          <span key={i} className="flex min-w-0 items-center gap-1.5">
-            {i > 0 && <ChevronRight size={13} className="shrink-0 text-ink3" />}
+          <span key={i} className="flex min-w-0 items-center gap-1">
+            {i > 0 && <ChevronRight size={16} className="shrink-0 text-ink3/70" />}
             {c.to && i < crumbs.length - 1 ? (
-              <Link to={c.to} className="truncate hover:text-accent hover:underline hover:underline-offset-4">
+              <Link to={c.to} className="truncate rounded-md px-1.5 py-1 text-ink3 transition-colors hover:bg-surface2 hover:text-ink">
                 {c.label}
               </Link>
             ) : (
-              <span className="truncate font-medium text-ink" aria-current="page">
+              <span className="truncate px-1.5 font-medium text-ink" aria-current="page">
                 {c.label}
               </span>
             )}
@@ -74,24 +72,27 @@ export function TopBar() {
         ))}
       </nav>
       <div className="flex-1 sm:hidden" />
-      <button onClick={() => set({ paletteOpen: true })} className="flex h-9 items-center gap-2.5 rounded-md border border-line bg-surface2 px-3 text-xs text-ink2 hover:bg-surface hover:text-ink" aria-label="Search">
-        <Search size={15} />
-        <span className="hidden xl:inline">Search</span>
-        <kbd className="mono hidden rounded border border-line bg-surface px-1.5 text-[10px] xl:inline">⌘K</kbd>
+      {running > 0 && (
+        <Link to="/tasks" className="mono hidden h-9 items-center gap-2 rounded-lg border border-accent/25 bg-accent-soft px-3 text-xs uppercase tracking-[0.06em] text-accent md:flex" title="Agent runs in progress">
+          <span className="signal-dot" /> {running} live
+        </Link>
+      )}
+      <button onClick={() => set({ paletteOpen: true })} className="hidden h-9 w-56 items-center gap-2 rounded-lg border border-line bg-surface2 px-3 text-sm text-ink3 transition-colors hover:border-line2 hover:text-ink2 xl:flex" aria-label="Search">
+        <Search size={16} />
+        <span className="flex-1 text-left">Search</span>
+        <kbd className="mono rounded border border-line bg-surface px-1.5 text-xs">⌘K</kbd>
+      </button>
+      <button onClick={() => set({ paletteOpen: true })} className="btn btn-ghost btn-icon xl:hidden" aria-label="Search">
+        <Search />
       </button>
       <div className="hidden lg:block">
         <ModeSwitch />
       </div>
-      <TaskQueuePopover />
-      <button onClick={toggle} className="grid h-9 w-9 place-items-center rounded-md bg-surface2 text-ink2 hover:text-ink" title="Toggle theme" aria-label="Toggle theme">
-        {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
+      <button onClick={toggle} className="btn btn-ghost btn-icon" title={theme === 'dark' ? 'Light theme' : 'Dark theme'} aria-label="Toggle theme">
+        {theme === 'dark' ? <Sun /> : <Moon />}
       </button>
-      <button
-        onClick={() => set({ askOpen: !askOpen })}
-        className="flex h-9 items-center gap-2 rounded-md border border-line bg-surface px-3 text-xs font-medium text-ink hover:bg-surface2"
-        title="Ask Helix (⌘J)"
-      >
-        <Sparkles size={15} className="text-accent" />
+      <button onClick={() => set({ askOpen: !askOpen })} className={askOpen ? 'btn btn-md btn-primary' : 'btn btn-md btn-secondary'} title="Ask Helix (⌘J)" aria-pressed={askOpen}>
+        <Sparkles />
         <span className="hidden sm:inline">Ask Helix</span>
       </button>
     </header>

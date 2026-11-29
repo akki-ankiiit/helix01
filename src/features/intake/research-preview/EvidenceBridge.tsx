@@ -80,21 +80,21 @@ export function EvidenceBridge({ data, id }: { data: ResearchData; id: string })
   const path = sankeyLinkHorizontal();
 
   return (
-    <section id={id} aria-label="From evidence to recipes" className="scroll-mt-[140px] rounded-xl border border-line bg-surface shadow-card">
+    <section id={id} aria-label="From evidence to recipes" className="scroll-mt-20 rounded-xl border border-line bg-surface shadow-card">
       <header className="flex min-h-14 flex-wrap items-center gap-x-4 gap-y-2 border-b border-line px-6 py-3">
         <div className="flex items-center gap-2">
           <AgentBot id="scholar" preset="micro" placement="rp-bridge-l" status={live ? 'done' : 'idle'} />
           <span className="text-ink3">→</span>
           <AgentBot id="weaver" preset="micro" placement="rp-bridge-w" status={live && step < STEP_INDEX.rank + 1 ? 'working' : 'idle'} />
         </div>
-        <h3 className="text-[15px] font-semibold text-ink">{sci ? 'From evidence to recipes' : 'How the facts shape the recipes'}</h3>
+        <h3 className="text-base font-medium text-ink">{sci ? 'From evidence to recipes' : 'How the facts shape the recipes'}</h3>
         {live && (
-          <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mono min-w-0 truncate text-2xs text-ink2">
-            <span className="font-semibold text-accent">HANDOFF</span> Lumen → Weave “{data.counts.facts} facts across {data.clusters.length} clusters. Build routes.”
+          <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mono min-w-0 truncate text-xs text-ink2">
+            <span className="font-medium text-accent">HANDOFF</span> Boyle → Woodward “{data.counts.facts} facts across {data.clusters.length} clusters. Build routes.”
           </motion.span>
         )}
         <button type="button" onClick={() => setTable((x) => !x)} disabled={!live} className="ml-auto inline-flex h-8 items-center gap-1 rounded-md px-2 text-xs font-medium text-accent hover:bg-accent-soft disabled:opacity-40">
-          <Table2 size={13} /> {table ? 'View as chart' : 'View as table'}
+          <Table2 size={14} /> {table ? 'View as chart' : 'View as table'}
         </button>
       </header>
       <div ref={box} className="relative px-6 py-4">
@@ -102,7 +102,7 @@ export function EvidenceBridge({ data, id }: { data: ResearchData; id: string })
           <div className="grid h-[230px] place-items-center rounded-lg border border-dashed border-line text-center text-xs text-ink3">
             <div>
               <div className="font-medium text-ink2">{sci ? 'Evidence → routes' : 'Facts → recipes'}</div>
-              <div className="mt-1">Lumen hands the facts to Weave when Extract finishes.</div>
+              <div className="mt-1">Boyle hands the facts to Woodward when Extract finishes.</div>
             </div>
           </div>
         ) : table ? (
@@ -129,7 +129,7 @@ export function EvidenceBridge({ data, id }: { data: ResearchData; id: string })
                         {data.flows.find((f) => f.cluster === c.id && f.route === r.id)?.value ?? '—'}
                       </td>
                     ))}
-                    <td className="td mono px-3 py-1.5 text-right text-xs font-semibold">{data.flows.filter((f) => f.cluster === c.id).reduce((a, f) => a + f.value, 0)}</td>
+                    <td className="td mono px-3 py-1.5 text-right text-xs font-medium">{data.flows.filter((f) => f.cluster === c.id).reduce((a, f) => a + f.value, 0)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -205,7 +205,7 @@ export function EvidenceBridge({ data, id }: { data: ResearchData; id: string })
         )}
         {hl && hover && !table && (
           <div className="pointer-events-none absolute z-10 w-[300px] rounded-lg border border-line bg-surface p-3 text-xs shadow-pop" style={{ left: Math.min(hover.x + 12, w - 320), top: Math.min(hover.y + 12, H - 40) }}>
-            <div className="font-semibold text-ink">
+            <div className="font-medium text-ink">
               {sci ? data.clusters[hl.cluster].name : data.clusters[hl.cluster].plain} → {hl.route}: <span className="mono">{hl.value}</span> facts
             </div>
             <ul className={cn('mt-1.5 space-y-0.5 text-ink2')}>

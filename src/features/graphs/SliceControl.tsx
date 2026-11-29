@@ -62,25 +62,25 @@ export function SliceControl({
         className="group flex h-9 items-center gap-1.5 rounded-full border border-line bg-surface/80 px-3 text-xs shadow-sm transition-colors hover:border-ink3 hover:bg-surface"
         title="Other parameters held constant"
       >
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-ink3 group-hover:text-ink2">Slice:</span>
+        <span className="text-xs font-medium text-ink3 group-hover:text-ink2">Slice:</span>
         <span className="min-w-[40px] max-w-[200px] truncate text-left font-medium text-ink">
           {first ? `${middleEllipsis(first.name, 20)} = ${fmt(val(first.id))}` : 'Nothing to hold'}
         </span>
-        {params.length > 1 && <span className="shrink-0 text-[10px] text-ink3">+{params.length - 1}</span>}
+        {params.length > 1 && <span className="shrink-0 text-xs text-ink3">+{params.length - 1}</span>}
         {custom > 0 && (
-          <span className="shrink-0 rounded bg-accent-soft px-1 text-[10px] font-semibold text-accent">{custom} changed</span>
+          <span className="shrink-0 rounded bg-accent-soft px-1 text-xs font-medium text-accent">{custom} changed</span>
         )}
         <ChevronDown size={14} className={cn('ml-0.5 shrink-0 text-ink3 transition-transform group-hover:text-ink2', open && 'rotate-180')} />
       </button>
       {open && (
         <div className="absolute left-0 top-full z-40 mt-1 w-[380px] rounded-lg border border-line bg-surface p-3 shadow-pop">
           <div className="mb-2 flex items-center gap-2">
-            <span className="text-xs font-semibold">Held constant</span>
-            <span className="text-2xs text-ink3">default: {best?.label ?? 'best'}</span>
-            <button onClick={() => onChange(Object.fromEntries(params.map((p) => [p.id, best?.params[p.id] ?? 0])))} className="ml-auto flex items-center gap-1 rounded px-1.5 py-0.5 text-2xs text-accent hover:bg-accent-soft">
-              <RotateCcw size={10} /> All to Best
+            <span className="text-xs font-medium">Held constant</span>
+            <span className="text-xs text-ink3">default: {best?.label ?? 'best'}</span>
+            <button onClick={() => onChange(Object.fromEntries(params.map((p) => [p.id, best?.params[p.id] ?? 0])))} className="ml-auto flex items-center gap-1 rounded px-1.5 py-0.5 text-xs text-accent hover:bg-accent-soft">
+              <RotateCcw size={14} /> All to Best
             </button>
-            <button onClick={() => onChange(Object.fromEntries(params.map((p) => [p.id, median(p.id)])))} className="rounded px-1.5 py-0.5 text-2xs text-accent hover:bg-accent-soft">
+            <button onClick={() => onChange(Object.fromEntries(params.map((p) => [p.id, median(p.id)])))} className="rounded px-1.5 py-0.5 text-xs text-accent hover:bg-accent-soft">
               All to median
             </button>
           </div>

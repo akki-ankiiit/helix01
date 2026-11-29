@@ -34,9 +34,9 @@ export function StateFrame({
   const name = useAgentName(agent);
   if (state === 'empty')
     return (
-      <div className="agent-grid flex flex-col items-center justify-center gap-4 rounded-lg border border-dashed border-line px-6 py-14 text-center">
-        <AgentBot id={agent} preset="hero" size={120} placement={`empty-${message ?? ''}`} status="queued" wakeOnHover override={{ shading: 'fabric' }} />
-        <TypeText inline text={message ?? 'Nothing here yet.'} className="max-w-md font-display text-[19px] leading-7 text-ink2" />
+      <div className="agent-grid flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-line2 px-6 py-12 text-center">
+        <AgentBot id={agent} preset="hero" size={72} placement={`empty-${message ?? ''}`} status="queued" wakeOnHover />
+        <TypeText inline text={message ?? 'Nothing here yet.'} className="max-w-md text-base text-ink2" />
         {action}
       </div>
     );
@@ -53,11 +53,11 @@ export function StateFrame({
     );
   if (state === 'failed')
     return (
-      <div className="flex items-start gap-3 rounded-lg border border-fail/30 bg-[var(--fail-soft)] p-4">
-        <AgentBot id={agent} preset="compact" size={36} placement="failed" status="failed" />
-        <div className="flex-1">
-          <div className="flex items-center gap-1.5 text-sm font-semibold text-fail">
-            <XCircle size={14} /> Failed <span className="font-normal text-ink3">· {name}</span>
+      <div className="flex items-start gap-4 rounded-xl border border-fail/25 bg-[var(--fail-soft)] p-4">
+        <AgentBot id={agent} preset="console" size={44} placement="failed" status="failed" />
+        <div className="min-w-0 flex-1">
+          <div className="mb-1 flex items-center gap-2 text-sm font-medium text-fail">
+            <XCircle size={16} /> Failed <span className="font-normal text-ink3">· {name}</span>
           </div>
           <TypeText text={message ?? 'Something went wrong.'} className="text-sm text-ink2" />
           <div className="mt-3 flex gap-2">
@@ -66,7 +66,7 @@ export function StateFrame({
                 Retry
               </Button>
             )}
-            <Button size="sm" variant="ghost" onClick={onAsk ?? (() => openAskAgent(agent, 'why did this fail?'))}>
+            <Button size="sm" variant="secondary" onClick={onAsk ?? (() => openAskAgent(agent, 'why did this fail?'))}>
               Ask {name}
             </Button>
           </div>
@@ -75,11 +75,11 @@ export function StateFrame({
     );
   if (state === 'low-confidence')
     return (
-      <div className="flex items-start gap-3 rounded-lg border border-borderline/30 bg-[var(--borderline-soft)] p-4">
-        <AgentBot id={agent} preset="compact" size={36} placement="lowconf" status="low-confidence" />
-        <div className="flex-1">
-          <div className="flex items-center gap-1.5 text-sm font-semibold text-borderline">
-            <AlertTriangle size={14} /> Low confidence <span className="font-normal text-ink3">· {name}</span>
+      <div className="flex items-start gap-4 rounded-xl border border-borderline/25 bg-[var(--borderline-soft)] p-4">
+        <AgentBot id={agent} preset="console" size={44} placement="lowconf" status="low-confidence" />
+        <div className="min-w-0 flex-1">
+          <div className="mb-1 flex items-center gap-2 text-sm font-medium text-borderline">
+            <AlertTriangle size={16} /> Low confidence <span className="font-normal text-ink3">· {name}</span>
           </div>
           {message && <p className="text-sm text-ink2">{message}</p>}
           {items && (
@@ -96,15 +96,15 @@ export function StateFrame({
   if (state === 'read-only')
     return (
       <div>
-        <div className="mb-2 flex items-center gap-2 rounded-md border border-line bg-surface2 px-3 py-1.5 text-xs text-ink2">
-          <Lock size={12} /> Read-only{message ? ` · ${message}` : ''}
+        <div className="mb-3 flex h-9 items-center gap-2 rounded-lg border border-line bg-surface2 px-3 text-sm text-ink2">
+          <Lock size={14} /> Read-only{message ? ` · ${message}` : ''}
         </div>
         {children}
       </div>
     );
   return (
     <div className="flex items-center gap-2 text-sm text-ink2">
-      <CheckCircle2 size={14} className="text-accent" />
+      <CheckCircle2 size={16} className="text-pass" />
       {message}
       {action}
     </div>

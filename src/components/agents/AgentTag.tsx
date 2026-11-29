@@ -6,7 +6,7 @@ import { useUI } from '@/store/ui';
 import { cn } from '@/lib/cn';
 import { AgentBot } from './AgentBot';
 
-/** Inline signature: `[micro bot] Iris · Reader`. Used in log lines, field chips, comments and citations. */
+/** Inline signature: `[micro bot] Curie · Reader`. Used in log lines, field chips, comments and citations. */
 export function AgentTag({
   id,
   placement,
@@ -14,6 +14,7 @@ export function AgentTag({
   title = true,
   prefix,
   done,
+  iconOnly,
   size = 18,
   className,
 }: {
@@ -25,6 +26,8 @@ export function AgentTag({
   /** e.g. "Filled by" */
   prefix?: ReactNode;
   done?: boolean;
+  /** show only the agent's mascot; the name stays in the tooltip and aria-label */
+  iconOnly?: boolean;
   size?: number;
   className?: string;
 }) {
@@ -32,14 +35,20 @@ export function AgentTag({
   const mode = useUI((s) => s.mode);
   const a = AGENTS[id];
   return (
-    <span className={cn('inline-flex min-w-0 items-center gap-1 align-middle text-[12px] leading-4', className)} title={mode === 'scientist' ? a.role : a.plainRole}>
-      <AgentBot id={id} preset="micro" placement={placement} status={status ?? 'idle'} size={size} />
-      <span className="truncate">
-        {prefix && <span className="text-ink3">{prefix} </span>}
-        <b className="font-semibold text-ink">{name}</b>
-        {title && <span className="text-ink3"> · {a.title}</span>}
-      </span>
-      {done && <Check size={11} strokeWidth={3} className="shrink-0 text-accent" />}
+    <span className={cn('inline-flex min-w-0 items-center gap-1.5 align-middle text-xs leading-5', className)} title={iconOnly ? `${prefix ? `${prefix} ` : ''}${name} · ${a.title}` : mode === 'scientist' ? a.role : a.plainRole}>
+      <AgentBot id={id} as="mascot" placement={placement} status={status ?? 'idle'} size={Math.max(28, size)} />
+      {iconOnly ? (
+        <span className="sr-only">
+          {prefix} {name}
+        </span>
+      ) : (
+        <span className="truncate">
+          {prefix && <span className="text-ink3">{prefix}</span>}
+          <span className="sr-only">{name}</span>
+          {title && <span className="text-ink3">{a.title}</span>}
+        </span>
+      )}
+      {done && <Check size={14} strokeWidth={2.4} className="shrink-0 text-pass" />}
     </span>
   );
 }
@@ -56,8 +65,8 @@ export function HumanAvatar({ name, size = 20, className }: { name: string; size
   return (
     <span
       title={name}
-      className={cn('inline-grid shrink-0 place-items-center rounded-full bg-surface2 font-semibold text-ink2 ring-1 ring-line', className)}
-      style={{ width: size, height: size, fontSize: Math.max(8, Math.round(size * 0.42)) }}
+      className={cn('inline-grid shrink-0 place-items-center rounded-full bg-surface2 font-medium text-ink2 ring-1 ring-line', className)}
+      style={{ width: Math.max(20, size), height: Math.max(20, size), fontSize: Math.max(10, Math.round(Math.max(20, size) * 0.4)) }}
     >
       {initials}
     </span>

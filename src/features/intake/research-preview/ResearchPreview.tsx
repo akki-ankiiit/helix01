@@ -80,7 +80,7 @@ function BriefDrawer({ open, onClose }: { open: boolean; onClose: () => void }) 
             {targets.map((t) => (
               <li key={t.propertyId} className="flex justify-between gap-3 rounded-md bg-surface2/60 px-3 py-1.5 text-xs">
                 <span className="text-ink2">{PROP[t.propertyId]?.name ?? t.propertyId}</span>
-                <span className="mono font-semibold text-ink">
+                <span className="mono font-medium text-ink">
                   {targetText(t)} {t.unit}
                 </span>
               </li>
@@ -116,13 +116,13 @@ function Transport() {
       </button>
       <div className="inline-flex h-8 rounded-md bg-surface2 p-0.5" role="radiogroup" aria-label="Speed">
         {([1, 2] as const).map((r) => (
-          <button key={r} type="button" role="radio" aria-checked={rate === r} onClick={() => set({ rate: r })} className={cn('mono h-7 w-9 rounded-[5px] text-xs font-semibold transition-colors', rate === r ? 'bg-surface text-ink shadow-[inset_0_0_0_1px_var(--line)]' : 'text-ink3 hover:text-ink')}>
+          <button key={r} type="button" role="radio" aria-checked={rate === r} onClick={() => set({ rate: r })} className={cn('mono h-7 w-9 rounded-md text-xs font-medium transition-colors', rate === r ? 'bg-surface text-ink shadow-[inset_0_0_0_1px_var(--line)]' : 'text-ink3 hover:text-ink')}>
             {r}×
           </button>
         ))}
       </div>
-      <Button size="sm" variant="ghost" className="h-8 text-accent" onClick={() => goto(END)} disabled={ended}>
-        <FastForward size={13} /> {sci ? 'Skip preview' : 'Skip'}
+      <Button size="sm" variant="secondary" className="h-8 text-accent" onClick={() => goto(END)} disabled={ended}>
+        <FastForward size={14} /> {sci ? 'Skip preview' : 'Skip'}
       </Button>
     </div>
   );
@@ -250,10 +250,10 @@ export function ResearchPreview({ onContinue, onBack }: { onContinue: () => void
       {/* header */}
       <header>
         <div className="max-w-[720px]">
-          <div className="text-xs font-semibold text-accent">
+          <div className="text-xs font-medium text-accent">
             Step {stepIdx + 1} of {INTAKE_STEPS.length} · {doneCount} done
           </div>
-          <h2 className="mt-1 font-display font-semibold tracking-[-0.03em] text-ink" style={{ fontSize: 40, lineHeight: '46px' }}>
+          <h2 className="mt-1 font-display font-medium tracking-[-0.03em] text-ink" style={{ fontSize: 40, lineHeight: '46px' }}>
             Research preview
           </h2>
           <TypeText inline id="rp-subtitle" text="Helix is preparing your research — a preview of what runs as soon as you start the formulation." className="mt-1.5 block text-sm leading-6 text-ink2" />
@@ -261,7 +261,7 @@ export function ResearchPreview({ onContinue, onBack }: { onContinue: () => void
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
           <Transport />
           <button type="button" onClick={() => setBriefOpen(true)} className="inline-flex h-8 max-w-full items-center gap-2 rounded-full border border-line bg-surface px-3 text-xs font-medium text-ink hover:border-accent" title="Open the brief summary">
-            <FileText size={13} className="shrink-0 text-accent" />
+            <FileText size={14} className="shrink-0 text-accent" />
             <span className="truncate">{chip}</span>
           </button>
         </div>
@@ -289,9 +289,9 @@ export function ResearchPreview({ onContinue, onBack }: { onContinue: () => void
               const t = followTarget(usePlayback.getState().step);
               if (t !== 'end') scrollToId(IDS[t]);
             }}
-            className="fixed bottom-28 left-1/2 z-30 inline-flex h-9 -translate-x-1/2 items-center gap-1.5 rounded-full bg-ink px-4 text-xs font-semibold text-bg shadow-pop lg:ml-[118px]"
+            className="fixed bottom-28 left-1/2 z-30 inline-flex h-9 -translate-x-1/2 items-center gap-1.5 rounded-full bg-ink px-4 text-xs font-medium text-bg shadow-pop lg:ml-[118px]"
           >
-            <ArrowDown size={13} /> Follow along · {sci ? cur.label : cur.plain}
+            <ArrowDown size={14} /> Follow along · {sci ? cur.label : cur.plain}
           </motion.button>
         )}
       </AnimatePresence>
@@ -300,13 +300,13 @@ export function ResearchPreview({ onContinue, onBack }: { onContinue: () => void
       {/* footer: always available; becomes the summary bar at the end */}
       <div className="sticky bottom-3 z-20">
         <div className="flex h-14 items-center gap-3 rounded-xl border border-line bg-surface/95 px-3 shadow-pop backdrop-blur-md">
-          <Button variant="ghost" onClick={onBack} className="h-9 shrink-0">
+          <Button variant="secondary" onClick={onBack} className="h-9 shrink-0">
             <ArrowLeft size={14} /> Back
           </Button>
           {compare.length > 0 && (
             <span className="inline-flex h-8 shrink-0 items-center gap-2 rounded-full bg-accent-soft px-3 text-xs text-accent">
               Comparing <b>{compare.join(', ')}</b> <span className="text-ink3">({compare.length}/3)</span>
-              <button type="button" onClick={() => useChoices.setState({ compare: [] })} className="text-2xs font-medium text-ink2 hover:text-ink">
+              <button type="button" onClick={() => useChoices.setState({ compare: [] })} className="text-xs font-medium text-ink2 hover:text-ink">
                 Clear
               </button>
             </span>

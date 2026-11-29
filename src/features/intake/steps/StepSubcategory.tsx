@@ -5,12 +5,14 @@ import { AIField, useFillPhase } from '@/components/ai/AIField';
 import { Chip } from '@/components/ui/primitives';
 import { Tag } from '@/components/ui/Pill';
 import { cn } from '@/lib/cn';
+import { useIsScientist } from '@/store/ui';
 import { useDraft, userSet } from '../useDraft';
 import type { PropertyGroup } from '@/types';
 import { AgentBot } from '@/components/agents/AgentBot';
 
 export function StepSubcategory() {
   const d = useDraft();
+  const sci = useIsScientist();
   const cat = findCategory(d.categoryId);
   const [phase] = useFillPhase('subcategoryId');
   if (!cat) return <p className="text-sm text-ink2">Pick a category first.</p>;
@@ -32,8 +34,8 @@ export function StepSubcategory() {
   };
 
   return (
-    <div className="grid gap-5 2xl:grid-cols-[1fr_280px]">
-      <div className="space-y-3">
+    <div className="grid gap-4 2xl:grid-cols-[1fr_280px]">
+      <div className="space-y-4">
         <AIField path="chemistry" label="Chemistry" meta={d.meta.chemistry} display={d.chemistry.join(', ')}>
           <div className="flex flex-wrap gap-1.5">
             {CHEMISTRIES.map((c) => (
@@ -52,14 +54,14 @@ export function StepSubcategory() {
             ))}
           </div>
         </AIField>
-        <div data-ai-path="subcategoryId" className="overflow-hidden rounded-lg border border-line bg-surface">
+        <div data-ai-path="subcategoryId" className="overflow-hidden rounded-xl border border-line bg-surface">
           <table className="w-full">
             <thead>
               <tr>
                 <th className="th w-8" />
                 <th className="th">Subcategory</th>
                 <th className="th">Chemistry · form</th>
-                <th className="th">Default standard</th>
+                {sci && <th className="th">Default standard</th>}
                 <th className="th text-right"># properties</th>
               </tr>
             </thead>
@@ -81,20 +83,20 @@ export function StepSubcategory() {
                     </td>
                     <td className="td font-medium">
                       {s.name}
-                      {sel && d.meta.subcategoryId?.by === 'helix' && <span className="ml-2 text-2xs font-semibold text-accent">✦ Helix</span>}
+                      {sel && d.meta.subcategoryId?.by === 'helix' && <Tag tone="accent" className="ml-2">Helix</Tag>}
                     </td>
                     <td className="td text-xs text-ink2">
                       {s.chemistry.join(', ')} · {s.forms.join(', ')}
                     </td>
-                    <td className="td mono text-xs">{s.defaultStandard}</td>
+                    {sci && <td className="td mono text-xs">{s.defaultStandard}</td>}
                     <td className="td mono text-right">{s.propertyTemplate.length}</td>
                   </tr>
                 );
               })}
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="td py-6 text-center text-ink3">
-                    No sub-SKU matches these filters.
+                  <td colSpan={sci ? 5 : 4} className="td py-6 text-center text-ink3">
+                    No matches.
                   </td>
                 </tr>
               )}
@@ -104,28 +106,29 @@ export function StepSubcategory() {
       </div>
       <AnimatePresence>
         {sub && counts && (
-          <motion.div key={sub.id} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} className="card h-fit space-y-3 p-4">
+          <motion.div key={sub.id} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} className="card h-fit space-y-4 p-5">
             <div className="flex items-center gap-2">
-              {d.meta.subcategoryId?.by === 'helix' ? <AgentBot id="classifier" preset="micro" placement="subcat-card" /> : null}
-              <span className="text-sm font-semibold">{sub.name}</span>
-              {d.meta.subcategoryId?.by === 'helix' && <span className="ml-auto text-2xs text-ink3">Picked by Atlas · {d.meta.subcategoryId.confidence?.toFixed(2)}</span>}
+              {d.meta.subcategoryId?.by === 'helix' ? <AgentBot id="classifier" as="tile" size={24} placement="subcat-card" /> : null}
+              <span className="text-sm font-medium">{sub.name}</span>
+              {sci && d.meta.subcategoryId?.by === 'helix' && <span className="mono ml-auto text-xs text-ink3" title="Picked by Pauling">{d.meta.subcategoryId.confidence?.toFixed(2)}</span>}
             </div>
-            <AIField path="standard" label="Default standard" meta={d.meta.standard} display={d.standard}>
-              <div className="mono rounded-md border border-line bg-surface2 px-2 py-1.5 text-xs">{d.standard ?? sub.defaultStandard}</div>
-            </AIField>
+            {sci && (
+              <AIField path="standard" label="Default standard" meta={d.meta.standard} display={d.standard}>
+                <div className="mono rounded-md border border-line bg-surface2 px-2 py-1.5 text-xs">{d.standard ?? sub.defaultStandard}</div>
+              </AIField>
+            )}
             <div>
-              <div className="label mb-1">Property template · {sub.propertyTemplate.length} properties</div>
+              <div className="eyebrow mb-2">{sub.propertyTemplate.length} properties</div>
               <div className="flex flex-wrap gap-1">
                 {(Object.entries(counts) as [PropertyGroup, number][]).map(([g, n]) =>
                   n ? (
-                    <Tag key={g} tone="accent">
+                    <Tag key={g} tone="neutral">
                       {g[0].toUpperCase() + g.slice(1)} {n}
                     </Tag>
                   ) : null,
                 )}
               </div>
             </div>
-            <p className="text-2xs text-ink3">Selecting a subcategory sets the default standard and loads its property template into Targets.</p>
           </motion.div>
         )}
       </AnimatePresence>

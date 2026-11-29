@@ -1,8 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { BotAvatarGlasses, BotAvatarHat } from 'bot-avatars';
 import type { OrbState } from '@/components/ai/HelixOrb';
-import { AGENT_IDS, AGENTS, type AgentId, type AgentStatus, type BotType } from '@/agents/registry';
+import { AGENT_IDS, AGENTS, type AgentId, type AgentStatus } from '@/agents/registry';
 
 export type Personality = 'lively' | 'calm' | 'still';
 
@@ -24,14 +23,6 @@ export interface AgentStats {
 export interface AgentCustom {
   name?: string;
   color?: string;
-  brightness?: number;
-  saturation?: number;
-  type?: BotType;
-  path?: string;
-  hat?: BotAvatarHat;
-  glasses?: BotAvatarGlasses;
-  headphones?: boolean;
-  bowTie?: boolean;
   /** undefined = follow the global "Bot motion" setting */
   personality?: Personality;
 }

@@ -30,11 +30,16 @@ export function statusFor(value: number | undefined, operator: Operator, target:
   return 'fail';
 }
 
+/**
+ * Exact target evaluation uses: "Meets target", "Does not meet target", "Not evaluated".
+ * "Near target" is a review band (BORDERLINE_BAND, 10 % of the target value). It is a rule for a person to look at the
+ * result, not a scientific threshold, so it is never presented as a pass or as validation.
+ */
 export const STATUS_LABEL: Record<Status, string> = {
-  pass: 'Pass',
-  borderline: 'Borderline',
-  fail: 'Fail',
-  pending: 'Pending',
+  pass: 'Meets target',
+  borderline: 'Near target · review',
+  fail: 'Does not meet target',
+  pending: 'Not evaluated',
 };
 
 export function confidenceBand(c: number): 'pass' | 'borderline' | 'fail' {

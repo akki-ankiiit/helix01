@@ -118,7 +118,7 @@ function baseLayoutFor(ctx: VizCtx) {
   return {
     paper_bgcolor: 'rgba(0,0,0,0)',
     plot_bgcolor: 'rgba(0,0,0,0)',
-    font: { family: 'Inter, DM Sans, system-ui, sans-serif', size: 12, color: ctx.theme.text2 },
+    font: { family: 'IBM Plex Sans, system-ui, sans-serif', size: 12, color: ctx.theme.text2 },
     margin: { l: 0, r: 0, t: 0, b: 0 },
     showlegend: false,
     autosize: true,
@@ -127,8 +127,8 @@ function baseLayoutFor(ctx: VizCtx) {
 
 export function ExtrapolatedNote({ lowConf }: { lowConf: boolean }) {
   return (
-    <div className="pointer-events-none absolute bottom-2 left-2 flex flex-col gap-1 text-[10px] text-ink3">
-      {lowConf && <span className="rounded bg-[var(--borderline-soft)] px-1.5 py-0.5 font-semibold text-borderline">Model low confidence — shown at 60 % opacity</span>}
+    <div className="pointer-events-none absolute bottom-2 left-2 flex flex-col gap-1 text-xs text-ink3">
+      {lowConf && <span className="rounded bg-[var(--borderline-soft)] px-1.5 py-0.5 font-medium text-borderline">Model low confidence — shown at 60 % opacity</span>}
       <span className="rounded bg-surface/80 px-1.5 py-0.5">faded = extrapolated</span>
     </div>
   );

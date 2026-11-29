@@ -10,6 +10,8 @@ import { Button } from '@/components/ui/Button';
 import { startTrials } from '@/agent/controller';
 import { useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/cn';
+import { PageHeader } from '@/components/ui/primitives';
+import { useIsScientist } from '@/store/ui';
 import { CompositionBar } from './stages/StagePathways';
 
 const COLORS = ['var(--accent)', 'var(--borderline)', 'var(--pass)'];
@@ -18,10 +20,11 @@ export function PathwayCompare() {
   const { id } = useParams();
   const p = useProject(id);
   const nav = useNavigate();
+  const sci = useIsScientist();
   if (!p) return null;
   const list = p.pathways.filter((x) => p.compare.includes(x.id));
   if (list.length < 2)
-    return <StateFrame state="empty" agent="weaver" message="Pick 2–3 pathways with the Compare checkbox first." action={<Link to={`/projects/${p.id}#pathways`} className="text-sm text-accent">Back to pathways</Link>} />;
+    return <StateFrame state="empty" agent="weaver" message="Pick 2–3 pathways with the Compare checkbox first." action={<Link to={`/projects/${p.id}#pathways`} className="btn btn-ghost btn-sm">Back to pathways</Link>} />;
 
   const mats = [...new Set(list.flatMap((x) => x.composition.map((c) => c.materialId)))];
   const props = [...new Set(list.flatMap((x) => x.predicted.map((c) => c.propertyId)))];
@@ -46,13 +49,10 @@ export function PathwayCompare() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-3">
-        <Link to={`/projects/${p.id}#pathways`} className="rounded p-1 text-ink3 hover:bg-surface2 hover:text-ink">
-          <ArrowLeft size={16} />
-        </Link>
-        <h1 className="text-xl font-semibold">Compare pathways</h1>
-        <span className="text-sm text-ink2">{list.map((x) => x.id).join(' · ')} — differences highlighted</span>
-      </div>
+      <Link to={`/projects/${p.id}#pathways`} className="btn btn-ghost btn-sm -ml-3">
+        <ArrowLeft size={16} /> Pathways
+      </Link>
+      <PageHeader title="Compare pathways" />
       <div className="grid gap-4 xl:grid-cols-[1fr_380px]">
         <div className="card overflow-hidden">
           <table className="w-full">
@@ -62,7 +62,7 @@ export function PathwayCompare() {
                 {list.map((x) => (
                   <th key={x.id} className="th">
                     <div className="normal-case tracking-normal">
-                      <span className="mono text-accent">{x.id}</span> <span className="text-ink">{x.name}</span>
+                      {sci && <span className="mono text-accent">{x.id}</span>} <span className="text-ink">{x.name}</span>
                     </div>
                     <div className="mt-1.5 w-full">
                       <CompositionBar pw={x} />
@@ -73,7 +73,7 @@ export function PathwayCompare() {
             </thead>
             <tbody>
               <tr>
-                <td colSpan={list.length + 1} className="bg-surface2/50 px-2.5 py-1 text-2xs font-semibold text-ink3">
+                <td colSpan={list.length + 1} className="eyebrow bg-surface2/50 px-2.5 py-1">
                   Composition (% w/w)
                 </td>
               </tr>
@@ -86,7 +86,7 @@ export function PathwayCompare() {
                   <tr key={m} className={cn(differs(vals) && 'bg-accent-soft/50')}>
                     <td className="td">{MAT[m]?.name}</td>
                     {vals.map((v, i) => (
-                      <td key={i} className={cn('td mono', differs(vals) && 'font-semibold')}>
+                      <td key={i} className={cn('td mono', differs(vals) && 'font-medium')}>
                         {v}
                       </td>
                     ))}
@@ -94,7 +94,7 @@ export function PathwayCompare() {
                 );
               })}
               <tr>
-                <td colSpan={list.length + 1} className="bg-surface2/50 px-2.5 py-1 text-2xs font-semibold text-ink3">
+                <td colSpan={list.length + 1} className="eyebrow bg-surface2/50 px-2.5 py-1">
                   Predicted
                 </td>
               </tr>
@@ -102,13 +102,13 @@ export function PathwayCompare() {
                 const vals = list.map((x) => x.predicted.find((y) => y.propertyId === pid));
                 return (
                   <tr key={pid} className={cn(differs(vals.map((v) => v?.status ?? '')) && 'bg-accent-soft/50')}>
-                    <td className="td">{PROP[pid]?.name}</td>
+                    <td className="td">{sci ? PROP[pid]?.name : PROP[pid]?.plainName}</td>
                     {vals.map((v, i) => (
                       <td key={i} className="td">
                         {v ? (
                           <span className="flex items-center gap-2">
-                            <span className="mono">{v.value}</span>
-                            <StatusPill status={v.status} />
+                            {sci && <span className="mono">{v.value}</span>}
+                            <StatusPill status={v.status} compact={!sci} />
                           </span>
                         ) : (
                           '—'
@@ -119,9 +119,9 @@ export function PathwayCompare() {
                 );
               })}
               <tr className="bg-surface2">
-                <td className="td font-semibold">Cost / kg</td>
+                <td className="td font-medium">Cost / kg</td>
                 {list.map((x) => (
-                  <td key={x.id} className={cn('td mono font-semibold', p.constraints.costCeiling !== undefined && x.costPerKg > p.constraints.costCeiling && 'text-fail')}>
+                  <td key={x.id} className={cn('td mono font-medium', p.constraints.costCeiling !== undefined && x.costPerKg > p.constraints.costCeiling && 'text-fail')}>
                     ₹ {x.costPerKg.toFixed(2)}
                   </td>
                 ))}
@@ -131,7 +131,7 @@ export function PathwayCompare() {
                 {list.map((x) => (
                   <td key={x.id} className="td">
                     <Button size="sm" variant="primary" onClick={() => (startTrials(p.id, x.id), nav(`/projects/${p.id}#trials`))}>
-                      Select {x.id}
+                      {sci ? `Select ${x.id}` : 'Select'}
                     </Button>
                   </td>
                 ))}
@@ -139,18 +139,18 @@ export function PathwayCompare() {
             </tbody>
           </table>
         </div>
-        <div className="card p-3">
-          <div className="label">Target match radar</div>
+        <div className="card p-5">
+          <div className="eyebrow">Target match</div>
           <div className="h-[360px]">
             <ResponsiveContainer>
               <RadarChart data={radar} outerRadius="70%">
                 <PolarGrid stroke="var(--line)" />
-                <PolarAngleAxis dataKey="k" tick={{ fontSize: 10, fill: 'var(--text-2)' }} />
+                <PolarAngleAxis dataKey="k" tick={{ fontSize: 12, fill: 'var(--text-2)' }} />
                 <PolarRadiusAxis domain={[0, 1.2]} tick={false} axisLine={false} />
                 {list.map((x, i) => (
-                  <Radar key={x.id} name={x.id} dataKey={x.id} stroke={COLORS[i]} fill={COLORS[i]} fillOpacity={0.12} strokeWidth={1.5} />
+                  <Radar key={x.id} name={sci ? x.id : x.name} dataKey={x.id} stroke={COLORS[i]} fill={COLORS[i]} fillOpacity={0.12} strokeWidth={1.5} />
                 ))}
-                <Legend wrapperStyle={{ fontSize: 11 }} />
+                <Legend wrapperStyle={{ fontSize: 12 }} />
               </RadarChart>
             </ResponsiveContainer>
           </div>
