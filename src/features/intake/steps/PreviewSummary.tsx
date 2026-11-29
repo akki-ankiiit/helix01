@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AgentBadge } from '@/components/agents/AgentBadge';
+import { AgentBot } from '@/components/agents/AgentBot';
 import { Markdown, TypeText } from '@/components/ai/TypeText';
 import { useTasks } from '@/store/tasks';
 import type { IntakeStep } from '@/store/project';
@@ -23,14 +23,13 @@ export function PreviewSummary({ onJump }: { onJump: (s: IntakeStep) => void }) 
   const musts = d.targets.filter((t) => t.priority === 'must').length;
   return (
     <div className="space-y-4">
-      <div className="card agent-grid p-5 md:p-7" data-ai-path="summary">
-        <div className="flex flex-col gap-5 md:flex-row md:items-start">
+      <div className="card agent-grid p-5" data-ai-path="summary">
+        <div className="flex flex-col gap-4 md:flex-row md:items-start">
           <div className="flex shrink-0 flex-col items-center gap-1">
-            <AgentBadge id="scribe" preset="hero" placement="preview" size={96} status={!d.summary || writing || !typed ? 'working' : 'done'} orb={!d.summary ? 'weaving' : 'composing'} />
-            <span className="text-xs font-semibold text-ink">Quill</span>
-            <span className="text-2xs text-ink3">writes the brief</span>
+            <AgentBot id="scribe" preset="console" placement="preview" size={56} status={!d.summary || writing || !typed ? 'working' : 'done'} />
+            <span className="text-xs font-medium text-ink">Levi</span>
           </div>
-          <div className="min-w-0 flex-1 rounded-lg bg-surface/90 p-1 font-display text-[21px] leading-[34px] text-ink2">
+          <div className="min-w-0 flex-1 rounded-lg bg-surface/90 p-1 font-display text-md leading-[34px] text-ink2">
             {d.summary ? (
               typed ? (
                 <Markdown text={d.summary} onBold={(t) => onJump(phraseToStep(t))} />
@@ -42,25 +41,24 @@ export function PreviewSummary({ onJump }: { onJump: (s: IntakeStep) => void }) 
                 <div className="skeleton h-4 w-11/12" />
                 <div className="skeleton h-4 w-10/12" />
                 <div className="skeleton h-4 w-8/12" />
-                <span className="text-xs text-ink3">Quill is weaving your inputs into a summary…</span>
+                <span className="text-xs text-ink3">Writing…</span>
               </div>
             )}
           </div>
         </div>
       </div>
-      <div className="grid grid-cols-3 gap-3 md:gap-4">
+      <div className="grid grid-cols-3 gap-4">
         {[
           { label: 'Targets', v: d.targets.length },
           { label: 'Must-haves', v: musts },
           { label: 'Benchmarks', v: d.benchmarks.length },
         ].map((x) => (
-          <div key={x.label} className="card p-4 md:p-5">
-            <div className="text-xs text-ink2">{x.label}</div>
+          <div key={x.label} className="card p-5">
+            <div className="eyebrow">{x.label}</div>
             <div className="mono mt-1 text-xl font-medium">{x.v}</div>
           </div>
         ))}
       </div>
-      <p className="text-xs text-ink3">Edit any highlighted phrase — click it to jump to its step.</p>
     </div>
   );
 }

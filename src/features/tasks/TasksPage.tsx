@@ -6,11 +6,16 @@ import { useTasks } from '@/store/tasks';
 import { useProjects } from '@/store/project';
 import { SectionTitle, Tabs } from '@/components/ui/primitives';
 import { StateFrame } from '@/components/ui/StateFrame';
-import { cn } from '@/lib/cn';
 import { agent } from '@/agent/engine';
-import { AgentBadge } from '@/components/agents/AgentBadge';
-import { runOwner } from '@/components/shell/TaskQueuePopover';
+import { AgentBot } from '@/components/agents/AgentBot';
+import { Chip } from '@/components/ui/Pill';
+import { runOwner, RunGauge } from '@/components/shell/TaskQueuePopover';
 import { agentName } from '@/store/agents';
+
+function shortId(id: string) {
+  const s = id.replace(/^run[-_]?/, '');
+  return s.length > 6 ? s.slice(-6) : s;
+}
 
 export function TasksPage() {
   const [tab, setTab] = useState<'running' | 'completed' | 'failed'>('running');
@@ -22,7 +27,6 @@ export function TasksPage() {
     <div className="space-y-6">
       <SectionTitle
         title="Task Queue"
-        sub="Long stages run in the background — you can keep working and Helix will notify you."
         right={
           <Tabs
             value={tab}
@@ -39,75 +43,64 @@ export function TasksPage() {
       {list.length === 0 ? (
         <StateFrame state="empty" message={tab === 'running' ? 'Nothing running right now.' : 'No jobs here yet.'} />
       ) : (
-        <div className="bg-surface rounded-xl border border-line shadow-sm overflow-hidden">
+        <div className="overflow-hidden rounded-xl border border-line bg-surface">
+          <div className="mono hidden grid-cols-[88px_minmax(0,1fr)_120px_180px_96px] items-center gap-4 border-b border-line bg-surface2/40 px-4 py-2 text-xs uppercase tracking-wider text-ink3 md:grid">
+            <span>id</span>
+            <span>job</span>
+            <span>status</span>
+            <span>progress</span>
+            <span className="sr-only">actions</span>
+          </div>
           <div className="divide-y divide-line">
             {list.map((r) => {
               const active = r.status === 'running' || r.status === 'paused';
               const projectName = projects.find((p) => p.id === r.projectId)?.name;
-              
+              const owner = runOwner(r);
               return (
-                <div key={r.id} className="flex flex-col sm:flex-row sm:items-center gap-4 p-4 hover:bg-surface2/30 transition-colors">
-                  {/* Left: Icon & Info */}
-                  <div className="flex flex-1 items-center gap-4 min-w-0">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] border border-line bg-surface shadow-xs">
-                      <AgentBadge id={runOwner(r).id} preset="compact" size={32} placement={`tasks-${r.id}`} status={runOwner(r).status} orb={r.orb} quiet={!active} />
-                    </div>
-                    
-                    <div className="flex flex-col min-w-0 justify-center">
-                      <div className="truncate text-sm font-semibold text-ink">{r.title}</div>
-                      <div className="truncate text-xs text-ink3 mt-1">
-                        {agentName(runOwner(r).id)} · {projectName ?? 'Intake'}
-                        {r.stage ? ` · ${r.stage}` : ''}
+                <div key={r.id} className="grid grid-cols-1 items-center gap-3 px-4 py-3 transition-colors hover:bg-surface2/30 md:grid-cols-[88px_minmax(0,1fr)_120px_180px_96px] md:gap-4">
+                  <span className="mono hidden truncate text-xs text-ink3 md:inline">#{shortId(r.id)}</span>
+
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="relative inline-flex shrink-0">
+                      <AgentBot id={owner.id} as="tile" size={28} placement={`tasks-${r.id}`} status={owner.status} />
+                      {r.status === 'running' && <span className="signal-dot absolute -right-1 -top-1" aria-hidden="true" />}
+                    </span>
+                    <div className="min-w-0">
+                      <div className="truncate text-sm font-medium text-ink">{r.title}</div>
+                      <div className="mono truncate text-xs text-ink3">
+                        {agentName(owner.id).toLowerCase()} · {(projectName ?? 'intake').toLowerCase()}
+                        {r.stage ? `/${r.stage}` : ''}
                       </div>
                     </div>
                   </div>
 
-                  {/* Right: Status, Progress, Actions */}
-                  <div className="flex shrink-0 items-center justify-end gap-6 sm:w-auto w-full">
-                    
-                    {/* Status Badge */}
-                    <div className="w-[140px] flex justify-start">
-                      {active ? (
-                        <span className="inline-flex items-center gap-2 rounded-full bg-accent/10 px-2.5 py-1 text-[11px] font-semibold text-accent border border-accent/20 shadow-sm">
-                          <span className="relative flex h-2 w-2"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-75"></span><span className="relative inline-flex rounded-full h-2 w-2 bg-accent"></span></span>
-                          Running · ETA {Math.ceil(r.etaMs / 1000)}s
-                        </span>
-                      ) : r.status === 'done' ? (
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-pass-soft px-2.5 py-1 text-[11px] font-semibold text-pass border border-[color:var(--pass)]">
-                          <Check size={14} /> Completed
-                        </span>
-                      ) : r.status === 'failed' ? (
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-fail-soft px-2.5 py-1 text-[11px] font-semibold text-fail border border-fail">
-                          <X size={14} /> Failed
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-surface2 px-2.5 py-1 text-[11px] font-semibold text-ink2 border border-line">
-                          {r.status}
-                        </span>
-                      )}
-                    </div>
+                  <div>
+                    {r.status === 'running' ? (
+                      <Chip tone="accent" dot="pulse">Running</Chip>
+                    ) : r.status === 'paused' ? (
+                      <Chip tone="borderline" dot>Paused</Chip>
+                    ) : r.status === 'done' ? (
+                      <Chip tone="pass" icon={<Check strokeWidth={2.4} />}>Completed</Chip>
+                    ) : r.status === 'failed' ? (
+                      <Chip tone="fail" icon={<X strokeWidth={2.4} />}>Failed</Chip>
+                    ) : (
+                      <Chip tone="neutral">Cancelled</Chip>
+                    )}
+                  </div>
 
-                    {/* Fixed-width progress bar */}
-                    <div className="hidden md:flex w-[140px] items-center gap-3">
-                      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface2">
-                        <div className={cn("h-full rounded-full transition-[width]", r.status === 'done' ? 'bg-pass' : r.status === 'failed' ? 'bg-fail' : 'bg-accent')} style={{ width: `${Math.round(r.progress * 100)}%` }} />
-                      </div>
-                      <span className="mono w-9 text-right text-[11px] font-medium text-ink2">{Math.round(r.progress * 100)}%</span>
-                    </div>
+                  <RunGauge r={r} />
 
-                    {/* Actions */}
-                    <div className="flex w-[80px] justify-end items-center">
-                       {active && (
-                         <button onClick={() => agent.cancel(r.id)} className="flex h-8 w-full items-center justify-center rounded-lg border border-line bg-surface px-3 text-xs font-medium text-fail hover:border-fail hover:bg-fail-soft transition-colors shadow-sm">
-                           Cancel
-                         </button>
-                       )}
-                       {r.projectId && !active && (
-                         <Link to={`/projects/${r.projectId}${r.stage ? `#${r.stage}` : ''}`} className="flex h-8 w-full items-center justify-center rounded-lg border border-line bg-surface px-3 text-xs font-medium text-accent hover:border-accent hover:bg-surface2 transition-colors shadow-sm">
-                           Review
-                         </Link>
-                       )}
-                    </div>
+                  <div className="flex justify-end">
+                    {active && (
+                      <button onClick={() => agent.cancel(r.id)} aria-label={`Cancel ${r.title}`} className="btn btn-sm btn-ghost hover:text-fail">
+                        Cancel
+                      </button>
+                    )}
+                    {r.projectId && !active && (
+                      <Link to={`/projects/${r.projectId}${r.stage ? `#${r.stage}` : ''}`} className="btn btn-sm btn-secondary">
+                        Review
+                      </Link>
+                    )}
                   </div>
                 </div>
               );

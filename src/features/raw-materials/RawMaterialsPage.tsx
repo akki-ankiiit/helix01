@@ -1,10 +1,11 @@
+import { useIsScientist } from '@/store/ui';
 import { createColumnHelper, flexRender, getCoreRowModel, getSortedRowModel, useReactTable, type SortingState } from '@tanstack/react-table';
 import { ArrowUpDown, FileSpreadsheet, Search } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import * as XLSX from 'xlsx';
 import type { RawMaterial } from '@/types';
-import { MAT, RAW_MATERIALS } from '@/data/rawMaterials';
+import { RAW_MATERIALS } from '@/data/rawMaterials';
 import { Tag } from '@/components/ui/Pill';
 import { Button } from '@/components/ui/Button';
 import { Modal, SectionTitle } from '@/components/ui/primitives';
@@ -26,6 +27,7 @@ const FIELDS: { key: keyof RawMaterial; label: string; guesses: string[] }[] = [
 export function RawMaterialsPage() {
   const [params] = useSearchParams();
   const [q, setQ] = useState(params.get('q') ?? '');
+  const sci = useIsScientist();
   const [fn, setFn] = useState<string | null>(null);
   const [approval, setApproval] = useState<string | null>(null);
   const [extra, setExtra] = useState<RawMaterial[]>([]);
@@ -45,7 +47,7 @@ export function RawMaterialsPage() {
     () => [
       col.accessor('name', { header: 'Material', cell: (c) => <span className="font-medium">{c.getValue()}</span> }),
       col.accessor('fn', { header: 'Function', cell: (c) => <span className="text-ink2">{c.getValue()}</span> }),
-      col.accessor('grade', { header: 'Grade', cell: (c) => <span className="mono text-xs">{c.getValue()}</span> }),
+      col.accessor('grade', { header: 'Grade', cell: (c) => <span className="mono text-sm text-ink2">{c.getValue()}</span> }),
       col.accessor('supplier', { header: 'Supplier' }),
       col.accessor('pricePerKg', { header: 'Price (₹/kg)', cell: (c) => <span className="mono block text-right">{c.getValue().toFixed(2)}</span> }),
       col.accessor('stockKg', { header: 'Stock (kg)', cell: (c) => <span className="mono block text-right">{c.getValue().toLocaleString()}</span> }),
@@ -57,10 +59,9 @@ export function RawMaterialsPage() {
           </Tag>
         ),
       }),
-      col.accessor('msdsUrl', { header: 'MSDS', cell: (c) => (c.getValue() ? <Tag tone="accent">MSDS ↗</Tag> : '—'), enableSorting: false }),
-      col.accessor('alternatives', { header: 'Alternatives', cell: (c) => <span className="text-xs text-ink2">{c.getValue().map((a) => MAT[a]?.name ?? a).join(', ') || '—'}</span>, enableSorting: false }),
-    ],
-    [],
+      col.accessor('msdsUrl', { header: 'MSDS', cell: (c) => (c.getValue() ? <Tag tone="neutral">MSDS</Tag> : <span className="text-ink3">—</span>), enableSorting: false }),
+    ].filter((c) => sci || !['grade', 'supplier', 'stockKg', 'msdsUrl'].includes((c as { accessorKey?: string }).accessorKey ?? '')),
+    [sci],
   );
   const table = useReactTable({ data, columns, state: { sorting }, onSortingChange: setSorting, getCoreRowModel: getCoreRowModel(), getSortedRowModel: getSortedRowModel() });
 
@@ -131,10 +132,10 @@ export function RawMaterialsPage() {
     <div className="space-y-4">
       <SectionTitle
         title="Raw material master"
-        sub="Prices drive live cost-per-kg everywhere in Helix. Demo prices — for R&D to confirm."
+        sub="Prices here drive cost per kg everywhere."
         right={
           <div className="flex gap-2">
-            <Button variant="ghost" onClick={sample}>
+            <Button variant="secondary" onClick={sample}>
               Use sample sheet
             </Button>
             <Button onClick={() => fileRef.current?.click()}>
@@ -161,20 +162,20 @@ export function RawMaterialsPage() {
           <option value="pending">Pending</option>
           <option value="rejected">Rejected</option>
         </select>
-        <span className="text-xs text-ink3">
-          Showing {data.length} of {all.length} materials
+        <span className="mono ml-auto text-xs text-ink3">
+          {data.length}/{all.length}
         </span>
       </div>
       <div className="table-wrap bg-surface shadow-card">
-        <table className="w-full min-w-[1100px] [&_td]:whitespace-nowrap">
+        <table className="w-full [&_td]:whitespace-nowrap">
           <thead>
             {table.getHeaderGroups().map((hg) => (
               <tr key={hg.id}>
                 {hg.headers.map((h) => (
                   <th key={h.id} className="th">
-                    <button className="flex items-center gap-1" onClick={h.column.getToggleSortingHandler()} disabled={!h.column.getCanSort()}>
+                    <button className="flex items-center gap-1 uppercase tracking-[inherit] [font:inherit]" onClick={h.column.getToggleSortingHandler()} disabled={!h.column.getCanSort()}>
                       {flexRender(h.column.columnDef.header, h.getContext())}
-                      {h.column.getCanSort() && <ArrowUpDown size={10} className="text-ink3" />}
+                      {h.column.getCanSort() && <ArrowUpDown size={14} className="text-ink3/70" />}
                     </button>
                   </th>
                 ))}

@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, Search as SearchIcon } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Search as SearchIcon } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ResearchData, RSource } from '@/data/demo/research';
 import { AgentBadge } from '@/components/agents/AgentBadge';
@@ -11,7 +11,7 @@ import { NovyteShowcase, NovyteToggle } from './NovyteShowcase';
 import { NOVYTE } from './novyte.config';
 import { LIT_COUNT, PHASE, STEP_INDEX, litCounts, seg } from './script';
 import { useChoices, useInteract, usePlayback, useProg, useReduced } from './store';
-import { Counter, DemoTag, ORANGE, TypeTag, useScientist, useTyping } from './shared';
+import { Counter, DemoTag, ORANGE, TypeTag, useScientist } from './shared';
 
 function useLitCounters(data: ResearchData) {
   const step = usePlayback((s) => s.step);
@@ -63,21 +63,21 @@ function FactFlyer({ data }: { data: ResearchData }) {
 
 /* ------------------------------------------------------------ top sources */
 
+/** Carousel card: fixed 304 px, 20 px padding, four blocks on a 12 px rhythm. Title and finding reserve three lines so every card lines up. */
 function SourceCard({ data, src, index }: { data: ResearchData; src: RSource; index: number }) {
   const sci = useScientist();
   const excluded = useChoices((s) => s.excluded.includes(src.id));
   const set = useInteract((s) => s.set);
   const hot = useInteract((s) => s.hoverSource === src.id || s.hoverCite?.sourceId === src.id);
-  const n = useTyping(src.finding, `rp-find:${src.id}`, true);
   const cluster = data.clusters[src.cluster];
+  const pct = Math.round(src.relevance * 100);
   return (
-    <motion.div
+    <motion.li
       tabIndex={0}
-      role="group"
       aria-label={`${src.type}: ${src.title}`}
-      initial={{ opacity: 0, y: 8 }}
+      initial={{ opacity: 0, y: 4 }}
       animate={{ opacity: excluded ? 0.5 : 1, y: 0 }}
-      transition={{ delay: index * 0.06 }}
+      transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1], delay: index * 0.04 }}
       onPointerEnter={() => set({ hoverSource: src.id })}
       onPointerLeave={() => set({ hoverSource: undefined })}
       onKeyDown={(e) => {
@@ -87,32 +87,36 @@ function SourceCard({ data, src, index }: { data: ResearchData; src: RSource; in
           set({ selectSource: src.id });
         }
       }}
-      className={cn('flex min-w-0 flex-col rounded-lg border bg-surface p-3 outline-none transition-shadow focus-visible:shadow-glow', hot ? 'border-accent' : 'border-line')}
-      style={{ boxShadow: src.top && !excluded ? `inset 3px 0 0 ${ORANGE}` : undefined }}
+      className={cn(
+        'flex w-[304px] shrink-0 snap-start flex-col rounded-xl border bg-surface p-5 outline-none transition-colors focus-visible:border-ink3',
+        hot ? 'border-ink3' : 'border-line',
+      )}
     >
-      <div className="flex items-center gap-2">
-        <TypeTag type={src.type} />
-        <span className="mono text-2xs text-ink3">[{src.ref}]</span>
-        <span className="mono ml-auto text-2xs text-ink3">{src.year}</span>
-      </div>
-      <button type="button" onClick={() => set({ selectSource: src.id })} className="mt-2 line-clamp-2 min-h-10 text-left text-xs font-semibold leading-5 text-ink hover:text-accent">
+      <p className="flex items-center gap-2 text-xs text-ink3">
+        {src.top && !excluded && <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: ORANGE }} title="Ringed on the map" aria-label="Ringed on the map" />}
+        <span className="text-ink2">{src.type}</span>
+        <span className="mono">[{src.ref}]</span>
+        <span className="mono ml-auto">{src.year}</span>
+      </p>
+      <button type="button" onClick={() => set({ selectSource: src.id })} className="mt-3 line-clamp-2 min-h-[44px] text-left text-sm font-medium leading-[22px] text-ink">
         {src.title}
       </button>
-      <div className="mt-1.5 flex items-center gap-2">
-        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface2">
-          <div className="h-full rounded-full bg-accent" style={{ width: `${src.relevance * 100}%` }} />
+      <p className="mt-2 line-clamp-3 min-h-[66px] text-sm leading-[22px] text-ink2">{src.finding}</p>
+      <div className="mt-3 flex items-center gap-3" aria-label={`Relevance ${pct} percent`}>
+        <span className="mono w-10 text-sm text-ink">{pct}%</span>
+        <div className="h-1 flex-1 overflow-hidden rounded-full bg-ink/10">
+          <div className="h-full rounded-full bg-ink/60" style={{ width: `${pct}%` }} />
         </div>
-        <span className="mono text-2xs font-semibold text-ink2">{Math.round(src.relevance * 100)} %</span>
       </div>
-      <p className="mt-2 line-clamp-3 min-h-[45px] text-[11px] leading-[15px] text-ink2">
-        {src.finding.slice(0, n)}
-        {n < src.finding.length && <span className="caret">▍</span>}
+      <p className="mt-2 truncate text-xs text-ink3" title={cluster ? (sci ? cluster.name : cluster.plain) : undefined}>
+        {cluster ? (sci ? cluster.name : cluster.plain) : ' '}
       </p>
-      {cluster && <span className="mt-2 inline-flex h-6 max-w-full items-center self-start truncate rounded-full bg-accent-soft px-2.5 text-2xs font-medium text-accent">{sci ? cluster.name : cluster.plain}</span>}
-      <div className="mt-2 border-t border-line pt-2">
-        <SourceActions src={src} size="xs" />
+      <div className="-mx-5 mt-auto border-t border-line px-5 pt-3">
+        <div className="-ml-2">
+          <SourceActions src={src} size="icon" />
+        </div>
       </div>
-    </motion.div>
+    </motion.li>
   );
 }
 
@@ -153,7 +157,7 @@ function AllSources({ data, open, onClose }: { data: ResearchData; open: boolean
               <tr key={s.id} className={cn('align-top', excluded.includes(s.id) && 'opacity-50')}>
                 <td className="td whitespace-nowrap px-3 py-2 text-xs">
                   <TypeTag type={s.type} />
-                  <div className="mono mt-1 text-2xs text-ink3">[{s.ref}]</div>
+                  <div className="mono mt-1 text-xs text-ink3">[{s.ref}]</div>
                 </td>
                 <td className="td px-3 py-2 text-xs font-medium leading-5 text-ink">{s.title}</td>
                 <td className="td mono px-3 py-2 text-xs">{s.year}</td>
@@ -193,9 +197,8 @@ function SourceModal({ data }: { data: ResearchData }) {
             <span className="mono text-xs text-ink3">{src.year}</span>
             <DemoTag />
           </div>
-          <div className="font-semibold leading-6 text-ink">{src.title}</div>
+          <div className="font-medium leading-6 text-ink">{src.title}</div>
           <p className="leading-6 text-ink2">{src.snippet ?? src.finding}</p>
-          <p className="rounded-md bg-surface2 px-3 py-2 text-xs text-ink2">Demo data — the full text opens in the Literature stage once the formulation starts.</p>
           <SourceActions src={src} />
         </div>
       )}
@@ -211,6 +214,7 @@ export function ActLiterature({ data, id }: { data: ResearchData; id: string }) 
   const c = useLitCounters(data);
   const running = step < LIT_COUNT;
   const [allOpen, setAllOpen] = useState(false);
+  const rail = useRef<HTMLUListElement>(null);
   const [novyte, setNovyte] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
   const [wide, setWide] = useState(true);
@@ -225,16 +229,16 @@ export function ActLiterature({ data, id }: { data: ResearchData; id: string }) 
   const showTop = step > STEP_INDEX.search;
 
   return (
-    <section id={id} aria-label={sci ? 'Act 1: Literature review' : 'Helix reads what is already known'} ref={wrap} className="scroll-mt-[140px] overflow-hidden rounded-xl border border-line bg-surface shadow-card">
+    <section id={id} aria-label={sci ? 'Act 1: Literature review' : 'Helix reads what is already known'} ref={wrap} className="scroll-mt-20 overflow-hidden rounded-xl border border-line bg-surface shadow-card">
       <header className="flex min-h-[88px] flex-wrap items-center gap-x-6 gap-y-3 border-b border-line px-6 py-4">
         <AgentBadge id="scholar" preset="console" size={56} placement="rp-act-lit" status={running ? 'working' : 'idle'} orb="searching" anchor="rp-act:scholar" />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-baseline gap-x-2">
-            <span className="text-2xs font-semibold text-accent">Act 1</span>
-            <h3 className="text-2xl font-semibold leading-8 tracking-[-0.02em] text-ink" style={{ fontSize: 24 }}>
+            <span className="text-xs font-medium text-accent">Act 1</span>
+            <h3 className="text-2xl font-medium leading-8 tracking-[-0.02em] text-ink" style={{ fontSize: 24 }}>
               {sci ? 'Literature review' : 'Helix reads what’s already known'}
             </h3>
-            <span className="text-sm text-ink3">· Lumen · Scholar</span>
+            <span className="text-sm text-ink3">· Boyle · Scholar</span>
           </div>
           <p className="mt-0.5 max-w-[560px] text-xs leading-5 text-ink2">Reads papers, patents, technical data sheets and supplier sheets, then pulls out what matters for this brief.</p>
         </div>
@@ -262,26 +266,34 @@ export function ActLiterature({ data, id }: { data: ResearchData; id: string }) 
           <div className="border-t border-line px-6 py-5">
             <div className="mb-3 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="text-sm font-semibold text-ink">{sci ? 'Top sources' : 'Most useful sources'}</span>
+                <h3 className="h3">{sci ? 'Top sources' : 'Most useful sources'}</h3>
                 <span className="inline-block h-2 w-2 rounded-full" style={{ background: ORANGE }} aria-hidden />
-                <span className="text-2xs text-ink3">ringed on the map</span>
+                <span className="text-xs text-ink3">ringed on the map</span>
               </div>
-              <button type="button" onClick={() => setAllOpen(true)} disabled={!showTop} className="inline-flex h-8 items-center gap-1 rounded-md px-2 text-xs font-medium text-accent hover:bg-accent-soft disabled:opacity-40">
-                View all {data.counts.relevant} <ArrowRight size={13} />
+              <div className="flex items-center gap-2">
+                <button type="button" aria-label="Previous sources" disabled={!showTop} onClick={() => rail.current?.scrollBy({ left: -320 })} className="btn btn-icon btn-secondary">
+                  <ChevronLeft size={16} />
+                </button>
+                <button type="button" aria-label="Next sources" disabled={!showTop} onClick={() => rail.current?.scrollBy({ left: 320 })} className="btn btn-icon btn-secondary">
+                  <ChevronRight size={16} />
+                </button>
+              <button type="button" onClick={() => setAllOpen(true)} disabled={!showTop} className="btn btn-sm btn-secondary">
+                View all {data.counts.relevant} <ArrowRight size={16} />
               </button>
+              </div>
             </div>
-            <div className={cn(wide ? 'grid grid-cols-5 gap-3' : 'scroll-thin grid auto-cols-[260px] grid-flow-col gap-3 overflow-x-auto pb-1')}>
+            <ul ref={rail} className="scroll-thin -mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-6 pb-3 motion-reduce:scroll-auto" aria-label="Most useful sources">
               {showTop
                 ? top.map((s, i) => <SourceCard key={s.id} data={data} src={s} index={i} />)
                 : top.map((s) => (
-                    <div key={s.id} className="flex h-[226px] flex-col gap-2 rounded-lg border border-dashed border-line p-3">
-                      <div className="skeleton h-5 w-20" />
-                      <div className="skeleton h-3 w-full" />
-                      <div className="skeleton h-3 w-2/3" />
-                      <div className="mt-auto text-2xs text-ink3">Appears after screening</div>
-                    </div>
+                    <li key={s.id} className="flex h-[300px] w-[304px] shrink-0 snap-start flex-col rounded-xl border border-dashed border-line p-5">
+                      <div className="skeleton h-3 w-24" />
+                      <div className="skeleton mt-4 h-4 w-full" />
+                      <div className="skeleton mt-2 h-4 w-2/3" />
+                      <p className="mt-auto text-xs text-ink3">Appears after screening</p>
+                    </li>
                   ))}
-            </div>
+            </ul>
           </div>
         </>
       )}

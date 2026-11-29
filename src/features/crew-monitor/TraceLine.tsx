@@ -16,7 +16,7 @@ export function TraceLine({ text }: { text: string | null }) {
   }, [text, still]);
   if (!text) return null;
   return (
-    <div className="mono mt-1.5 flex min-w-0 items-center text-[10.5px] leading-4 text-ink2" title={text} aria-live="polite">
+    <div className="mono mt-1.5 flex min-w-0 items-center text-xs leading-4 text-ink2" title={text} aria-live="polite">
       <span className="truncate">{text.slice(0, n)}</span>
       {!still && <span className="ml-px inline-block h-3 w-[2px] shrink-0 animate-pulse bg-accent" aria-hidden />}
     </div>

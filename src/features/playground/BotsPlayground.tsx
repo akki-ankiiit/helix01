@@ -54,10 +54,10 @@ export function BotsPlayground() {
       <div className={cn('grid gap-4', panes.length > 1 && '2xl:grid-cols-2')}>
         {panes.map((p) => (
           <section key={`${p.mode}-${p.theme}`} data-theme={p.theme} className={cn('overflow-x-auto rounded-xl border p-4', p.theme === 'dark' ? 'dark border-[#343946] bg-[#181a20] text-[#f3f4f7]' : 'border-line bg-white text-[#20212b]')}>
-            <div className="mb-3 text-xs font-semibold">
+            <div className="mb-3 text-xs font-medium">
               {p.mode === 'scientist' ? 'Scientist · plastic' : 'Non-scientist · plush, mouths, hats'} · {p.theme}
             </div>
-            <table className="text-[10px]">
+            <table className="text-xs">
               <thead>
                 <tr>
                   <th className="pr-2 text-left font-medium opacity-60">Agent</th>
@@ -72,7 +72,7 @@ export function BotsPlayground() {
                 {AGENT_IDS.map((id) => (
                   <tr key={id}>
                     <td className="whitespace-nowrap pr-2">
-                      <button onClick={() => setFocus(id)} className={cn('text-left', focus === id && 'font-semibold')}>
+                      <button onClick={() => setFocus(id)} className={cn('text-left', focus === id && 'font-medium')}>
                         {AGENTS[id].name} <span className="opacity-50">{AGENTS[id].type}</span>
                       </button>
                     </td>
@@ -90,14 +90,14 @@ export function BotsPlayground() {
       </div>
 
       <section className="card p-4">
-        <div className="mb-3 text-sm font-semibold">
+        <div className="mb-3 text-sm font-medium">
           {AGENTS[focus].name} · every preset, with its activity orb (AgentBadge)
         </div>
         <div className="flex flex-wrap items-end gap-6">
           {PRESETS.map((pr) => (
             <div key={pr} className="flex flex-col items-center gap-1">
               <AgentBadge id={focus} preset={pr} placement={`pg-focus-${pr}`} status="working" />
-              <span className="mono text-[10px] text-ink3">{pr}</span>
+              <span className="mono text-xs text-ink3">{pr}</span>
             </div>
           ))}
         </div>

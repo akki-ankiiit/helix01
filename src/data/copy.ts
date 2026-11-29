@@ -29,17 +29,17 @@ export const COPY = {
   'priority.must': { scientist: 'Must', 'non-scientist': 'Must have' },
   'priority.important': { scientist: 'Important', 'non-scientist': 'Important' },
   'priority.nice': { scientist: 'Nice', 'non-scientist': 'Nice to have' },
-  'stage.literature': { scientist: 'Literature', 'non-scientist': 'Research' },
-  'stage.pathways': { scientist: 'Pathways', 'non-scientist': 'Recipe ideas' },
-  'stage.trials': { scientist: 'Trials', 'non-scientist': 'Test batches' },
-  'stage.results': { scientist: 'Lab results', 'non-scientist': 'Lab results' },
+  'stage.literature': { scientist: 'Evidence', 'non-scientist': 'Research' },
+  'stage.pathways': { scientist: 'Candidates', 'non-scientist': 'Recipe ideas' },
+  'stage.trials': { scientist: 'Experiments', 'non-scientist': 'Test batches' },
+  'stage.results': { scientist: 'Results', 'non-scientist': 'Lab results' },
   'stage.analysis': { scientist: 'Analysis', 'non-scientist': 'What the results mean' },
   'stage.final': { scientist: 'Final formulation', 'non-scientist': 'Final product' },
   'showcase.lit': { scientist: 'Literature review — papers, patents, TDS and supplier sheets', 'non-scientist': 'Reading what experts and suppliers have published' },
   'showcase.path': { scientist: 'Synthesis pathways — ranked composition routes', 'non-scientist': 'Sketching recipe ideas to try' },
   'output.title': { scientist: 'What you will get', 'non-scientist': 'What you will get' },
   'start.cta': { scientist: 'Start formulation', 'non-scientist': 'Start formulation' },
-  'mode.toast': { scientist: 'Language switched to technical terms', 'non-scientist': 'Language switched to plain site terms' },
+  'mode.toast': { scientist: 'Scientist view — methods, codes and scores', 'non-scientist': 'Non-scientist view — plain outcomes' },
 } satisfies Record<string, Record<Mode, string>>;
 
 export type CopyKey = keyof typeof COPY;

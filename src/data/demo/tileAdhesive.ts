@@ -105,10 +105,13 @@ export function datasetFromProject(p: Project): Dataset {
       const dir = t?.operator === '<=' ? 'minimize' : t?.operator === 'between' ? 'target' : 'maximize';
       return { id: pid, name: PROP[pid]?.name ?? pid, unit: PROP[pid]?.unit ?? '', direction: dir, target: v, weight: t?.priority === 'must' ? 2 : 1, primary: pid === (p.top3[0] ?? props[0]) || (i === 0 && !props.includes(p.top3[0])), must: t?.priority === 'must' };
     }),
-    { id: 'cost', name: 'Cost', unit: '₹/kg', direction: 'minimize', target: p.constraints.costCeiling, weight: 1 },
+    { id: 'cost', name: 'Cost (computed from recipe prices, not measured)', unit: '₹/kg', direction: 'minimize', target: p.constraints.costCeiling, weight: 1 },
   ];
+  const own = new Set(p.trials.map((t) => t.id));
+  // Scope guard: a result that references a trial outside this project is never charted against it.
+  const scoped = p.results.filter((r) => own.has(r.trialId));
   const trials: GTrial[] = p.trials.map((t) => {
-    const rs = p.results.filter((r) => r.trialId === t.id);
+    const rs = scoped.filter((r) => r.trialId === t.id);
     const pending = !rs.length || rs.every((r) => r.status === 'pending');
     return {
       id: t.id,

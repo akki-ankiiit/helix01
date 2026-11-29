@@ -54,7 +54,7 @@ export function benchmarkFromSource(s: Scenario, domain?: string): Benchmark {
 function whoFills(input: string, kind: 'link' | 'pdf' | 'text'): AgentEvent[] {
   const sm = suggestMode(input, kind);
   return [
-    { t: 'think', agent: 'conductor', text: `${sm.reason} → suggest ${sm.mode === 'scientist' ? 'Scientist' : 'Non-scientist'} mode.` },
+    { t: 'think', agent: 'conductor', text: `${sm.reason} → suggest ${sm.mode === 'scientist' ? 'Scientist' : 'Non-scientist'} view.` },
     { t: 'fill', agent: 'conductor', path: 'mode', value: sm.mode, confidence: 0.86, reason: sm.reason, label: 'Who is using', display: sm.mode === 'scientist' ? 'Scientist' : 'Non-scientist' },
   ];
 }

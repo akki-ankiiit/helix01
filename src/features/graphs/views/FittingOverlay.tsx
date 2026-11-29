@@ -16,14 +16,14 @@ export function FittingOverlay({ ctx, error, what }: { ctx: VizCtx; error?: stri
         <div role="alert" className="flex max-w-sm items-start gap-3 rounded-lg border border-fail/30 bg-[var(--fail-soft)] p-4">
           <AgentBot id="analyst" preset="compact" size={36} placement="graphs-error" status="failed" />
           <div className="text-sm">
-            <div className="font-semibold text-fail">Couldn't fit the model</div>
+            <div className="font-medium text-fail">Couldn't fit the model</div>
             <div className="text-xs text-ink2">{error}</div>
             <div className="mt-2 flex gap-2">
               <Button size="sm" onClick={() => set({ retry: retry + 1, fitError: undefined })}>
                 Retry
               </Button>
-              <Button size="sm" variant="ghost" onClick={() => openAskAgent('analyst', `why couldn't you fit the model? (${error})`)}>
-                Ask Delta
+              <Button size="sm" variant="secondary" onClick={() => openAskAgent('analyst', `why couldn't you fit the model? (${error})`)}>
+                Ask Dalton
               </Button>
             </div>
           </div>

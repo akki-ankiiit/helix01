@@ -348,13 +348,13 @@ export function KnowledgeMap({ data, onSize }: { data: ResearchData; onSize?: (w
               const kws = data.keywords.filter((k) => k.concept === i);
               return (
                 <div key={i} style={{ transform: `translate(${fromX * (1 - e)}px, ${fromY * (1 - e)}px) scale(${0.5 + 0.5 * e})`, opacity: local }} className="rounded-lg border border-accent/30 bg-surface/95 p-3 shadow-card">
-                  <div className="text-2xs font-semibold text-accent">Concept {i + 1}</div>
-                  <div className="mt-0.5 text-xs font-semibold leading-4 text-ink">{scientist ? c.title : c.plain}</div>
+                  <div className="text-xs font-medium text-accent">Concept {i + 1}</div>
+                  <div className="mt-0.5 text-xs font-medium leading-4 text-ink">{scientist ? c.title : c.plain}</div>
                   {step >= STEP_INDEX.identify && kws.length > 0 && (
                     <div className="mt-2 space-y-0.5 border-t border-line pt-2">
                       {kws.map((k, j) => {
                         const kt = step > STEP_INDEX.identify ? 1 : seg(identify, [0.1 + j * 0.12 + i * 0.2, 0.4 + j * 0.12 + i * 0.2]);
-                        return <ProgText key={j} t={kt} text={k.synonyms.join(', ')} className="mono line-clamp-2 block text-[11px] leading-4 text-ink2" />;
+                        return <ProgText key={j} t={kt} text={k.synonyms.join(', ')} className="mono line-clamp-2 block text-xs leading-4 text-ink2" />;
                       })}
                     </div>
                   )}
@@ -369,7 +369,7 @@ export function KnowledgeMap({ data, onSize }: { data: ResearchData; onSize?: (w
       <div className="absolute bottom-3 right-3 flex items-center gap-2">
         {step > STEP_INDEX.search && <UploadButton data={data} />}
         <button type="button" onClick={fit} className="inline-flex h-8 items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 text-xs font-medium text-ink2 hover:text-ink" title="Fit (double-click the map)">
-          <Maximize2 size={12} /> Fit
+          <Maximize2 size={14} /> Fit
         </button>
       </div>
 
@@ -384,12 +384,12 @@ export function KnowledgeMap({ data, onSize }: { data: ResearchData; onSize?: (w
                 type="button"
                 aria-pressed={!off}
                 onClick={() => set({ hiddenTypes: off ? hiddenTypes.filter((x) => x !== t) : [...hiddenTypes, t] })}
-                className={cn('inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-2xs font-medium transition-colors hover:bg-surface2', off ? 'text-ink3 line-through' : 'text-ink2')}
+                className={cn('inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-xs font-medium transition-colors hover:bg-surface2', off ? 'text-ink3 line-through' : 'text-ink2')}
                 title={off ? `Show ${t}` : `Hide ${t}`}
               >
                 <ShapeIcon type={t} size={10} color={off ? 'var(--text-3)' : t === 'Uploaded' ? 'var(--pass)' : 'var(--accent)'} />
                 {t}
-                <span className="mono font-semibold text-ink">{typeCount(t)}</span>
+                <span className="mono font-medium text-ink">{typeCount(t)}</span>
               </button>
             );
           })}
@@ -400,7 +400,7 @@ export function KnowledgeMap({ data, onSize }: { data: ResearchData; onSize?: (w
       {tip && hoverNode && (
         <div className="pointer-events-none absolute z-10 w-[280px] rounded-lg border border-line bg-surface p-3 text-xs shadow-pop" style={{ left: Math.min(tip.x + 14, size.w - 290), top: Math.max(8, Math.min(tip.y + 14, size.h - 150)) }}>
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1 font-semibold text-ink2">
+            <span className="inline-flex items-center gap-1 font-medium text-ink2">
               <ShapeIcon type={hoverNode.type} size={9} color="var(--accent)" />
               {hoverNode.type}
             </span>
@@ -412,7 +412,7 @@ export function KnowledgeMap({ data, onSize }: { data: ResearchData; onSize?: (w
             <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface2">
               <div className="h-full rounded-full bg-accent" style={{ width: `${hoverNode.relevance * 100}%` }} />
             </div>
-            <span className="mono text-2xs text-ink2">{Math.round(hoverNode.relevance * 100)} %</span>
+            <span className="mono text-xs text-ink2">{Math.round(hoverNode.relevance * 100)} %</span>
           </div>
           <div className="mt-1.5 line-clamp-2 text-ink2">{hoverNode.finding}</div>
         </div>
@@ -420,7 +420,7 @@ export function KnowledgeMap({ data, onSize }: { data: ResearchData; onSize?: (w
 
       {/* empty state before Search */}
       {step < STEP_INDEX.search && step >= STEP_INDEX.strategy && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-6 text-center text-xs text-ink3">The map fills when Lumen starts searching.</div>
+        <div className="pointer-events-none absolute inset-x-0 bottom-6 text-center text-xs text-ink3">The map fills when Boyle starts searching.</div>
       )}
     </div>
   );
@@ -439,22 +439,22 @@ function UploadButton({ data }: { data: ResearchData }) {
     setState({ name, phase: 'reading' });
     setTimeout(() => setState({ name, phase: 'clustering' }), 1100);
     setTimeout(() => {
-      add({ id: `up-${Date.now().toString(36)}`, ref: `U${String(count + 1).padStart(2, '0')}`, type: 'Uploaded', title: name, year: new Date().getFullYear(), relevance: 0.82, finding: `Your source — read by Iris and clustered into “${data.clusters[ci].name}”.`, cluster: ci, status: 'relevant', snippet: 'Uploaded by you. Values will be extracted when the formulation starts.' });
+      add({ id: `up-${Date.now().toString(36)}`, ref: `U${String(count + 1).padStart(2, '0')}`, type: 'Uploaded', title: name, year: new Date().getFullYear(), relevance: 0.82, finding: `Your source — read by Curie and clustered into “${data.clusters[ci].name}”.`, cluster: ci, status: 'relevant', snippet: 'Uploaded by you. Values will be extracted when the formulation starts.' });
       setState({ name, phase: 'done', cluster: data.clusters[ci].name });
     }, 2000);
   };
   return (
     <div className="relative">
       <button type="button" onClick={() => setOpen((o) => !o)} className="inline-flex h-8 items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 text-xs font-medium text-ink2 hover:text-ink">
-        <Upload size={12} /> Upload own source
+        <Upload size={14} /> Upload own source
       </button>
       <AnimatePresence>
         {open && (
           <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} className="absolute bottom-full right-0 z-20 mb-2 w-[300px] rounded-lg border border-line bg-surface p-3 shadow-pop">
             <div className="mb-2 flex items-center justify-between">
-              <span className="text-xs font-semibold text-ink">Add a paper, patent or data sheet</span>
+              <span className="text-xs font-medium text-ink">Add a paper, patent or data sheet</span>
               <button type="button" onClick={() => setOpen(false)} className="rounded p-1 text-ink3 hover:bg-surface2" aria-label="Close">
-                <X size={13} />
+                <X size={14} />
               </button>
             </div>
             <div
@@ -468,18 +468,18 @@ function UploadButton({ data }: { data: ResearchData }) {
               className="grid h-24 cursor-pointer place-items-center rounded-md border border-dashed border-line bg-surface2/60 text-center text-xs text-ink2 hover:border-accent"
             >
               <span>
-                Drop a PDF here or <span className="font-semibold text-accent">browse</span>
+                Drop a PDF here or <span className="font-medium text-accent">browse</span>
               </span>
             </div>
             <input ref={ref} type="file" accept=".pdf,.doc,.docx,.txt" className="hidden" onChange={(e) => e.target.files?.[0] && take(e.target.files[0].name)} />
-            <button type="button" onClick={() => take('Internal test report — heat ageing.pdf')} className="mt-2 text-2xs font-medium text-accent hover:underline">
+            <button type="button" onClick={() => take('Internal test report — heat ageing.pdf')} className="mt-2 text-xs font-medium text-accent">
               Use a sample file
             </button>
             {state && (
               <div className="mt-3 flex items-center gap-2 border-t border-line pt-3 text-xs text-ink2">
                 <AgentBot id={state.phase === 'reading' ? 'reader' : 'scholar'} preset="micro" placement="upload-status" status={state.phase === 'done' ? 'done' : 'working'} />
                 {state.phase !== 'done' && <HelixOrb state="searching" size={20} />}
-                <span className="min-w-0 truncate">{state.phase === 'reading' ? `Iris is reading ${state.name}…` : state.phase === 'clustering' ? 'Lumen is clustering it…' : `Added to “${state.cluster}” as Uploaded`}</span>
+                <span className="min-w-0 truncate">{state.phase === 'reading' ? `Curie is reading ${state.name}…` : state.phase === 'clustering' ? 'Boyle is clustering it…' : `Added to “${state.cluster}” as Uploaded`}</span>
               </div>
             )}
           </motion.div>
@@ -498,8 +498,8 @@ export function MiniMapPeek({ data, sourceId }: { data: ResearchData; sourceId: 
   const H = 156;
   return (
     <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }} className="pointer-events-none fixed bottom-24 right-6 z-40 w-[280px] rounded-lg border border-line bg-surface p-2.5 shadow-pop">
-      <div className="mb-1.5 flex items-center justify-between text-2xs">
-        <span className="font-semibold text-ink2">Knowledge map</span>
+      <div className="mb-1.5 flex items-center justify-between text-xs">
+        <span className="font-medium text-ink2">Knowledge map</span>
         {target && <span className="mono text-accent">{target.src.ref}</span>}
       </div>
       <svg viewBox={`0 0 ${VW} ${VH}`} width={W} height={H} className="agent-grid rounded-md">
@@ -510,7 +510,7 @@ export function MiniMapPeek({ data, sourceId }: { data: ResearchData; sourceId: 
           ))}
         {target && <circle cx={target.cluster.x} cy={target.cluster.y} r={26} fill="none" stroke={ORANGE} strokeWidth={6} />}
       </svg>
-      {target && <div className="mt-1.5 line-clamp-1 text-2xs text-ink2">{target.src.title}</div>}
+      {target && <div className="mt-1.5 line-clamp-1 text-xs text-ink2">{target.src.title}</div>}
     </motion.div>
   );
 }

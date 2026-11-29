@@ -6,9 +6,14 @@ import { PROP } from '@/data/properties';
 import { useCaseDisplay } from '@/agent/scripts/intake';
 import { getIn } from '@/lib/path';
 import { cn } from '@/lib/cn';
+import { Button } from '@/components/ui/Button';
+import { useIsScientist } from '@/store/ui';
 import type { IntakeStep } from '@/store/project';
 import type { UseCase } from '@/types';
 import { useDraft } from './useDraft';
+
+/** Codes and standards: Scientist view only. */
+const SCI_ONLY = new Set(['group', 'standard', 'chemistry', 'constraints.compliance', 'useCase.standardClass']);
 
 const UC: (keyof UseCase)[] = ['substrate', 'surfaces', 'materialType', 'size', 'exposure', 'climate', 'appTemp', 'load', 'method', 'timeToGroutH', 'timeToTrafficH', 'standardClass'];
 
@@ -37,7 +42,7 @@ const GROUPS_LIVE: { step: IntakeStep; title: string; fields: [string, string][]
   { step: 'who', title: 'Who is using Helix', fields: [['mode', 'Who is using']] },
   { step: 'category', title: 'Category', fields: [['group', 'Group'], ['categoryId', 'Category']] },
   { step: 'subcategory', title: 'Subcategory & standard', fields: [['subcategoryId', 'Subcategory'], ['chemistry', 'Chemistry'], ['forms', 'Form'], ['standard', 'Standard']] },
-  { step: 'usecase', title: 'Exact use case', fields: UC.map((k) => [`useCase.${k}`, USE_CASE_LABEL[k]?.scientist ?? k]), cols: 3 },
+  { step: 'usecase', title: 'Exact use case', fields: UC.map((k) => [`useCase.${k}`, k]), cols: 3 },
   { step: 'benchmark', title: 'Closest benchmark', fields: [['benchmarks', 'Benchmark']] },
   { step: 'targets', title: 'Property targets', fields: [['targets', 'Targets'], ['top3', 'Top 3']] },
   {
@@ -59,28 +64,30 @@ const GROUPS_LIVE: { step: IntakeStep; title: string; fields: [string, string][]
 /** Compact mirror of every intake step — the agent cursor visibly fills it during Magic Start. */
 export function MagicLiveForm({ onOpen }: { onOpen: (s: IntakeStep) => void }) {
   const d = useDraft();
+  const sci = useIsScientist();
   return (
     <div className="grid gap-4 md:grid-cols-2">
       {GROUPS_LIVE.map((g) => {
         const done = !!d.done[g.step];
         return (
-          <div key={g.step} className={cn('card p-4', (g.cols ?? 0) >= 3 && 'md:col-span-2')}>
-            <div className="mb-3 flex items-center gap-2">
-              <span className={cn('grid h-5 w-5 place-items-center rounded-full', done ? 'bg-pass text-on-accent' : 'bg-surface2')}>{done && <Check size={11} strokeWidth={3} />}</span>
-              <span className="text-[13px] font-semibold">{g.title}</span>
+          <div key={g.step} className={cn('card p-5', (g.cols ?? 0) >= 3 && 'md:col-span-2')}>
+            <div className="mb-4 flex items-center gap-2">
+              <span className={cn('grid h-6 w-6 place-items-center rounded-full', done ? 'bg-pass text-on-accent' : 'bg-surface2')}>{done && <Check size={14} strokeWidth={3} />}</span>
+              <span className="text-sm font-medium">{g.title}</span>
               {done && (
-                <button onClick={() => onOpen(g.step)} className="ml-auto text-2xs text-accent">
+                <Button variant="ghost" size="sm" onClick={() => onOpen(g.step)} className="ml-auto">
                   Open step
-                </button>
+                </Button>
               )}
             </div>
-            <div className={cn('grid gap-3', g.cols === 3 ? 'sm:grid-cols-2 lg:grid-cols-3' : g.fields.length > 1 ? 'sm:grid-cols-2' : 'grid-cols-1')}>
-              {g.fields.map(([path, label]) => {
+            <div className={cn('grid gap-4', g.cols === 3 ? 'sm:grid-cols-2 lg:grid-cols-3' : g.fields.length > 1 ? 'sm:grid-cols-2' : 'grid-cols-1')}>
+              {g.fields.filter(([path]) => sci || !SCI_ONLY.has(path)).map(([path, raw]) => {
+                const label = path.startsWith('useCase.') ? (USE_CASE_LABEL[raw]?.[sci ? 'scientist' : 'non-scientist'] ?? raw) : raw;
                 const v = getIn(d, path);
                 const text = fmt(path, v);
                 return (
                   <AIField key={path} path={path} label={label} meta={d.meta[path]} display={text} compact>
-                    <div className={cn('flex h-9 items-center truncate rounded-md border border-line bg-surface px-3 text-[13px]', text ? 'text-ink' : 'text-ink3')}>{text || '—'}</div>
+                    <div className={cn('flex h-9 items-center truncate rounded-md border border-line bg-surface px-3 text-sm', text ? 'text-ink' : 'text-ink3')}>{text || '—'}</div>
                   </AIField>
                 );
               })}

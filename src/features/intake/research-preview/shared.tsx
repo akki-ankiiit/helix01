@@ -3,6 +3,7 @@ import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { ResearchData, RType } from '@/data/demo/research';
 import { useUI } from '@/store/ui';
 import { cn } from '@/lib/cn';
+import { Tag } from '@/components/ui/Pill';
 import { useInteract, useReduced } from './store';
 
 /* ------------------------------------------------------------ source-type shapes */
@@ -46,17 +47,17 @@ export function ShapeIcon({ type, size = 10, color = 'currentColor', className }
 
 export function TypeTag({ type }: { type: RType }) {
   return (
-    <span className="inline-flex h-[22px] items-center gap-1.5 whitespace-nowrap rounded-[6px] bg-surface2 px-2 text-2xs font-medium text-ink2">
+    <span className="inline-flex h-[22px] items-center gap-1.5 whitespace-nowrap rounded-md bg-surface2 px-2 text-xs font-medium text-ink2">
       <ShapeIcon type={type} size={9} color={type === 'Uploaded' ? 'var(--pass)' : 'var(--accent)'} />
       {type}
     </span>
   );
 }
 
-export const DemoTag = () => <span className="inline-flex h-[18px] items-center rounded-[5px] bg-surface2 px-1.5 text-[10px] font-semibold text-ink3">Demo data</span>;
+export const DemoTag = () => <Tag>Sample data</Tag>;
 
 /** orange is reserved for top sources / best highlights */
-export const ORANGE = '#F59E0B';
+export const ORANGE = 'var(--borderline)';
 
 /* ------------------------------------------------------------ numbers */
 
@@ -93,10 +94,10 @@ export function AnimatedNumber({ value, decimals = 0, className }: { value: numb
 export function Counter({ label, value, decimals = 0, strong }: { label: string; value: number; decimals?: number; strong?: boolean }) {
   return (
     <div className="min-w-[84px]">
-      <div className={cn('mono text-[28px] font-semibold leading-8', strong ? 'text-accent' : 'text-ink')}>
+      <div className={cn('mono text-lg font-medium leading-8', strong ? 'text-accent' : 'text-ink')}>
         <AnimatedNumber value={value} decimals={decimals} />
       </div>
-      <div className="mt-0.5 whitespace-nowrap text-2xs font-medium text-ink3">{label}</div>
+      <div className="mt-0.5 whitespace-nowrap text-xs font-medium text-ink3">{label}</div>
     </div>
   );
 }
@@ -156,7 +157,7 @@ export function CitedText({ text, id, data, active = true, className, route }: {
   while ((m = re.exec(shown))) {
     if (m.index > last) parts.push(<Fragment key={k++}>{shown.slice(last, m.index)}</Fragment>);
     const tok = m[0];
-    if (tok.startsWith('**')) parts.push(<strong key={k++} className="font-semibold text-ink">{tok.slice(2, -2)}</strong>);
+    if (tok.startsWith('**')) parts.push(<strong key={k++} className="font-medium text-ink">{tok.slice(2, -2)}</strong>);
     else parts.push(<CiteChip key={k++} refLabel={tok.slice(1, -1)} data={data} route={route} />);
     last = m.index + tok.length;
   }
@@ -174,7 +175,7 @@ export function CiteChip({ refLabel, data, route, className }: { refLabel: strin
   const src = data.sources.find((s) => s.ref === refLabel);
   const set = useInteract((s) => s.set);
   const active = useInteract((s) => !!src && s.hoverCite?.sourceId === src.id);
-  if (!src) return <span className="mono text-2xs text-ink3">[{refLabel}]</span>;
+  if (!src) return <span className="mono text-xs text-ink3">[{refLabel}]</span>;
   return (
     <button
       type="button"
@@ -185,7 +186,7 @@ export function CiteChip({ refLabel, data, route, className }: { refLabel: strin
       onClick={() => set({ selectSource: src.id })}
       title={`${src.type} · ${src.title}`}
       className={cn(
-        'mono mx-[1px] inline-flex h-5 items-center rounded border px-1 align-baseline text-[10px] font-semibold transition-colors',
+        'mono mx-[1px] inline-flex h-5 items-center rounded border px-1 align-baseline text-xs font-medium transition-colors',
         active ? 'border-accent bg-accent text-on-accent' : 'border-accent/30 bg-accent-soft text-accent hover:border-accent',
         className,
       )}
@@ -208,7 +209,8 @@ export function ScoreRing({ value, size = 56, best }: { value: number; size?: nu
         cy={size / 2}
         r={r}
         fill="none"
-        stroke={best ? ORANGE : 'var(--accent)'}
+        stroke={value >= 0.8 ? 'var(--pass)' : value >= 0.65 ? 'var(--borderline)' : 'var(--fail)'}
+        data-best={best || undefined}
         strokeWidth={4}
         strokeLinecap="round"
         strokeDasharray={c}
@@ -217,15 +219,15 @@ export function ScoreRing({ value, size = 56, best }: { value: number; size?: nu
         transition={{ duration: 0.7 }}
         transform={`rotate(-90 ${size / 2} ${size / 2})`}
       />
-      <text x={size / 2} y={size / 2 + (size >= 56 ? 5 : 4)} textAnchor="middle" className="mono" fontSize={size >= 56 ? 15 : 11} fontWeight={600} fill="var(--text)">
+      <text x={size / 2} y={size / 2 + (size >= 56 ? 5 : 4)} textAnchor="middle" className="mono" fontSize={size >= 56 ? 15 : 12} fontWeight={500} fill="var(--text)">
         {value.toFixed(2)}
       </text>
     </svg>
   );
 }
 
-export function Bar({ value, tone = 'accent', className }: { value: number; tone?: 'accent' | 'pass' | 'borderline' | 'fail' | 'ink3'; className?: string }) {
-  const color = tone === 'ink3' ? 'var(--text-3)' : `var(--${tone})`;
+export function Bar({ value, tone = 'ink', className }: { value: number; tone?: 'ink' | 'accent' | 'pass' | 'borderline' | 'fail' | 'ink3'; className?: string }) {
+  const color = tone === 'ink3' ? 'var(--text-3)' : tone === 'ink' ? 'var(--text-2)' : `var(--${tone})`;
   return (
     <div className={cn('h-1.5 overflow-hidden rounded-full bg-surface2', className)}>
       <motion.div className="h-full rounded-full" style={{ background: color }} initial={false} animate={{ width: `${Math.max(0, Math.min(1, value)) * 100}%` }} transition={{ duration: 0.6 }} />

@@ -5,7 +5,7 @@ import { prefersReducedMotion } from '@/lib/motion';
 /** Remembers which texts have already typed so revisits render instantly. */
 const typedOnce = new Set<string>();
 
-export function renderInline(text: string, onCite?: (n: number) => void, boldClass = 'font-semibold text-ink', onBold?: (t: string) => void): ReactNode[] {
+export function renderInline(text: string, onCite?: (n: number) => void, boldClass = 'font-medium text-ink', onBold?: (t: string) => void): ReactNode[] {
   const out: ReactNode[] = [];
   const re = /(\*\*[^*]+\*\*|\[\d+\])/g;
   let last = 0;
@@ -18,7 +18,7 @@ export function renderInline(text: string, onCite?: (n: number) => void, boldCla
       const inner = tok.slice(2, -2);
       out.push(
         onBold ? (
-          <button key={k++} type="button" onClick={() => onBold(inner)} className={`${boldClass} rounded px-0.5 underline decoration-accent/40 decoration-dotted underline-offset-4 hover:bg-accent-soft`}>
+          <button key={k++} type="button" onClick={() => onBold(inner)} className={`${boldClass} rounded px-0.5 hover:bg-accent-soft`}>
             {inner}
           </button>
         ) : (
@@ -35,7 +35,7 @@ export function renderInline(text: string, onCite?: (n: number) => void, boldCla
           key={k++}
           type="button"
           onClick={() => onCite?.(n)}
-          className="mx-[1px] -translate-y-1 rounded px-0.5 align-baseline font-mono text-[10px] font-semibold text-accent hover:bg-accent-soft"
+          className="mx-[1px] -translate-y-1 rounded px-0.5 align-baseline font-mono text-xs font-medium text-accent hover:bg-accent-soft"
         >
           [{n}]
         </button>,

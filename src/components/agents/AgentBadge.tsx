@@ -39,10 +39,9 @@ export function AgentBadge({
   const globalStatus = useAgentStatus(id);
   const liveOrb = useAgents((s) => s.live[id]?.orb);
   const status = statusProp ?? globalStatus;
-  const o = hideOrb ? null : orbFor(status, orb ?? liveOrb, AGENTS[id].defaultOrb);
-  // small badges dock a scaled-down orb so the bot (who) stays recognisable next to the activity (what)
-  const sz = typeof rest.size === 'number' ? rest.size : undefined;
-  const small = sz !== undefined && sz <= 28;
+  // the orb (what it's doing) docks only on mascots big enough to carry a native 20 px orb; small ones show it through mood
+  const sz = typeof rest.size === 'number' ? rest.size : preset === 'hero' ? 96 : preset === 'console' ? 48 : 32;
+  const o = hideOrb || sz < 44 || status !== 'working' ? null : orbFor(status, orb ?? liveOrb, AGENTS[id].defaultOrb);
   return (
     <span className={cn('relative inline-flex shrink-0', className)}>
       <AgentBot id={id} preset={preset} placement={placement} status={status} {...rest} />
@@ -54,11 +53,9 @@ export function AgentBadge({
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.6 }}
             transition={{ duration: 0.18 }}
-            className={cn('absolute grid place-items-center rounded-full bg-surface shadow-card', small ? '-bottom-1.5 -right-1.5 h-[14px] w-[14px] overflow-hidden' : '-bottom-1 -right-1 p-[2px]')}
+            className="absolute -bottom-1 -right-1 grid place-items-center rounded-full bg-surface p-[3px] shadow-[0_0_0_1px_var(--line)]"
           >
-            <span className={cn('inline-flex', small && 'origin-center scale-[0.6]')}>
-              <HelixOrb state={o.state} size={20} paused={o.paused} speed={o.speed} />
-            </span>
+            <HelixOrb state={o.state} size={20} paused={o.paused} speed={o.speed} />
           </motion.span>
         )}
       </AnimatePresence>

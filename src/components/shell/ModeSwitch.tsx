@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { FlaskConical, HardHat } from 'lucide-react';
+import { Microscope, UserRound } from 'lucide-react';
 import { useUI } from '@/store/ui';
 import { useProjects } from '@/store/project';
 import type { Mode } from '@/types';
@@ -16,25 +16,28 @@ export function switchMode(m: Mode) {
   notifyInfo(COPY['mode.toast'][m]);
 }
 
+export const VIEW_OPTIONS: { id: Mode; label: string; short: string; icon: typeof Microscope; hint: string }[] = [
+  { id: 'scientist', label: 'Scientist view', short: 'Scientist', icon: Microscope, hint: 'Methods, standards, scores, confidence and raw values' },
+  { id: 'non-scientist', label: 'Non-scientist view', short: 'Non-scientist', icon: UserRound, hint: 'Plain outcomes, status and next steps' },
+];
+
+/** Scientist ↔ Non-scientist. Same data, different depth. */
 export function ModeSwitch({ full }: { full?: boolean }) {
   const mode = useUI((s) => s.mode);
-  const opts: { id: Mode; label: string; icon: typeof FlaskConical }[] = [
-    { id: 'scientist', label: 'Scientist', icon: FlaskConical },
-    { id: 'non-scientist', label: 'Non-scientist', icon: HardHat },
-  ];
   return (
-    <div className={cn('inline-flex rounded-[10px] bg-surface2 p-1', full && 'w-full')} role="radiogroup" aria-label="Who is using Helix">
-      {opts.map((o) => (
+    <div className={cn('inline-flex h-9 shrink-0 items-center rounded-lg border border-line bg-surface2 p-[3px]', full && 'w-full')} role="radiogroup" aria-label="View">
+      {VIEW_OPTIONS.map((o) => (
         <button
           key={o.id}
           role="radio"
           aria-checked={mode === o.id}
+          title={o.hint}
           onClick={() => switchMode(o.id)}
-          className={cn('relative flex h-7 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3 text-xs font-medium', mode === o.id ? 'text-ink' : 'text-ink2 hover:text-ink')}
+          className={cn('relative flex h-full flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3 text-sm font-medium outline-none transition-colors focus-visible:shadow-glow', mode === o.id ? 'text-ink' : 'text-ink3 hover:text-ink')}
         >
-          {mode === o.id && <motion.span layoutId={full ? 'mode-pill-full' : 'mode-pill'} className="absolute inset-0 rounded-md bg-surface shadow-[0_2px_8px_rgba(0,0,0,0.06)]" />}
-          <o.icon size={13} className="relative" />
-          <span className="relative">{o.label}</span>
+          {mode === o.id && <motion.span layoutId={full ? 'mode-pill-full' : 'mode-pill'} transition={{ type: 'spring', stiffness: 520, damping: 40 }} className="absolute inset-0 rounded-md bg-surface shadow-[0_0_0_1px_var(--line),0_1px_2px_rgba(0,0,0,0.05)]" />}
+          <o.icon size={16} className={cn('relative', mode === o.id && 'text-accent')} />
+          <span className="relative">{o.short}</span>
         </button>
       ))}
     </div>

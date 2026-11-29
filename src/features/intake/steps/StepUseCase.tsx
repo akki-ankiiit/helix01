@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import { AIField } from '@/components/ai/AIField';
 import { Chip, Select } from '@/components/ui/primitives';
 import { Icon } from '@/components/ui/Icon';
+import { Button } from '@/components/ui/Button';
+import { Chip as Pill, StatusPill } from '@/components/ui/Pill';
 import { AgentBot } from '@/components/agents/AgentBot';
 import { CLIMATES, LOADS, MATERIAL_TYPES, METHODS, SUBSTRATES, SURFACES } from '@/data/useCaseOptions';
 import { STANDARD_CLASSES } from '@/data/standards';
@@ -21,7 +23,7 @@ function NumberInput({ value, onChange, suffix, className }: { value?: number; o
   return (
     <div className={cn('relative', className)}>
       <input type="number" className="input mono pr-8 text-right" value={value ?? ''} onChange={(e) => onChange(Number(e.target.value))} />
-      {suffix && <span className="pointer-events-none absolute right-2 top-1.5 text-2xs text-ink3">{suffix}</span>}
+      {suffix && <span className="pointer-events-none absolute right-2 top-1.5 text-xs text-ink3">{suffix}</span>}
     </div>
   );
 }
@@ -55,7 +57,7 @@ function ScientistFields() {
   });
   const set = (k: keyof UseCase, v: unknown) => userSet(`useCase.${k}`, v, L(k, 'scientist'));
   return (
-    <div className="grid gap-x-6 gap-y-5 md:grid-cols-2">
+    <div className="grid gap-4 md:grid-cols-2">
       <AIField {...f('substrate')}>
         <Select value={uc.substrate ?? ''} onChange={(v) => set('substrate', v)} options={['', ...SUBSTRATES]} />
       </AIField>
@@ -101,7 +103,7 @@ function ScientistFields() {
       <AIField {...f('method')}>
         <Select value={uc.method ?? ''} onChange={(v) => set('method', v)} options={['', ...METHODS]} />
       </AIField>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-4">
         <AIField {...f('timeToGroutH')}>
           <NumberInput value={uc.timeToGroutH} onChange={(v) => set('timeToGroutH', v)} suffix="h" />
         </AIField>
@@ -123,7 +125,7 @@ function GuidedQuestions() {
   const qs = s.guided;
   const q = qs[Math.min(idx, qs.length - 1)];
   const answered = d.guided[q.id];
-  // Terra hops for 600 ms when you answer, then the next card slides in
+  // Arrhenius hops for 600 ms when you answer, then the next card slides in
   const [hop, setHop] = useState(false);
   useEffect(() => {
     if (!hop) return;
@@ -148,20 +150,19 @@ function GuidedQuestions() {
         </span>
       </div>
       <AnimatePresence mode="wait">
-        <motion.div key={q.id} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} transition={{ duration: 0.22 }} className="card flex gap-5 p-6" data-ai-path={`guided.${q.id}`}>
+        <motion.div key={q.id} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} transition={{ duration: 0.22 }} className="card flex gap-4 p-5" data-ai-path={`guided.${q.id}`}>
           <div className="hidden w-[104px] shrink-0 flex-col items-center gap-1 pt-1 sm:flex">
-            <AgentBot id="site" preset="hero" placement="guided-host" size={96} status={hop ? 'working' : 'idle'} override={{ interactive: true }} />
-            <span className="text-xs font-semibold text-ink">Terra</span>
-            <span className="text-center text-2xs leading-4 text-ink3">asks about your site</span>
+            <AgentBot id="site" preset="console" placement="guided-host" size={56} status={hop ? 'working' : 'idle'} override={{ interactive: true }} />
+            <span className="text-xs font-medium text-ink">Arrhenius</span>
           </div>
           <div className="min-w-0 flex-1">
           <div className="flex items-center gap-4">
             <span className="flex h-16 w-16 items-center justify-center rounded-xl bg-accent-soft text-accent">
               <Icon name={q.picture} size={30} />
             </span>
-            <h3 className="font-display text-[28px] font-semibold leading-8">{q.q}</h3>
+            <h3 className="h2">{q.q}</h3>
           </div>
-          <div className={cn('mt-5 grid gap-3', q.options.length > 3 ? 'grid-cols-4' : q.options.length === 3 ? 'grid-cols-3' : 'grid-cols-2')}>
+          <div className={cn('mt-4 grid gap-4', q.options.length > 3 ? 'grid-cols-4' : q.options.length === 3 ? 'grid-cols-3' : 'grid-cols-2')}>
             {q.options.map((o, i) => {
               const sel = answered === i;
               const helix = sel && d.meta[`guided.${q.id}`]?.by !== 'user';
@@ -175,41 +176,41 @@ function GuidedQuestions() {
                   <Icon name={o.icon} size={28} className={sel ? 'text-accent' : 'text-ink2'} />
                   <span className="text-sm font-medium">{o.label}</span>
                   {helix && (
-                    <span className="absolute right-2 top-2 inline-flex items-center gap-0.5 rounded bg-accent-soft py-px pl-0.5 pr-1 text-[10px] font-semibold text-accent">
-                      <AgentBot id="site" preset="micro" placement={`guided-opt-${q.id}`} size={14} /> Terra
+                    <span className="absolute right-2 top-2">
+                      <Pill tone="accent" icon={<AgentBot id="site" as="tile" placement={`guided-opt-${q.id}`} size={20} />}>Helix</Pill>
                     </span>
                   )}
                 </button>
               );
             })}
           </div>
-          <div className="mt-5 flex items-center gap-2">
+          <div className="mt-4 flex items-center gap-2">
             {answered !== undefined && (
-              <button
+              <Button
+                variant="primary"
                 onClick={() => {
                   choose(answered);
                   setIdx((x) => Math.min(x + 1, qs.length));
                 }}
-                className="flex h-9 items-center gap-1.5 rounded-md bg-accent px-4 text-sm font-medium text-on-accent"
               >
-                <Check size={14} /> Yes, right
-              </button>
+                <Check size={16} /> Yes, right
+              </Button>
             )}
             {idx > 0 && (
-              <button onClick={() => setIdx((x) => x - 1)} className="h-9 rounded-md px-3 text-sm text-ink2 hover:bg-surface2">
+              <Button variant="ghost" onClick={() => setIdx((x) => x - 1)}>
                 Back
-              </button>
+              </Button>
             )}
             {answered !== undefined && d.meta[`guided.${q.id}`]?.by !== 'user' && (
               <span className="ml-auto flex items-center gap-1.5 text-xs text-ink3">
-                <AgentBot id="site" preset="micro" placement="guided-note" /> Terra answered this from your request — confirm or pick another.
+                <AgentBot id="site" as="tile" size={20} placement="guided-note" /> Answered from your request
               </span>
             )}
           </div>
           </div>
         </motion.div>
       </AnimatePresence>
-      {idx >= qs.length && <p className="text-sm text-pass">All questions answered ✓</p>}
+      {idx >= qs.length && <StatusPill status="pass" label="All answered" />}
     </div>
   );
 }
@@ -217,13 +218,13 @@ function GuidedQuestions() {
 export function UnderstoodTable() {
   const d = useDraft();
   const [open, setOpen] = useState(false);
-  const keys = (Object.keys(d.useCase) as (keyof UseCase)[]).filter((k) => d.useCase[k] !== undefined);
+  const keys = (Object.keys(d.useCase) as (keyof UseCase)[]).filter((k) => d.useCase[k] !== undefined && k !== 'standardClass');
   return (
     <div className="card overflow-hidden">
-      <button onClick={() => setOpen((o) => !o)} className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium">
-        <AgentBot id="site" preset="micro" placement="understood" /> What Terra understood
-        <span className="text-2xs text-ink3">· {keys.length} technical fields — same brief in both modes</span>
-        <ChevronDown size={14} className={cn('ml-auto transition-transform', open && 'rotate-180')} />
+      <button onClick={() => setOpen((o) => !o)} className="flex w-full items-center gap-2 px-5 py-4 text-left text-sm font-medium">
+        <AgentBot id="site" as="tile" size={24} placement="understood" /> What Arrhenius understood
+        <span className="text-xs text-ink3">· {keys.length}</span>
+        <ChevronDown size={16} className={cn('ml-auto transition-transform', open && 'rotate-180')} />
       </button>
       <AnimatePresence initial={false}>
         {open && (
@@ -232,8 +233,8 @@ export function UnderstoodTable() {
               <tbody>
                 {keys.map((k) => (
                   <tr key={k}>
-                    <td className="td w-48 text-ink2">{USE_CASE_LABEL[k]?.scientist ?? k}</td>
-                    <td className="td mono">{useCaseDisplay(k, d.useCase[k])}</td>
+                    <td className="td w-48 text-ink2">{L(k, 'non-scientist')}</td>
+                    <td className="td">{useCaseDisplay(k, d.useCase[k])}</td>
                   </tr>
                 ))}
               </tbody>

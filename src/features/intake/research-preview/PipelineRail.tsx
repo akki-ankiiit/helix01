@@ -31,15 +31,15 @@ function NodeBtn({ i, data, compact }: { i: number; data: ResearchData; compact:
           <HelixOrb state={def.orb} size={20} paused={!playing} />
         ) : state === 'done' ? (
           <span className="grid h-[18px] w-[18px] place-items-center rounded-full bg-accent text-on-accent">
-            <Check size={11} strokeWidth={3} />
+            <Check size={14} strokeWidth={3} />
           </span>
         ) : (
           <span className="h-3.5 w-3.5 rounded-full border-[1.5px] border-ink3" />
         )}
       </span>
       <span className="flex min-w-0 flex-col">
-        <span className={cn('whitespace-nowrap text-xs font-semibold leading-4', state === 'pending' ? 'text-ink3' : 'text-ink')}>{sci ? def.label : def.plain}</span>
-        {!compact && <span className={cn('mono h-[14px] whitespace-nowrap text-[10px] leading-[14px]', state === 'done' ? 'text-ink2' : 'text-transparent')}>{state === 'done' ? def.metric(data) : '·'}</span>}
+        <span className={cn('whitespace-nowrap text-xs font-medium leading-4', state === 'pending' ? 'text-ink3' : 'text-ink')}>{sci ? def.label : def.plain}</span>
+        {!compact && <span className={cn('mono h-[14px] whitespace-nowrap text-xs leading-[14px]', state === 'done' ? 'text-ink2' : 'text-transparent')}>{state === 'done' ? def.metric(data) : '·'}</span>}
       </span>
     </button>
   );
@@ -49,7 +49,7 @@ function Link({ on }: { on: boolean }) {
   return <span className={cn('h-px min-w-1 flex-1 transition-colors duration-300', on ? 'bg-accent' : 'bg-line')} aria-hidden />;
 }
 
-/** 10 nodes in one line: Lumen's six literature steps, the handoff, Weave's four pathway steps. */
+/** 10 nodes in one line: Boyle's six literature steps, the handoff, Woodward's four pathway steps. */
 export function PipelineRail({ data, lumen, weave }: { data: ResearchData; lumen: AgentStatus; weave: AgentStatus }) {
   const step = usePlayback((s) => s.step);
   const handed = step >= LIT_COUNT;
@@ -63,7 +63,7 @@ export function PipelineRail({ data, lumen, weave }: { data: ResearchData; lumen
     return () => ro.disconnect();
   }, []);
   return (
-    <nav aria-label="Research pipeline" className="sticky top-[68px] z-20 rounded-xl border border-line bg-surface/95 shadow-card backdrop-blur-md">
+    <nav aria-label="Research pipeline" className="sticky top-0 z-20 rounded-xl border border-line bg-surface/95 shadow-card backdrop-blur-md">
       <div ref={ref} className={cn('scroll-thin flex h-14 items-center overflow-x-auto px-2', compact ? 'gap-0.5' : 'gap-1')}>
         <AgentBot id="scholar" preset="compact" size={28} placement="rp-rail-lumen" status={lumen} anchor="rp-rail:scholar" />
         {STEPS.slice(0, LIT_COUNT).map((_, i) => (
@@ -72,12 +72,12 @@ export function PipelineRail({ data, lumen, weave }: { data: ResearchData; lumen
             <NodeBtn i={i} data={data} compact={compact} />
           </Fragment>
         ))}
-        <span className="relative mx-1 flex h-12 min-w-[36px] flex-[1.6] items-center" aria-label={handed ? 'Handoff: Lumen to Weave done' : 'Handoff pending'}>
+        <span className="relative mx-1 flex h-12 min-w-[36px] flex-[1.6] items-center" aria-label={handed ? 'Handoff: Boyle to Woodward done' : 'Handoff pending'}>
           <span className="relative mt-3 h-1 w-full" aria-hidden>
             <span className="absolute inset-0" style={{ backgroundImage: 'radial-gradient(circle, var(--text-3) 1.2px, transparent 1.6px)', backgroundSize: '6px 4px', opacity: 0.6 }} />
             <motion.span className="absolute inset-y-0 left-0" style={{ backgroundImage: 'radial-gradient(circle, var(--accent) 1.4px, transparent 1.8px)', backgroundSize: '6px 4px' }} initial={false} animate={{ width: handed ? '100%' : '0%' }} transition={{ duration: 0.6 }} />
           </span>
-          <span className={cn('absolute inset-x-0 top-0.5 text-center text-[10px] font-semibold', handed ? 'text-accent' : 'text-ink3')}>handoff</span>
+          <span className={cn('absolute inset-x-0 top-0.5 text-center text-xs font-medium', handed ? 'text-accent' : 'text-ink3')}>handoff</span>
         </span>
         <AgentBot id="weaver" preset="compact" size={28} placement="rp-rail-weave" status={weave} anchor="rp-rail:weaver" />
         {STEPS.slice(LIT_COUNT).map((_, k) => {

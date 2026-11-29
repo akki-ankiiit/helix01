@@ -1,11 +1,11 @@
 import { MessageSquare } from 'lucide-react';
-import { AGENTS, type AgentId } from '@/agents/registry';
+import { AGENTS, type AgentId, type AgentStatus } from '@/agents/registry';
 import { useAgentStatus } from '@/agents/useAgentStatus';
 import { useAgentName, useAgents } from '@/store/agents';
 import { openAskAgent } from '@/store/ask';
-import { useUI } from '@/store/ui';
-import { cn } from '@/lib/cn';
-import { AgentBadge } from './AgentBadge';
+import { useIsScientist } from '@/store/ui';
+import { Chip, type ChipTone } from '@/components/ui/Pill';
+import { AgentBot } from './AgentBot';
 
 export function relTime(at?: number) {
   if (!at) return 'never';
@@ -16,71 +16,73 @@ export function relTime(at?: number) {
   return `${Math.round(m / 1440)} d ago`;
 }
 
-/** Agents page / hero card: bot, name, role, tools, stats, recent activity, Ask {name}. */
+export const AGENT_STATUS_CHIP: Record<AgentStatus, { tone: ChipTone; label: string; dot?: 'pulse' | true }> = {
+  idle: { tone: 'neutral', label: 'Idle' },
+  working: { tone: 'accent', label: 'Working', dot: 'pulse' },
+  waiting: { tone: 'info', label: 'Waiting for you', dot: true },
+  queued: { tone: 'pending', label: 'Queued' },
+  done: { tone: 'pass', label: 'Done', dot: true },
+  failed: { tone: 'fail', label: 'Failed', dot: true },
+  paused: { tone: 'pending', label: 'Paused' },
+  'low-confidence': { tone: 'borderline', label: 'Low confidence', dot: true },
+};
+
+export function AgentStatusChip({ status }: { status: AgentStatus }) {
+  const c = AGENT_STATUS_CHIP[status];
+  return (
+    <Chip tone={c.tone} dot={c.dot}>
+      {c.label}
+    </Chip>
+  );
+}
+
+/** Agents page card. Scientist view adds tools and run stats; Non-scientist view keeps the plain job description. */
 export function AgentCard({ id, onOpen }: { id: AgentId; onOpen?: () => void }) {
   const a = AGENTS[id];
   const name = useAgentName(id);
-  const mode = useUI((s) => s.mode);
+  const sci = useIsScientist();
   const stats = useAgents((s) => s.stats[id]);
   const status = useAgentStatus(id);
   const avg = stats?.fills ? (stats.confSum / stats.fills).toFixed(2) : '—';
   return (
-    <div className={cn('card flex flex-col p-5 transition-colors', status === 'working' && 'border-accent/40')}>
-      <button onClick={onOpen} className="flex items-start gap-4 text-left" aria-label={`Open ${name}`}>
-        {/* fixed box: hats, headphones and hops stay inside the card */}
-        <span className="grid h-[96px] w-[96px] shrink-0 place-items-center">
-          <AgentBadge id={id} preset="hero" size={84} placement="agents-page" />
+    <article className="card group flex flex-col p-5 transition-[border-color,box-shadow] hover:border-line2">
+      <button onClick={onOpen} className="flex items-start gap-4 rounded-lg text-left outline-none focus-visible:shadow-glow" aria-label={`Open ${name}`}>
+        <span className="grid h-16 w-16 shrink-0 place-items-center rounded-xl" style={{ background: `color-mix(in srgb, ${a.color} 9%, var(--surface))` }}>
+          <AgentBot id={id} preset="console" size={52} placement="agents-page" />
         </span>
-        <div className="min-w-0 flex-1 pt-1">
-          <div className="flex items-baseline gap-1.5">
-            <span className="font-display text-xl font-semibold leading-6">{name}</span>
-            <span className="text-xs text-ink3">· {a.title}</span>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="truncate text-md font-medium text-ink">{name}</h3>
+            <AgentStatusChip status={status} />
           </div>
-          {/* two lines reserved so tools and stats line up across a row of cards */}
-          <p className="mt-1 line-clamp-2 min-h-[40px] text-xs leading-5 text-ink2" title={mode === 'scientist' ? a.role : a.plainRole}>
-            {mode === 'scientist' ? a.role : a.plainRole}
-          </p>
-          <div className="mt-1 text-2xs capitalize text-ink3">{status === 'idle' ? 'Idle' : status}</div>
+          <div className="mt-0.5 flex items-center gap-2 text-sm text-ink3">
+            <span className="mono text-xs">{a.title}</span>
+          </div>
+          <p className="mt-2 line-clamp-2 text-sm text-ink2">{sci ? a.role : a.plainRole}</p>
         </div>
       </button>
-      <div className="mt-4 flex min-h-[46px] flex-wrap content-start gap-1">
-        {a.tools.map((t) => (
-          <span key={t} className="mono rounded border border-line bg-surface2 px-1 text-[10px] text-ink2">
-            {t}
-          </span>
-        ))}
-      </div>
-      <dl className="mt-3 grid grid-cols-4 gap-2 border-t border-line pt-3 text-center">
-        {[
-          ['Runs', stats?.runs ?? 0],
-          ['Fields', stats?.fills ?? 0],
-          ['Avg conf.', avg],
-          ['Last active', relTime(stats?.lastActive)],
-        ].map(([k, v]) => (
-          <div key={k as string}>
-            <dt className="text-[10px] text-ink3">{k}</dt>
-            <dd className="mono truncate text-xs font-medium text-ink">{v}</dd>
-          </div>
-        ))}
-      </dl>
-      <ul className="mt-3 min-h-[54px] space-y-0.5 text-2xs text-ink2">
-        {(stats?.recent ?? []).slice(0, 3).map((r, i) => (
-          <li key={i} className="truncate">
-            <span className="mono text-ink3">{relTime(r.at)}</span> · {r.text}
-          </li>
-        ))}
-        {!stats?.recent.length && <li className="text-ink3">No activity this session yet.</li>}
-      </ul>
-      <div className="mt-auto flex gap-2 pt-3">
-        <button onClick={() => openAskAgent(id)} className="flex items-center gap-1.5 rounded-md border border-line px-2.5 py-1 text-xs font-medium hover:border-accent hover:text-accent">
-          <MessageSquare size={12} /> Ask {name}
+      {sci && (
+        <dl className="mt-4 grid grid-cols-3 gap-2 rounded-lg bg-surface2 px-3 py-2.5">
+          {[
+            ['Runs', stats?.runs ?? 0],
+            ['Fields', stats?.fills ?? 0],
+            ['Avg conf.', avg],
+          ].map(([k, v]) => (
+            <div key={k as string} className="min-w-0">
+              <dt className="eyebrow">{k}</dt>
+              <dd className="mono mt-0.5 truncate text-sm text-ink">{v}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      <div className="mt-4 flex items-center justify-between gap-2 border-t border-line pt-4">
+        <span className="min-w-0 truncate text-xs text-ink3" title={`${a.fullName} — ${a.known}`}>
+          After {a.fullName}
+        </span>
+        <button onClick={() => openAskAgent(id)} className="btn btn-sm btn-secondary">
+          <MessageSquare /> Ask
         </button>
-        {onOpen && (
-          <button onClick={onOpen} className="rounded-md px-2.5 py-1 text-xs text-ink2 hover:bg-surface2">
-            Details & settings
-          </button>
-        )}
       </div>
-    </div>
+    </article>
   );
 }

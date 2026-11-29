@@ -6,6 +6,8 @@ import type { IntakeStep } from '@/store/project';
 export type AgentId = 'conductor' | 'reader' | 'classifier' | 'site' | 'benchmark' | 'targets' | 'cost' | 'scholar' | 'weaver' | 'mixer' | 'lab' | 'analyst' | 'sentinel' | 'scribe';
 export type AgentStatus = 'idle' | 'working' | 'waiting' | 'queued' | 'done' | 'failed' | 'paused' | 'low-confidence';
 export type BotType = BotAvatarType;
+/** kept for older call sites */
+export type MascotForm = BotType;
 
 export interface AgentAccessories {
   hat?: BotAvatarHat;
@@ -17,6 +19,16 @@ export interface AgentAccessories {
 export interface AgentDef {
   id: AgentId;
   name: string;
+  /** full name, shown in the agent card */
+  fullName: string;
+  /** body colour of the mascot; also the agent's identity colour */
+  color: string;
+  /** periodic-table style two-letter symbol, used where a mascot would be too small */
+  symbol: string;
+  /** position in the crew, shown on the element tile */
+  number: number;
+  /** what they are known for, one line */
+  known: string;
   /** one line shown in the UI */
   role: string;
   /** Non-scientist wording */
@@ -39,7 +51,12 @@ export interface AgentDef {
 export const AGENTS: Record<AgentId, AgentDef> = {
   conductor: {
     id: 'conductor',
-    name: 'Helix',
+    name: 'Mendeleev',
+    fullName: 'Dmitri Mendeleev',
+    color: '#7357F6',
+    symbol: 'Md',
+    number: 1,
+    known: 'The periodic table',
     title: 'Conductor',
     role: 'Orchestrator — plans the run, hands work to the crew, answers in Ask Helix',
     plainRole: 'Runs the team and answers your questions',
@@ -54,7 +71,12 @@ export const AGENTS: Record<AgentId, AgentDef> = {
   },
   reader: {
     id: 'reader',
-    name: 'Iris',
+    name: 'Curie',
+    fullName: 'Marie Curie',
+    color: '#E2588F',
+    symbol: 'Cm',
+    number: 2,
+    known: 'Radioactivity, two Nobel prizes',
     title: 'Reader',
     role: 'Reads links, TDS/MSDS PDFs and spreadsheets; extracts values',
     plainRole: 'Reads the links and data sheets you share',
@@ -69,12 +91,18 @@ export const AGENTS: Record<AgentId, AgentDef> = {
   },
   classifier: {
     id: 'classifier',
-    name: 'Atlas',
+    name: 'Pauling',
+    fullName: 'Linus Pauling',
+    color: '#3A8EE6',
+    symbol: 'Pl',
+    number: 3,
+    known: 'The nature of the chemical bond',
     title: 'Classifier',
     role: 'Maps the need to group, category, sub-SKU, standard and property template',
     plainRole: 'Works out what kind of product you need',
     type: 'square',
     face: 'eyes',
+    accessories: { bowTie: true },
     tools: ['classify_product', 'lookup_standard', 'load_template'],
     defaultOrb: 'connecting',
     orbs: ['connecting'],
@@ -83,7 +111,12 @@ export const AGENTS: Record<AgentId, AgentDef> = {
   },
   site: {
     id: 'site',
-    name: 'Terra',
+    name: 'Arrhenius',
+    fullName: 'Svante Arrhenius',
+    color: '#E9A82F',
+    symbol: 'Ar',
+    number: 4,
+    known: 'Acids, bases and activation energy',
     title: 'Site agent',
     role: 'Turns site situations into use-case fields; asks the guided questions',
     plainRole: 'Asks about your site and how the product is used',
@@ -94,11 +127,16 @@ export const AGENTS: Record<AgentId, AgentDef> = {
     defaultOrb: 'listening',
     orbs: ['listening', 'connecting'],
     greeting: "I'll work out the use case.",
-    worksOn: ['Step 3 (leads in Non-scientist mode)'],
+    worksOn: ['Step 3 (leads in Non-scientist view)'],
   },
   benchmark: {
     id: 'benchmark',
-    name: 'Echo',
+    name: 'Lavoisier',
+    fullName: 'Antoine Lavoisier',
+    color: '#1FA37D',
+    symbol: 'Lv',
+    number: 5,
+    known: 'Conservation of mass',
     title: 'Benchmarker',
     role: 'Finds and compares the closest benchmarks (up to 3)',
     plainRole: 'Finds a product to match or beat',
@@ -112,7 +150,12 @@ export const AGENTS: Record<AgentId, AgentDef> = {
   },
   targets: {
     id: 'targets',
-    name: 'Vega',
+    name: 'Lewis',
+    fullName: 'Gilbert N. Lewis',
+    color: '#C9643E',
+    symbol: 'Lw',
+    number: 6,
+    known: 'Electron-pair bonds',
     title: 'Target setter',
     role: 'Sets targets, operators, priorities and the top-3 ranking; checks against standards',
     plainRole: 'Decides how well the product must perform',
@@ -126,7 +169,12 @@ export const AGENTS: Record<AgentId, AgentDef> = {
   },
   cost: {
     id: 'cost',
-    name: 'Ledger',
+    name: 'Bosch',
+    fullName: 'Carl Bosch',
+    color: '#6E7F93',
+    symbol: 'Bo',
+    number: 7,
+    known: 'Ammonia at industrial scale',
     title: 'Cost agent',
     role: 'Cost ceiling, raw-material limits, cost per kg, constraint checks',
     plainRole: 'Keeps an eye on price and budget',
@@ -141,7 +189,12 @@ export const AGENTS: Record<AgentId, AgentDef> = {
   },
   scholar: {
     id: 'scholar',
-    name: 'Lumen',
+    name: 'Boyle',
+    fullName: 'Robert Boyle',
+    color: '#B556D6',
+    symbol: 'By',
+    number: 8,
+    known: 'The Sceptical Chymist',
     title: 'Scholar',
     role: 'Literature review: Analyse, Identify, Strategy, Search, Cluster, Extract',
     plainRole: 'Reads research papers and patents',
@@ -156,7 +209,12 @@ export const AGENTS: Record<AgentId, AgentDef> = {
   },
   weaver: {
     id: 'weaver',
-    name: 'Weave',
+    name: 'Woodward',
+    fullName: 'Robert Burns Woodward',
+    color: '#4DAA4F',
+    symbol: 'Wo',
+    number: 9,
+    known: 'Total synthesis',
     title: 'Pathway designer',
     role: 'Synthesises pathways, scores them, makes variants',
     plainRole: 'Designs possible recipes to try',
@@ -170,7 +228,12 @@ export const AGENTS: Record<AgentId, AgentDef> = {
   },
   mixer: {
     id: 'mixer',
-    name: 'Batch',
+    name: 'Carothers',
+    fullName: 'Wallace Carothers',
+    color: '#17A8C2',
+    symbol: 'Ca',
+    number: 10,
+    known: 'Nylon and polymer design',
     title: 'Trial designer',
     role: 'Designs trial recipes (DOE), mixing protocol and test plan; swaps materials',
     plainRole: 'Writes the trial recipes for the lab',
@@ -184,7 +247,12 @@ export const AGENTS: Record<AgentId, AgentDef> = {
   },
   lab: {
     id: 'lab',
-    name: 'Probe',
+    name: 'Franklin',
+    fullName: 'Rosalind Franklin',
+    color: '#D9B22C',
+    symbol: 'Fr',
+    number: 11,
+    known: 'X-ray crystallography',
     title: 'Lab agent',
     role: 'Reads lab results, parses Excel pastes, tracks aged-test due dates',
     plainRole: 'Reads the lab results',
@@ -198,7 +266,12 @@ export const AGENTS: Record<AgentId, AgentDef> = {
   },
   analyst: {
     id: 'analyst',
-    name: 'Delta',
+    name: 'Dalton',
+    fullName: 'John Dalton',
+    color: '#EA7F2E',
+    symbol: 'Da',
+    number: 12,
+    known: 'Atomic theory',
     title: 'Analyst',
     role: 'Pass / borderline / fail matrix, proposes the next iteration',
     plainRole: 'Checks the results and suggests what to change',
@@ -212,7 +285,12 @@ export const AGENTS: Record<AgentId, AgentDef> = {
   },
   sentinel: {
     id: 'sentinel',
-    name: 'Guard',
+    name: 'Priestley',
+    fullName: 'Joseph Priestley',
+    color: '#E0504F',
+    symbol: 'Pr',
+    number: 13,
+    known: 'Discovered oxygen',
     title: 'Safety agent',
     role: 'Safety and compliance: hazard flags, VOC/chloride limits, validation errors',
     plainRole: 'Checks safety and rules',
@@ -227,7 +305,12 @@ export const AGENTS: Record<AgentId, AgentDef> = {
   },
   scribe: {
     id: 'scribe',
-    name: 'Quill',
+    name: 'Levi',
+    fullName: 'Primo Levi',
+    color: '#4F64B8',
+    symbol: 'Le',
+    number: 14,
+    known: 'The Periodic Table, in prose',
     title: 'Writer',
     role: 'Writes the summary, brief, R&D handoff, reports and the final dossier',
     plainRole: 'Writes it all up',

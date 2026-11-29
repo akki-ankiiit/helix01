@@ -96,7 +96,7 @@ export function Parity({ ctx, act, resultId }: { ctx: VizCtx; act: VizAct; resul
       {stats && stats.outliers.length > 0 && (
         <div className="absolute right-3 top-3 flex max-w-[50%] flex-wrap justify-end gap-1">
           {stats.outliers.slice(0, 4).map((o) => (
-            <button key={o.id} onClick={() => act.click(o.id)} className="rounded-full border border-borderline/40 bg-[var(--borderline-soft)] px-2 py-0.5 text-2xs font-medium text-borderline">
+            <button key={o.id} onClick={() => act.click(o.id)} className="rounded-full border border-borderline/40 bg-[var(--borderline-soft)] px-2 py-0.5 text-xs font-medium text-borderline">
               {o.id} · Outlier? ({o.predicted - o.measured > 0 ? '+' : ''}
               {fmt(o.predicted - o.measured)})
             </button>

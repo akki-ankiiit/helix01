@@ -1,3 +1,4 @@
+import { useIsScientist } from '@/store/ui';
 import { Download, Plus } from 'lucide-react';
 import { useState } from 'react';
 import type { Project, Trial } from '@/types';
@@ -24,6 +25,7 @@ import { AgentBot } from '@/components/agents/AgentBot';
 
 export function StageTrials({ p }: { p: Project }) {
   const s = SCENARIO[p.scenarioId];
+  const sci = useIsScientist();
   const run = useStageRun(p.id, 'trials');
   const exportRun = useStageRun(p.id, 'trials-export');
   const update = useProjects((st) => st.update);
@@ -77,44 +79,44 @@ export function StageTrials({ p }: { p: Project }) {
       {run && (run.status === 'running' || run.status === 'paused') && <AgentConsole runId={run.id} />}
       {readOnly && <StateFrame state="read-only" message={p.stages.final === 'complete' ? 'Formulation locked' : 'Reviewers cannot edit recipes'} />}
       <div className="flex flex-wrap items-center gap-2">
-        <span className="whitespace-nowrap text-sm font-semibold">Recipe · % w/w</span>
-        <Tag tone="accent">Iteration {p.iteration}</Tag>
-        {p.selectedPathway && <Tag>Around {p.selectedPathway}</Tag>}
+        <span className="whitespace-nowrap text-sm font-medium text-ink">{sci ? 'Recipe · % w/w' : 'Test batches'}</span>
+        {sci && <Tag tone="neutral">Iteration {p.iteration}</Tag>}
+        {sci && p.selectedPathway && <Tag>Around {p.selectedPathway}</Tag>}
         <div className="ml-auto flex flex-wrap gap-2">
-          {!readOnly && (
+          {!readOnly && sci && (
             <>
-              <Button size="sm" variant="ghost" onClick={addTrial}>
-                <Plus size={13} /> Add trial
+              <Button size="sm" variant="secondary" onClick={addTrial}>
+                <Plus /> Add trial
               </Button>
-              <Button size="sm" variant="ghost" onClick={() => setSwap(Object.keys(p.trials[0]?.recipe ?? {})[3] ?? null)}>
+              <Button size="sm" variant="secondary" onClick={() => setSwap(Object.keys(p.trials[0]?.recipe ?? {})[3] ?? null)}>
                 Swap material
               </Button>
             </>
           )}
-          <Button size="sm" onClick={exportSheet}>
-            <Download size={13} /> Export trial sheet
+          <Button size="sm" variant="secondary" onClick={exportSheet}>
+            <Download /> Export
           </Button>
         </div>
       </div>
       {exportRun && exportRun.status === 'running' && <AgentConsole runId={exportRun.id} />}
       {p.trials.length > 0 ? (
-        <RecipeTable trials={p.trials} ceiling={p.constraints.costCeiling} readOnly={readOnly} onCell={setCell} onDuplicate={duplicate} onSwap={setSwap} />
+        <RecipeTable summary={!sci} trials={p.trials} ceiling={p.constraints.costCeiling} readOnly={readOnly} onCell={setCell} onDuplicate={duplicate} onSwap={setSwap} />
       ) : (
         <StateFrame state="running">
-          <div className="flex items-center gap-2 text-sm text-ink2">
-            <AgentBadge id="mixer" preset="compact" placement={`trials-build-${p.id}`} status="working" orb="shaping" /> Batch is building recipes…
+          <div className="flex items-center gap-3 text-sm text-ink2">
+            <AgentBadge id="mixer" preset="console" size={48} placement={`trials-build-${p.id}`} status="working" orb="shaping" /> Carothers is building recipes…
           </div>
         </StateFrame>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <div className="rounded-lg border border-line p-4">
-          <div className="label mb-2">Mixing protocol</div>
+      {sci && <div className="grid gap-4 lg:grid-cols-2">
+        <div className="rounded-xl border border-line p-4">
+          <div className="eyebrow mb-3">Mixing protocol</div>
           {protocol ? <TypeText text={protocol} id={`protocol:${p.id}:${protocol.length}`} className="space-y-1 text-sm leading-6 text-ink2" /> : <div className="skeleton h-16" />}
         </div>
-        <div className="rounded-lg border border-line">
-          <div className="label px-3 pt-3">Test plan</div>
-          <table className="mt-2 w-full">
+        <div className="overflow-hidden rounded-xl border border-line">
+          <div className="eyebrow px-4 py-3">Test plan</div>
+          <table className="w-full">
             <thead>
               <tr>
                 <th className="th">Test</th>
@@ -130,18 +132,18 @@ export function StageTrials({ p }: { p: Project }) {
                 d.setDate(d.getDate() + t.dueInDays);
                 return (
                   <tr key={t.test}>
-                    <td className="td text-xs">{t.test}</td>
-                    <td className="td mono text-xs">{t.method}</td>
-                    <td className="td mono text-right text-xs">{t.specimens}</td>
-                    <td className="td text-xs text-ink2">{t.ages}</td>
-                    <td className="td mono text-xs">{shortDate(d.toISOString())}</td>
+                    <td className="td">{t.test}</td>
+                    <td className="td mono text-ink2">{t.method}</td>
+                    <td className="td mono text-right">{t.specimens}</td>
+                    <td className="td text-ink2">{t.ages}</td>
+                    <td className="td mono whitespace-nowrap">{shortDate(d.toISOString())}</td>
                   </tr>
                 );
               })}
             </tbody>
           </table>
         </div>
-      </div>
+      </div>}
 
       <Modal open={!!swap} onClose={() => setSwap(null)} title="Swap material" width={600}>
         {swap && (
@@ -156,8 +158,8 @@ export function StageTrials({ p }: { p: Project }) {
                 ))}
               </select>
             </div>
-            <div className="flex items-center gap-2 text-xs text-ink2">
-              <AgentBot id="mixer" preset="micro" placement="swap" /> Batch suggests alternatives with the same function ({MAT[swap]?.fn}); Ledger priced them.
+            <div className="flex items-center gap-2 text-sm text-ink2">
+              <AgentBot id="mixer" as="tile" size={24} placement="swap" /> Same function: {MAT[swap]?.fn}
             </div>
             <table className="w-full">
               <thead>
@@ -180,7 +182,7 @@ export function StageTrials({ p }: { p: Project }) {
                 {alts.map((a, i) => (
                   <tr key={a}>
                     <td className="td">
-                      {MAT[a]?.name} {i === 0 && <Tag tone="accent">✦ Helix pick</Tag>}
+                      {MAT[a]?.name} {i === 0 && <Tag tone="accent">Helix pick</Tag>}
                     </td>
                     <td className={cn('td mono text-right', MAT[a]?.pricePerKg < (MAT[swap]?.pricePerKg ?? 0) && 'text-pass')}>{MAT[a]?.pricePerKg}</td>
                     <td className="td mono text-right">{MAT[a]?.stockKg.toLocaleString()}</td>

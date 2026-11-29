@@ -75,7 +75,7 @@ export function Playground() {
           <div key={s} className="flex flex-col items-center gap-2">
             <HelixOrb state={s} size={64} />
             <HelixOrb state={s} size={20} />
-            <span className="mono text-2xs text-ink2">{s}</span>
+            <span className="mono text-xs text-ink2">{s}</span>
           </div>
         ))}
       </div>

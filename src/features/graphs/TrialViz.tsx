@@ -86,7 +86,7 @@ export function TrialViz({ dataset, storeKey, readOnly, onAddTrial, onPinTrial, 
   useGraphModel(ds, counts.complete >= 2);
   const fit = rt.fits[primary.id];
 
-  /* ---------- smart axis defaults (Delta) ---------- */
+  /* ---------- smart axis defaults (Dalton) ---------- */
   const ranked = useMemo(() => rankForAxes(ds, rt.importance), [ds, rt.importance]);
   useEffect(() => {
     if (!ranked.length) return;
@@ -522,7 +522,7 @@ export function TrialViz({ dataset, storeKey, readOnly, onAddTrial, onPinTrial, 
   const splomDims = v.splomDims ?? [...new Set([vEff.x, vEff.y, vEff.colorBy, ranked[0], ranked[1]].filter(Boolean) as string[])].slice(0, 5);
   const barMetric = v.barMetric && (isResult(v.barMetric) || varying.some((p) => p.id === v.barMetric)) ? v.barMetric : primary.id;
   const recipeOptions: AxisOption[] = [
-    ...[rt.suggestion, ...rt.batch.filter((b) => b.id !== rt.suggestion?.id)].filter(Boolean).map((q) => ({ id: q!.id, name: q!.id === 'Q1' ? 'Q Suggestion' : q!.id, unit: 'proposed by Delta', group: 'Suggestions' as const, values: [] })),
+    ...[rt.suggestion, ...rt.batch.filter((b) => b.id !== rt.suggestion?.id)].filter(Boolean).map((q) => ({ id: q!.id, name: q!.id === 'Q1' ? 'Q Suggestion' : q!.id, unit: 'proposed by Dalton', group: 'Suggestions' as const, values: [] })),
     ...[...ds.trials].sort((a, b) => (Number(a.id.replace(/\D/g, '')) || 0) - (Number(b.id.replace(/\D/g, '')) || 0)).map((t) => ({ id: t.id, name: `${t.name}${t.id === bestId ? ' · Best' : ''}`, unit: t.status === 'complete' ? `iteration ${t.iteration}` : t.status, group: 'Trials' as const, values: [] })),
   ];
   const pieLeft = v.pieLeft && recipeOptions.some((o) => o.id === v.pieLeft) ? v.pieLeft : (bestId ?? ds.trials[0]?.id ?? '');
@@ -554,7 +554,7 @@ export function TrialViz({ dataset, storeKey, readOnly, onAddTrial, onPinTrial, 
     if (onAddTrial) onAddTrial(params, label);
     else set((s) => ({ extraTrials: [...s.extraTrials, t] }));
     useGraphsRuntime.getState().set({ drawer: null, suggestion: null });
-    notifyInfo(`${label} added as a pending trial — Batch will schedule it for the lab`, 'mixer');
+    notifyInfo(`${label} added as a pending trial — Carothers will schedule it for the lab`, 'mixer');
   };
   const regenerate = async () => {
     const idx = rt.regenIndex + 1;
@@ -654,12 +654,12 @@ export function TrialViz({ dataset, storeKey, readOnly, onAddTrial, onPinTrial, 
       case 'splom':
         return [
           <div key="dims" className="flex flex-wrap items-center gap-1.5" aria-label="Pick dimensions">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink2">Dimensions</span>
+            <span className="text-xs font-medium text-ink2">Dimensions</span>
             {splomDims.map((d) => (
-              <span key={d} className="flex items-center gap-1 rounded-full border border-line bg-surface2 py-0.5 pl-2 pr-1 text-2xs">
+              <span key={d} className="flex items-center gap-1 rounded-full border border-line bg-surface2 py-0.5 pl-2 pr-1 text-xs">
                 {middleEllipsis(name(d), 20)}
                 <button disabled={splomDims.length <= 3} onClick={() => set({ splomDims: splomDims.filter((x) => x !== d) })} className="rounded-full p-0.5 hover:bg-surface disabled:opacity-30" aria-label={`Remove ${name(d)}`}>
-                  <X size={10} />
+                  <X size={14} />
                 </button>
               </span>
             ))}
@@ -726,7 +726,7 @@ export function TrialViz({ dataset, storeKey, readOnly, onAddTrial, onPinTrial, 
   // Progress with desirability is chosen through `result`
   const progressEl = v.view === 'progress' && v.result === DESIRABILITY ? <Progress ctx={ctx} act={act} metric={DESIRABILITY} /> : null;
 
-  const caption = rt.peak && rt.suggestion && ranked.length >= 2 ? `Delta: ${primary.name} peaks near ${fmt(rt.peak.at[0])} ${name(rt.peak.x).split(' (')[0].toLowerCase()} / ${fmt(rt.peak.at[1])} ${name(rt.peak.y).split(' (')[0].toLowerCase()}. I suggest Q at ${ranked.slice(0, 3).map((id) => fmt(rt.suggestion!.params[id])).join(' / ')}${ranked[2] ? ` (${ranked.slice(0, 3).map((id) => name(id).split(' (')[0]).join(' / ')})` : ''}.` : null;
+  const caption = rt.peak && rt.suggestion && ranked.length >= 2 ? `Dalton: ${primary.name} peaks near ${fmt(rt.peak.at[0])} ${name(rt.peak.x).split(' (')[0].toLowerCase()} / ${fmt(rt.peak.at[1])} ${name(rt.peak.y).split(' (')[0].toLowerCase()}. I suggest Q at ${ranked.slice(0, 3).map((id) => fmt(rt.suggestion!.params[id])).join(' / ')}${ranked[2] ? ` (${ranked.slice(0, 3).map((id) => name(id).split(' (')[0]).join(' / ')})` : ''}.` : null;
 
   const empty = counts.complete === 0;
 
@@ -735,8 +735,8 @@ export function TrialViz({ dataset, storeKey, readOnly, onAddTrial, onPinTrial, 
       {/* header */}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3 px-5 py-3">
         <div className="flex min-w-0 flex-col gap-1">
-          <span className="text-[11px] font-semibold uppercase leading-4 tracking-[0.08em] text-ink2">Trial visualization</span>
-          <span className="mono truncate text-[11px] leading-4 text-ink3" title="Dataset">
+          <span className="text-xs font-medium leading-4 text-ink2">Trial visualization</span>
+          <span className="mono truncate text-xs leading-4 text-ink3" title="Dataset">
             {ds.title}
           </span>
         </div>
@@ -764,7 +764,7 @@ export function TrialViz({ dataset, storeKey, readOnly, onAddTrial, onPinTrial, 
             <div className="flex h-10 shrink-0 items-center gap-1">
               {legendToggle('showBest', (
                 <>
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#F59E0B]" /> Best
+                  <span className="h-2.5 w-2.5 rounded-full bg-borderline" /> Best
                 </>
               ))}
               {legendToggle('showSuggestion', (
@@ -793,13 +793,13 @@ export function TrialViz({ dataset, storeKey, readOnly, onAddTrial, onPinTrial, 
           {allInsights.length > 0 && (
             <div className="flex flex-wrap gap-2 px-5 pt-3">
               {allInsights.map((i) => (
-                <span key={i.id} className="flex h-7 items-center gap-1.5 rounded-full border border-line bg-surface pl-1.5 pr-1 text-2xs text-ink2">
+                <span key={i.id} className="flex h-7 items-center gap-1.5 rounded-full border border-line bg-surface pl-1.5 pr-1 text-xs text-ink2">
                   <AgentBot id="analyst" preset="micro" placement="insight" size={14} />
                   <button onClick={i.go} className="hover:text-accent">
                     {i.text}
                   </button>
                   <button onClick={() => useGraphsRuntime.getState().set({ dismissedInsights: [...rt.dismissedInsights, i.id] })} className="rounded-full p-0.5 hover:bg-surface2" aria-label="Dismiss insight">
-                    <X size={10} />
+                    <X size={14} />
                   </button>
                 </span>
               ))}
@@ -838,9 +838,9 @@ export function TrialViz({ dataset, storeKey, readOnly, onAddTrial, onPinTrial, 
             {probe && v.view === 'contour' && geom && (
               <div className="absolute z-20 w-56 rounded-lg border border-line bg-surface p-2.5 text-xs shadow-pop" style={{ left: 12, bottom: 12 }}>
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold">Probe</span>
+                  <span className="font-medium">Franklin</span>
                   <button onClick={() => setProbe(null)} aria-label="Close probe" className="text-ink3 hover:text-ink">
-                    <X size={12} />
+                    <X size={14} />
                   </button>
                 </div>
                 <div className="mono mt-1 text-ink2">
@@ -917,12 +917,12 @@ export function TrialViz({ dataset, storeKey, readOnly, onAddTrial, onPinTrial, 
           {/* footer */}
           <div className="mt-4 flex min-h-[48px] flex-wrap items-center gap-x-2 gap-y-1 border-t border-line px-5 py-2.5 text-xs text-ink2">
             <span>
-              <b className="font-semibold text-ink">{counts.trials}</b> trials · <b className="font-semibold text-ink">{counts.parameters}</b> parameters · <b className="font-semibold text-ink">{counts.results}</b> results
+              <b className="font-medium text-ink">{counts.trials}</b> trials · <b className="font-medium text-ink">{counts.parameters}</b> parameters · <b className="font-medium text-ink">{counts.results}</b> results
             </span>
             {visible.length < ds.trials.length && (
               <span>
-                · Showing <b className="font-semibold text-ink">{visible.length}</b> of {ds.trials.length}{' '}
-                <button onClick={() => set((s) => ({ filters: { ...s.filters, ranges: {}, status: ['complete', 'pending', 'failed'] }, hidden: [], iterMax: undefined }))} className="text-accent hover:underline">
+                · Showing <b className="font-medium text-ink">{visible.length}</b> of {ds.trials.length}{' '}
+                <button onClick={() => set((s) => ({ filters: { ...s.filters, ranges: {}, status: ['complete', 'pending', 'failed'] }, hidden: [], iterMax: undefined }))} className="text-accent">
                   Reset filters
                 </button>
               </span>
@@ -930,23 +930,23 @@ export function TrialViz({ dataset, storeKey, readOnly, onAddTrial, onPinTrial, 
             {missing.length > 0 && (
               <span title={missing.map((t) => t.label).join(', ')}>
                 · {missing.length} trial{missing.length > 1 ? 's' : ''} hidden (missing {missingNames.join(', ')}){' '}
-                <button className="text-accent hover:underline" onClick={() => select(missing.map((t) => t.id))}>
+                <button className="text-accent" onClick={() => select(missing.map((t) => t.id))}>
                   show which
                 </button>
               </span>
             )}
             {v.selection.length > 0 && (
               <span className="flex items-center gap-1.5">
-                · <b className="font-semibold text-ink">{v.selection.length}</b> selected
-                <Button size="sm" variant="ghost" onClick={() => set({ view: 'parallel' })}>
+                · <b className="font-medium text-ink">{v.selection.length}</b> selected
+                <Button size="sm" variant="secondary" onClick={() => set({ view: 'parallel' })}>
                   Compare
                 </Button>
-                <Button size="sm" variant="ghost" onClick={() => select(null)}>
+                <Button size="sm" variant="secondary" onClick={() => select(null)}>
                   Clear
                 </Button>
               </span>
             )}
-            <span className="ml-auto hidden text-2xs text-ink3 lg:inline">1–5 views · M more · ←/→ trials · B best · Q suggestion · L labels · F fullscreen · ⌘E explain · ⌘T table</span>
+            <span className="ml-auto hidden text-xs text-ink3 lg:inline">1–5 views · M more · ←/→ trials · B best · Q suggestion · L labels · F fullscreen · ⌘E explain · ⌘T table</span>
           </div>
         </>
       )}
@@ -958,7 +958,7 @@ export function TrialViz({ dataset, storeKey, readOnly, onAddTrial, onPinTrial, 
 function Segmented<T extends string>({ label, value, items, onChange }: { label: string; value: T; items: { id: T; label: string }[]; onChange: (v: T) => void }) {
   return (
     <div className="flex h-9 items-center rounded-full border border-line bg-surface/80 p-0.5 text-xs shadow-sm" role="radiogroup" aria-label={label}>
-      <span className="px-2.5 text-[10px] font-semibold uppercase tracking-wider text-ink3">{label}:</span>
+      <span className="px-2.5 text-xs font-medium text-ink3">{label}:</span>
       {items.map((it) => (
         <button key={it.id} role="radio" aria-checked={value === it.id} onClick={() => onChange(it.id)} className={cn('h-7 rounded-full px-2.5 text-xs font-medium transition-colors', value === it.id ? 'bg-accent-soft text-accent' : 'text-ink2 hover:bg-surface hover:text-ink')}>
           {it.label}
@@ -1002,7 +1002,7 @@ function EmptyState() {
   return (
     <div className="flex flex-col items-center gap-3 px-6 py-14 text-center">
       <AgentBot id="analyst" preset="hero" size={112} placement="graphs-empty" status="queued" wakeOnHover override={{ shading: 'fabric' }} />
-      <TypeText inline text="No results yet. Add lab results and I'll start mapping them." id="graphs-empty" className="max-w-md font-display text-[19px] leading-7 text-ink2" />
+      <TypeText inline text="No results yet. Add lab results and I'll start mapping them." id="graphs-empty" className="max-w-md font-display text-md leading-7 text-ink2" />
       <a href="#results" className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-on-accent">
         Go to Results
       </a>
@@ -1013,9 +1013,9 @@ function EmptyState() {
 function MenuItem({ on, label, onClick, hint }: { on?: boolean; label: string; onClick: () => void; hint?: string }) {
   return (
     <button role="menuitemcheckbox" aria-checked={on} onClick={onClick} className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-xs hover:bg-surface2">
-      <span className="w-3">{on && <Check size={12} className="text-accent" />}</span>
+      <span className="w-3">{on && <Check size={14} className="text-accent" />}</span>
       <span className="flex-1">{label}</span>
-      {hint && <kbd className="mono text-[10px] text-ink3">{hint}</kbd>}
+      {hint && <kbd className="mono text-xs text-ink3">{hint}</kbd>}
     </button>
   );
 }
@@ -1026,7 +1026,7 @@ function MenuSub({ id, label, children, sub, setSub }: { id: string; label: stri
       <button onClick={() => setSub(sub === id ? null : id)} aria-haspopup="menu" aria-expanded={sub === id} className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-xs hover:bg-surface2">
         <span className="w-3" />
         <span className="flex-1">{label}</span>
-        <ChevronRight size={12} className="text-ink3" />
+        <ChevronRight size={14} className="text-ink3" />
       </button>
       {sub === id && <div className="absolute right-full top-0 mr-1 w-48 rounded-lg border border-line bg-surface p-1 shadow-pop">{children}</div>}
     </div>
@@ -1146,7 +1146,7 @@ function ContextMenu({ at, onClose, items, readOnly }: { at: { x: number; y: num
   ];
   return (
     <div role="menu" className="absolute z-40 w-52 rounded-lg border border-line bg-surface p-1 shadow-pop" style={{ left: at.x, top: at.y }}>
-      <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-ink3">{at.id}</div>
+      <div className="px-2 py-1 text-xs font-medium text-ink3">{at.id}</div>
       {entries.map(([k, l]) => (
         <button key={k} role="menuitem" onClick={() => (items[k](), onClose())} className="block w-full rounded px-2 py-1.5 text-left text-xs hover:bg-surface2">
           {l}
@@ -1180,11 +1180,11 @@ function Scrubber({ ds, value, onChange, reduced }: { ds: Dataset; value?: numbe
   return (
     <div className="mx-5 mt-3 flex h-10 items-center gap-3 rounded-lg border border-line px-3 text-xs">
       <button onClick={() => setPlaying(!playing)} className="grid h-6 w-6 place-items-center rounded hover:bg-surface2" aria-label={playing ? 'Pause' : 'Play the search'}>
-        {playing ? <Pause size={12} /> : <Play size={12} />}
+        {playing ? <Pause size={14} /> : <Play size={14} />}
       </button>
       <span className="text-ink2">Up to iteration</span>
       <input type="range" min={iters[0] ?? 1} max={max} step={1} value={cur} onChange={(e) => onChange(Number(e.target.value))} className="flex-1 accent-[var(--accent)]" aria-label="Show trials up to iteration" />
-      <span className="mono w-6 text-right font-semibold">{cur}</span>
+      <span className="mono w-6 text-right font-medium">{cur}</span>
     </div>
   );
 }
@@ -1222,7 +1222,7 @@ function TableView({ ctx, cols, onToggle, onPin }: { ctx: VizCtx; cols: string[]
                 <button onClick={() => onPin(t.id)} className="mono font-medium hover:text-accent">
                   {t.label}
                 </button>
-                {t.id === ctx.bestId && <span className="ml-1 text-[10px] font-semibold text-[#B45309]">Best</span>}
+                {t.id === ctx.bestId && <span className="ml-1 text-xs font-medium text-borderline">Best</span>}
               </td>
               <td className="td capitalize text-ink2">{t.status}</td>
               {cols.map((c) => (

@@ -2,12 +2,11 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUp, ChevronRight, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { useUI } from '@/store/ui';
+import { useUI, useIsScientist } from '@/store/ui';
+import { Tag } from '@/components/ui/Pill';
 import { useAsk } from '@/store/ask';
 import { useProjects } from '@/store/project';
 import { SUGGESTED, answer } from '@/agent/askHelix';
-import type { OrbState } from '@/components/ai/HelixOrb';
-import { AgentBadge } from '@/components/agents/AgentBadge';
 import { AgentBot } from '@/components/agents/AgentBot';
 import { AGENT_IDS, AGENTS, findAgentByName, type AgentId, type AgentStatus } from '@/agents/registry';
 import { agentName, useAgents } from '@/store/agents';
@@ -35,6 +34,7 @@ export function AskHelixPanel() {
   const custom = useAgents((s) => s.custom);
   const [pick, setPick] = useState(0);
   const ctx = useAskContext();
+  const sci = useIsScientist();
   const [focused, setFocused] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -46,7 +46,6 @@ export function AskHelixPanel() {
     if (open) setTimeout(() => inputRef.current?.focus(), 250);
   }, [open]);
 
-  const orb: OrbState = thinking === 'idle' ? (focused || draft ? 'listening' : 'breathing') : thinking;
   // Helix hosts the panel: listening while you type, working while it (or a specialist) thinks and writes
   const hostStatus: AgentStatus = thinking === 'idle' ? (focused || draft ? 'waiting' : 'idle') : 'working';
 
@@ -106,35 +105,32 @@ export function AskHelixPanel() {
           className="fixed bottom-0 right-0 top-0 z-40 flex w-full flex-col border-l border-line bg-surface shadow-pop sm:w-[400px]"
         >
           <div className="flex h-[68px] items-center gap-2.5 border-b border-line px-4">
-            <AgentBadge id="conductor" preset="console" size={48} placement="ask-header" status={hostStatus} orb={orb} />
-            <span className="flex flex-col">
-              <span className="font-display text-lg font-semibold leading-6">Ask Helix</span>
-              <span className="text-2xs text-ink3">Type @ to ask a specialist</span>
-            </span>
-            <kbd className="mono rounded border border-line px-1 text-2xs text-ink3">⌘J</kbd>
-            <button onClick={() => set({ askOpen: false })} className="ml-auto rounded p-1 text-ink3 hover:bg-surface2 hover:text-ink">
+            <AgentBot id="conductor" preset="console" size={48} placement="ask-header" status={hostStatus} />
+            <span className="h3">Ask Helix</span>
+            <kbd className="chip mono bg-surface2 text-ink3">⌘J</kbd>
+            <button onClick={() => set({ askOpen: false })} className="btn btn-ghost btn-sm btn-icon ml-auto" aria-label="Close">
               <X size={16} />
             </button>
           </div>
-          <div className="flex flex-wrap gap-1 border-b border-line px-3 py-2">
-            {ctx.project && <span className="rounded bg-surface2 px-1.5 py-0.5 text-2xs text-ink2">{ctx.project.code}</span>}
-            <span className="rounded bg-surface2 px-1.5 py-0.5 text-2xs capitalize text-ink2">{ctx.stage}</span>
+          <div className="flex flex-wrap gap-2 border-b border-line px-4 py-2">
+            {ctx.project && <Tag className="mono">{sci ? ctx.project.code : ctx.project.name}</Tag>}
+            <Tag className="capitalize">{ctx.stage}</Tag>
             {context.map((c) => (
-              <span key={c} className="rounded bg-accent-soft px-1.5 py-0.5 text-2xs text-accent">
+              <Tag key={c} tone="accent">
                 {c}
-              </span>
+              </Tag>
             ))}
           </div>
 
-          <div ref={listRef} className="scroll-thin flex-1 space-y-4 overflow-auto p-3">
+          <div ref={listRef} className="scroll-thin flex-1 space-y-4 overflow-auto p-4">
             {messages.length === 0 && (
-              <div className="agent-grid flex flex-col items-center gap-3 rounded-lg border border-dashed border-line p-6 text-center">
-                <AgentBot id="conductor" preset="hero" size={96} placement="ask-empty" status={hostStatus === 'working' ? 'working' : 'idle'} />
-                <TypeText inline text={ctx.project ? `I can see ${ctx.project.name}. Ask me anything, or @-mention someone on the crew.` : 'Ask me anything — I can see what you are working on. Type @ to ask a specialist.'} className="text-sm text-ink2" />
-                <div className="flex flex-wrap justify-center gap-1">
+              <div className="agent-grid flex flex-col items-center gap-4 rounded-xl border border-dashed border-line p-5 text-center">
+                <AgentBot id="conductor" preset="console" size={56} placement="ask-empty" status={hostStatus === 'working' ? 'working' : 'idle'} />
+                <TypeText inline text={ctx.project ? `Ask about ${ctx.project.name}, or @-mention the crew.` : 'Ask anything, or @-mention the crew.'} className="text-sm text-ink2" />
+                <div className="flex flex-wrap justify-center gap-2">
                   {(['scholar', 'weaver', 'mixer', 'cost', 'analyst'] as AgentId[]).map((id) => (
-                    <button key={id} onClick={() => (setAsk({ draft: `@${nameOf(id)} ` }), inputRef.current?.focus())} className="flex items-center gap-1 rounded-full border border-line py-0.5 pl-0.5 pr-2 text-2xs text-ink2 hover:border-accent hover:text-accent">
-                      <AgentBot id={id} preset="micro" placement="ask-suggest" /> @{nameOf(id)}
+                    <button key={id} onClick={() => (setAsk({ draft: `@${nameOf(id)} ` }), inputRef.current?.focus())} className="btn btn-secondary btn-sm pl-1">
+                      <AgentBot id={id} as="tile" size={24} placement="ask-suggest" /> @{nameOf(id)}
                     </button>
                   ))}
                 </div>
@@ -142,20 +138,20 @@ export function AskHelixPanel() {
             )}
             {messages.map((m) =>
               m.role === 'user' ? (
-                <div key={m.id} className="ml-10 rounded-lg rounded-br-sm bg-accent px-3 py-2 text-sm text-on-accent">
+                <div key={m.id} className="ml-10 rounded-xl rounded-br-sm bg-accent px-3 py-2 text-sm text-on-accent">
                   {m.text}
                 </div>
               ) : (
                 <div key={m.id} className="flex gap-2">
-                  <AgentBadge id={m.agent ?? 'conductor'} preset="compact" size={28} placement={`ask-msg-${m.id}`} status={m.typing ? 'working' : 'idle'} orb="composing" />
+                  <AgentBot id={m.agent ?? 'conductor'} as="tile" size={28} placement={`ask-msg-${m.id}`} status={m.typing ? 'working' : 'idle'} />
                   <div className="min-w-0 flex-1 space-y-2">
-                    <div className="text-2xs font-semibold text-ink2">
+                    <div className="text-xs font-medium text-ink2">
                       {agentName(m.agent ?? 'conductor')} <span className="font-normal text-ink3">· {AGENTS[m.agent ?? 'conductor'].title}</span>
                     </div>
-                    {m.thought && m.thought.length > 0 && (
-                      <details className="text-2xs text-ink3">
+                    {sci && m.thought && m.thought.length > 0 && (
+                      <details className="text-xs text-ink3">
                         <summary className="flex cursor-pointer list-none items-center gap-1">
-                          <ChevronRight size={11} /> Thought for {((m.thoughtMs ?? 1500) / 1000).toFixed(1)} s
+                          <ChevronRight size={14} /> Thought for {((m.thoughtMs ?? 1500) / 1000).toFixed(1)} s
                         </summary>
                         <ul className="mono mt-1 space-y-0.5 border-l border-line pl-2">
                           {m.thought.map((t, i) => (
@@ -175,10 +171,10 @@ export function AskHelixPanel() {
                         }
                       }}
                     />
-                    {!m.typing && m.trialRefs && m.trialRefs.length > 0 && (
-                      <div className="flex flex-wrap gap-1">
+                    {sci && !m.typing && m.trialRefs && m.trialRefs.length > 0 && (
+                      <div className="flex flex-wrap gap-2">
                         {m.trialRefs.map((r) => (
-                          <button key={r} onClick={() => chartContext()?.pin(r)} className="mono rounded border border-line px-1.5 py-0.5 text-2xs text-ink hover:border-accent hover:text-accent" title={`Pin ${r} in Graphs`}>
+                          <button key={r} onClick={() => chartContext()?.pin(r)} className="btn btn-secondary btn-sm mono" title={`Pin ${r} in Graphs`}>
                             {r} ↗
                           </button>
                         ))}
@@ -213,16 +209,16 @@ export function AskHelixPanel() {
             )}
             {thinking !== 'idle' && thinking !== 'composing' && (
               <div className="flex items-center gap-2 text-xs text-ink3">
-                <AgentBadge id={speaker} preset="compact" size={28} placement="ask-thinking" status="working" orb={thinking} />
-                <b className="font-semibold text-ink2">{agentName(speaker)}</b> {thinking === 'searching' ? 'is searching project data…' : 'is reasoning…'}
+                <AgentBot id={speaker} as="tile" size={28} placement="ask-thinking" status="working" />
+                <span className="font-medium text-ink2">{agentName(speaker)}</span> {thinking === 'searching' ? 'is searching project data…' : 'is reasoning…'}
               </div>
             )}
           </div>
 
-          <div className="border-t border-line p-3">
-            <div className="mb-2 flex flex-wrap gap-1">
+          <div className="border-t border-line p-4">
+            <div className="mb-2 flex flex-wrap gap-2">
               {suggestions.map((s) => (
-                <button key={s} onClick={() => ask(s)} className="rounded-full border border-line px-2 py-0.5 text-2xs text-ink2 hover:border-accent hover:text-accent">
+                <button key={s} onClick={() => ask(s)} className="btn btn-secondary btn-sm">
                   {s}
                 </button>
               ))}
@@ -237,14 +233,14 @@ export function AskHelixPanel() {
                     onMouseDown={(e) => (e.preventDefault(), insertMention(id))}
                     className={`flex w-full items-center gap-2 rounded px-2 py-1 text-left text-xs ${i === pick % mentionList.length ? 'bg-surface2' : 'hover:bg-surface2'}`}
                   >
-                    <AgentBot id={id} preset="compact" size={24} placement="ask-mention" />
-                    <span className="font-semibold text-ink">@{nameOf(id)}</span>
+                    <AgentBot id={id} as="tile" size={24} placement="ask-mention" />
+                    <span className="font-medium text-ink">@{nameOf(id)}</span>
                     <span className="truncate text-ink3">{AGENTS[id].title}</span>
                   </button>
                 ))}
               </div>
             )}
-            <div className="flex items-end gap-2 rounded-lg border border-line bg-surface p-2 focus-within:border-accent focus-within:shadow-glow">
+            <div className="flex items-end gap-2 rounded-xl border border-line bg-surface p-2 focus-within:border-accent focus-within:shadow-glow">
               <textarea
                 ref={inputRef}
                 rows={2}
@@ -268,11 +264,11 @@ export function AskHelixPanel() {
                     ask(draft);
                   }
                 }}
-                placeholder="Ask about this project, or @-mention an agent…"
+                placeholder="Ask, or type @ for a specialist…"
                 className="flex-1 resize-none bg-transparent text-sm outline-none placeholder:text-ink3"
               />
-              <button onClick={() => ask(draft)} className="flex h-7 w-7 items-center justify-center rounded-md bg-accent text-on-accent disabled:opacity-40" disabled={!draft.trim()}>
-                <ArrowUp size={14} />
+              <button onClick={() => ask(draft)} className="btn btn-primary btn-sm btn-icon" aria-label="Send" disabled={!draft.trim()}>
+                <ArrowUp size={16} />
               </button>
             </div>
           </div>

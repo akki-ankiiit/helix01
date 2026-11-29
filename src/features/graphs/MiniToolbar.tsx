@@ -29,7 +29,7 @@ export function MiniToolbar({
       {is3d ? (
         <>
           {(['iso', 'top', 'front', 'side'] as const).map((p) => (
-            <button key={p} onClick={() => onCamera?.(p)} className="h-7 rounded-md px-2 text-[11px] font-medium text-ink2 hover:bg-surface2 hover:text-ink" title={`Camera: ${p === 'iso' ? 'Iso' : p === 'top' ? 'Top (XY)' : p === 'front' ? 'Front (XZ)' : 'Side (YZ)'}`}>
+            <button key={p} onClick={() => onCamera?.(p)} className="h-7 rounded-md px-2 text-xs font-medium text-ink2 hover:bg-surface2 hover:text-ink" title={`Camera: ${p === 'iso' ? 'Iso' : p === 'top' ? 'Top (XY)' : p === 'front' ? 'Front (XZ)' : 'Side (YZ)'}`}>
               {p === 'iso' ? 'Iso' : p === 'top' ? 'Top' : p === 'front' ? 'Front' : 'Side'}
             </button>
           ))}
@@ -58,7 +58,7 @@ export function MiniToolbar({
       )}
       <span className="mx-0.5 h-4 w-px bg-line" />
       <button onClick={onReset} className={BTN} title="Reset view">
-        {is3d ? <RefreshCw size={13} /> : <Maximize2 size={13} />}
+        {is3d ? <RefreshCw size={14} /> : <Maximize2 size={14} />}
       </button>
     </div>
   );

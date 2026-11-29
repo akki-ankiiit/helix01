@@ -49,7 +49,7 @@ export function openAsk(prefill?: string, context?: string[]) {
   if (context) useAsk.getState().set({ context });
 }
 
-/** Open Ask Helix addressed to a specialist: "@Terra why …". */
+/** Open Ask Helix addressed to a specialist: "@Arrhenius why …". */
 export function openAskAgent(id: AgentId, question = '', context?: string[]) {
   openAsk(id === 'conductor' && !question ? '' : `@${agentName(id)} ${question}`.trimEnd() + (question ? '' : ' '), context);
 }

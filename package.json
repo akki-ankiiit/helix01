@@ -12,9 +12,10 @@
     "audit:report": "node scripts/audit-report.mjs"
   },
   "dependencies": {
-    "@fontsource/dm-sans": "^5.3.0",
-    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "@fontsource/ibm-plex-sans": "^5.3.0",
     "@tanstack/react-table": "^8.21.3",
+    "border-beam": "^1.4.1",
     "bot-avatars": "^0.2.2",
     "buffer": "^6.0.3",
     "cmdk": "^1.1.1",
@@ -23,6 +24,7 @@
     "d3-polygon": "^3.0.1",
     "d3-sankey": "^0.12.3",
     "d3-shape": "^3.2.0",
+    "distortion-waves": "^0.1.0",
     "framer-motion": "^14.0.0",
     "lucide-react": "^1.52.0",
     "ml-matrix": "^6.15.0",

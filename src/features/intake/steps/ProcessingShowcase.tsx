@@ -3,6 +3,7 @@ import { FastForward } from 'lucide-react';
 import { NovyteShowcase } from '@/components/ai/NovyteShowcase';
 import { useModeText } from '@/lib/useModeText';
 import { useUI } from '@/store/ui';
+import { Button } from '@/components/ui/Button';
 
 /** "Helix is preparing your research" interstitial (~10 s, skippable). */
 export function ProcessingShowcase({ onDone }: { onDone: () => void }) {
@@ -25,12 +26,11 @@ export function ProcessingShowcase({ onDone }: { onDone: () => void }) {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-lg font-semibold">Helix is preparing your research</h3>
-          <p className="text-sm text-ink2">A preview of what runs as soon as you start the formulation.</p>
+          <h3 className="h2">Helix is preparing your research</h3>
         </div>
-        <button onClick={onDone} className="flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-accent hover:bg-accent-soft">
-          <FastForward size={13} /> Skip · {Math.max(0, Math.ceil(left / 1000))} s
-        </button>
+        <Button variant="ghost" size="sm" onClick={onDone}>
+          <FastForward size={16} /> Skip · {Math.max(0, Math.ceil(left / 1000))} s
+        </Button>
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
         <NovyteShowcase kind="literature" caption={lit} />

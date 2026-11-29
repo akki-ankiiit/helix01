@@ -92,7 +92,7 @@ function Row({
         </div>
         {err && (
           <div className="mt-0.5 flex items-center gap-1 text-2xs font-semibold text-fail">
-            <AgentBot id="targets" preset="micro" placement={`tgt-err-${row.propertyId}`} size={14} /> <XCircle size={11} /> {errorLabel(err)}
+            <AgentBot id="targets" as="tile" placement={`tgt-err-${row.propertyId}`} size={20} /> <XCircle size={14} /> {errorLabel(err)}
           </div>
         )}
         {low && !err && <div className="text-2xs font-medium text-borderline">Low confidence — please check</div>}
@@ -147,7 +147,7 @@ function Row({
                 key={pr}
                 disabled={readOnly}
                 onClick={() => onChange({ ...row, priority: pr })}
-                className={cn('h-7 flex-1 whitespace-nowrap rounded-full border px-1.5 text-[10.5px] font-medium', row.priority === pr ? (pr === 'must' ? 'border-accent bg-accent text-on-accent' : 'border-accent bg-accent-soft text-accent') : 'border-line text-ink2 hover:border-ink3 hover:text-ink')}
+                className={cn('h-7 flex-1 whitespace-nowrap rounded-full border px-1.5 text-xs font-medium', row.priority === pr ? (pr === 'must' ? 'border-accent bg-accent text-on-accent' : 'border-accent bg-accent-soft text-accent') : 'border-line text-ink2 hover:border-ink3 hover:text-ink')}
               >
                 {COPY[`priority.${pr}` as const]['non-scientist']}
               </button>
@@ -216,7 +216,7 @@ export function TargetsTable({
               width={320}
               trigger={() => (
                 <button className="flex h-7 items-center gap-1 rounded-md border border-line px-2 text-xs text-ink2 hover:text-ink">
-                  <Plus size={12} /> Add property
+                  <Plus size={14} /> Add property
                 </button>
               )}
             >
@@ -275,7 +275,7 @@ export function TargetsTable({
                     })}
                     className="flex items-center gap-1.5 text-xs font-semibold text-ink"
                   >
-                    <ChevronDown size={13} className={cn('transition-transform', isClosed && '-rotate-90')} />
+                    <ChevronDown size={14} className={cn('transition-transform', isClosed && '-rotate-90')} />
                     {gi + 1}. {mode === 'scientist' ? GROUP_LABEL[g] : GROUP_PLAIN[g]}
                     <span className="font-normal text-ink3">· {idx.length}</span>
                   </button>

@@ -23,7 +23,7 @@ function Ring({ value }: { value: number }) {
     <svg width="40" height="40" viewBox="0 0 40 40">
       <circle cx="20" cy="20" r={r} fill="none" stroke="var(--line)" strokeWidth="3" />
       <motion.circle cx="20" cy="20" r={r} fill="none" stroke="var(--accent)" strokeWidth="3" strokeLinecap="round" strokeDasharray={c} initial={false} animate={{ strokeDashoffset: c * (1 - value) }} transform="rotate(-90 20 20)" transition={{ duration: 0.5 }} />
-      <text x="20" y="24" textAnchor="middle" className="mono" fontSize="10" fill="var(--text)">
+      <text x="20" y="24" textAnchor="middle" className="mono" fontSize="12" fill="var(--text)">
         {Math.round(value * 100)}
       </text>
     </svg>
@@ -33,9 +33,9 @@ function Ring({ value }: { value: number }) {
 function Section({ title, agent, waiting, filled, writing, children }: { title: string; agent: AgentId; waiting: string; filled: boolean; writing: boolean; children: ReactNode }) {
   return (
     <div className="border-b border-line py-3 last:border-0">
-      <div className="mb-1 flex items-center gap-1.5">
-        {(filled || writing) && <AgentBot id={agent} preset="micro" placement={`brief-${title}`} status={writing ? 'working' : 'idle'} />}
-        <span className="label">{title}</span>
+      <div className="mb-1 flex items-center gap-2">
+        {(filled || writing) && <AgentBot id={agent} as="tile" size={20} placement={`brief-${title}`} status={writing ? 'working' : 'idle'} />}
+        <span className="eyebrow">{title}</span>
         {writing && <HelixOrb state="composing" size={20} />}
       </div>
       {filled ? (
@@ -43,7 +43,7 @@ function Section({ title, agent, waiting, filled, writing, children }: { title: 
       ) : (
         <div className="space-y-1.5">
           <Skeleton className="w-3/4" />
-          <span className="text-2xs text-ink3">{waiting}</span>
+          <span className="text-xs text-ink3">{waiting}</span>
         </div>
       )}
     </div>
@@ -56,6 +56,7 @@ export function BriefPanel({ className }: { className?: string }) {
   const d = useDraft();
   const [open, setOpen] = useState(false);
   const mode = useUI((s) => s.mode);
+  const sci = mode === 'scientist';
   const running = useTasks((s) => (d.runId ? s.runs[d.runId]?.status === 'running' : false));
   const cat = findCategory(d.categoryId);
   const sub = findSubcategory(d.subcategoryId)?.sub;
@@ -80,28 +81,30 @@ export function BriefPanel({ className }: { className?: string }) {
       <button onClick={() => setOpen((o) => !o)} className="flex items-center gap-3 border-b border-line bg-surface px-5 py-4 text-left xl:pointer-events-none">
         <Ring value={completeness} />
         <div className="min-w-0 flex-1">
-          <div className="font-display text-lg font-semibold leading-6">Formulation brief</div>
-          <div className="text-2xs text-ink3">{completeness === 1 ? 'Complete — ready to review' : 'Fills in as Helix works'}</div>
+          <div className="h3">Formulation brief</div>
+          <div className="text-xs text-ink3">{completeness === 1 ? 'Ready to review' : `${Math.round(completeness * 100)} % filled`}</div>
         </div>
         {running && <HelixOrb state="weaving" size={32} speed={1.3} />}
         <ChevronDown size={16} className={cn('text-ink3 transition-transform xl:hidden', open && 'rotate-180')} />
       </button>
       <div className={cn('scroll-thin flex-1 overflow-auto bg-surface/90 px-5', !open && 'hidden xl:block')}>
         <Section title="Who" agent="conductor" waiting="Waiting for step 0" filled={!!d.mode} writing={w('who')}>
-          <Line id="who" text={d.mode === 'scientist' ? 'Scientist — technical terms' : 'Non-scientist — plain site terms'} />
+          <Line id="who" text={d.mode === 'scientist' ? 'Scientist — methods and values' : 'Non-scientist — plain outcomes'} />
         </Section>
         <Section title="Product" agent="classifier" waiting="Waiting for steps 1–2" filled={!!cat} writing={w('product')}>
           <Line id="cat" text={`${cat?.groupName ?? ''} › ${cat?.name ?? ''}${sub ? ` › ${sub.name}` : ''}`} />
           {d.chemistry.length > 0 && <Line id="chem" text={`${d.chemistry.join(', ')} · ${d.forms.join(', ')}`} />}
         </Section>
-        <Section title="Standard" agent="classifier" waiting="Waiting for step 2" filled={!!d.standard} writing={w('standard')}>
-          <Line id="std" text={d.standard ?? ''} />
-        </Section>
+        {sci && (
+          <Section title="Standard" agent="classifier" waiting="Waiting for step 2" filled={!!d.standard} writing={w('standard')}>
+            <Line id="std" text={d.standard ?? ''} />
+          </Section>
+        )}
         <Section title="Use case" agent="site" waiting="Waiting for step 3" filled={ucKeys.length > 0} writing={w('usecase')}>
-          <div className="mono space-y-0.5 text-xs">
+          <div className={cn('space-y-0.5 text-xs', sci && 'mono')}>
             {ucKeys.map((k) => (
               <div key={k} className="flex gap-2">
-                <span className="w-24 shrink-0 text-ink3">{k}</span>
+                {sci && <span className="w-24 shrink-0 text-ink3">{k}</span>}
                 <Line id={`uc-${k}`} text={useCaseDisplay(k, uc[k])} />
               </div>
             ))}
@@ -109,7 +112,7 @@ export function BriefPanel({ className }: { className?: string }) {
         </Section>
         <Section title="Benchmark" agent="benchmark" waiting="Waiting for benchmark step" filled={d.benchmarks.length > 0} writing={w('benchmark')}>
           {d.benchmarks.map((b) => (
-            <Line key={b.id} id={b.id} text={`${b.name} · ${b.standardClass} · ${b.values.length} values`} />
+            <Line key={b.id} id={b.id} text={sci ? `${b.name} · ${b.standardClass} · ${b.values.length} values` : b.name} />
           ))}
         </Section>
         <Section title="Targets" agent="targets" waiting="Waiting for targets step" filled={d.targets.length > 0} writing={w('targets')}>

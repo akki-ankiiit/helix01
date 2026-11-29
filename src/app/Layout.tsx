@@ -9,7 +9,6 @@ import { AskHelixPanel } from '@/components/shell/AskHelixPanel';
 import { DevStateSwitcher } from '@/components/shell/DevStateSwitcher';
 import { AgentCursor } from '@/components/ai/AgentCursor';
 import { HandoffLayer } from '@/components/agents/HandoffArc';
-import { DesktopGuard } from './DesktopGuard';
 import { useUI } from '@/store/ui';
 import { setNavigator } from './navigation';
 import { resumeOrphanedRuns, startCrewDemo } from '@/agent/controller';
@@ -19,8 +18,8 @@ import { cn } from '@/lib/cn';
 let resumed = false;
 
 /**
- * Responsive shell: fixed 236 px sidebar from 1024 px, off-canvas drawer below.
- * Ask Helix pushes content on very wide screens (≥ 1680 px) and overlays it on smaller ones.
+ * Responsive shell: 232 px sidebar column from 1024 px (64 px rail when collapsed), off-canvas drawer below.
+ * The header sits outside the vertical scroller. Ask Helix pushes content only on very wide screens.
  */
 export function Layout() {
   const location = useLocation();
@@ -68,16 +67,22 @@ export function Layout() {
     return () => window.removeEventListener('keydown', h);
   }, [set, navigate]);
 
+  // A new route starts at the top of the content scroller; hash links keep their own anchor.
+  useEffect(() => {
+    if (!location.hash) document.getElementById('main-scroll')?.scrollTo({ top: 0 });
+  }, [location.pathname, location.hash]);
+
   const sectionKey = location.pathname.split('/').slice(0, 3).join('/');
 
   return (
-    <div className="h-full bg-bg text-ink">
-      <Sidebar />
-      <div className={cn('flex h-full min-w-0 flex-col transition-[padding] duration-200', rail ? 'lg:pl-16' : 'lg:pl-[248px]')}>
-        <main id="main-scroll" className={cn('scroll-thin relative flex-1 overflow-y-auto transition-[padding] duration-300', askOpen && '3xl:pr-[400px]')}>
-          <TopBar />
+    <>
+      {/* Viewport grid: sidebar | header over one scroller. Only #main-scroll scrolls vertically. */}
+      <div className="app-shell bg-bg text-ink" data-rail={rail ? 'true' : undefined}>
+        <Sidebar />
+        <TopBar />
+        <main id="main-scroll" className={cn('app-main scroll-thin', askOpen && '3xl:pr-[400px]')}>
           <AnimatePresence mode="wait">
-            <motion.div key={sectionKey} {...pageTransition} className="mx-auto w-full max-w-[1320px] px-4 pb-14 pt-6 sm:px-6 md:pt-7 xl:px-8">
+            <motion.div key={sectionKey} {...pageTransition} className="page-content">
               <Outlet />
             </motion.div>
           </AnimatePresence>
@@ -88,8 +93,7 @@ export function Layout() {
       <DevStateSwitcher />
       <AgentCursor />
       <HandoffLayer />
-      <DesktopGuard />
-      <Toaster position="bottom-right" theme={theme} />
-    </div>
+      <Toaster position="bottom-right" theme={theme} visibleToasts={3} gap={8} offset={20} />
+    </>
   );
 }

@@ -257,7 +257,7 @@ export class ModelEngine {
     return picked.slice(opts.skip ?? 0).map((c, i) => this.describe(c.p, `Q${(opts.skip ?? 0) + i + 1}`, { kind: opts.kind ?? 'EI', value: c.value }));
   }
 
-  /** Predicted values for every result plus Delta's rationale for a proposed recipe. */
+  /** Predicted values for every result plus Dalton's rationale for a proposed recipe. */
   describe(params: Record<string, number>, id = 'Q1', acquisition?: { kind: 'EI' | 'UCB'; value: number }): Suggestion {
     const ds = this.data;
     const r = primaryResult(ds);

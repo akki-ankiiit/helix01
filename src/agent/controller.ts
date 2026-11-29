@@ -103,8 +103,8 @@ export function stageRun(projectId: string, stage: string) {
 }
 
 /**
- * Crew Monitor demo (once per session): a Batch "Trial sheet" export on the micro-concrete project that
- * finishes after ~25 s, next to the Lumen → Weave run resumed on the waterproofing project. Never edits seed data.
+ * Crew Monitor demo (once per session): a Carothers "Trial sheet" export on the micro-concrete project that
+ * finishes after ~25 s, next to the Boyle → Woodward run resumed on the waterproofing project. Never edits seed data.
  */
 export function startCrewDemo() {
   if (typeof sessionStorage === 'undefined' || sessionStorage.getItem('helix:crew-demo')) return;

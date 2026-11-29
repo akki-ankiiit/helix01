@@ -12,6 +12,7 @@ import { cn } from '@/lib/cn';
 import type { TargetRow } from '@/types';
 import { useDraft, userSet } from '../useDraft';
 import { AgentBot } from '@/components/agents/AgentBot';
+import { Tag } from '@/components/ui/Pill';
 
 const nameOf = (id: string, mode: string) => (id === 'cost' ? (mode === 'scientist' ? 'Cost per kg' : 'Price per kg') : mode === 'scientist' ? PROP[id]?.name : PROP[id]?.plainName);
 
@@ -28,7 +29,7 @@ function Top3() {
   return (
     <AIField path="top3" label="What should Helix optimise most?" meta={d.meta.top3} display={d.top3.map((x) => nameOf(x, mode)).join(' › ')}>
       <div className="space-y-3">
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-3">
           {[0, 1, 2].map((slot) => {
             const id = d.top3[slot];
             const reason = s.top3.find((t) => t.id === id)?.reason;
@@ -39,15 +40,15 @@ function Top3() {
                 onDrop={() => drag && place(slot, drag)}
                 draggable={!!id}
                 onDragStart={() => id && setDrag(id)}
-                className={cn('min-h-[96px] cursor-grab rounded-lg border p-3.5', id ? 'border-accent/30 bg-accent-soft' : 'border-dashed border-line')}
+                className={cn('min-h-[96px] cursor-grab rounded-xl border p-4', id ? 'border-accent/30 bg-accent-soft' : 'border-dashed border-line')}
               >
                 <div className="flex items-start gap-2">
-                  <span className="mono grid h-6 w-6 shrink-0 place-items-center rounded-md bg-accent text-xs font-bold text-on-accent">{slot + 1}</span>
-                  <span className="text-sm font-semibold leading-6 text-ink">{id ? nameOf(id, mode) : 'Drop a property here'}</span>
+                  <span className="mono grid h-6 w-6 shrink-0 place-items-center rounded-md bg-accent text-xs font-medium text-on-accent">{slot + 1}</span>
+                  <span className="text-sm font-medium leading-6 text-ink">{id ? nameOf(id, mode) : 'Drop a property here'}</span>
                 </div>
                 {reason && (
                   <p className="mt-2 flex items-start gap-1.5 text-xs leading-5 text-ink2">
-                    <AgentBot id="targets" preset="micro" placement={`top3-${slot}`} className="mt-0.5" />
+                    <AgentBot id="targets" as="tile" size={20} placement={`top3-${slot}`} className="mt-0.5 shrink-0" />
                     <span>{reason}</span>
                   </p>
                 )}
@@ -74,9 +75,10 @@ export function StepTargets() {
     <div className="space-y-4">
       {mode === 'scientist' && d.targets.length > 0 && <Top3 />}
       {mode === 'non-scientist' && d.top3.length > 0 && (
-        <div className="card flex items-center gap-3 p-3 text-sm" data-ai-path="top3">
-          <AgentBot id="targets" preset="micro" placement="top3-plain" />
-          Vega will focus most on: {d.top3.map((x, i) => <b key={x} className="text-ink">{i + 1}. {nameOf(x, mode)}{i < 2 ? ' · ' : ''}</b>)}
+        <div className="card flex flex-wrap items-center gap-2 p-5 text-sm" data-ai-path="top3">
+          <AgentBot id="targets" as="tile" size={24} placement="top3-plain" />
+          <span className="text-ink2">Focus:</span>
+          {d.top3.map((x, i) => <Tag key={x} tone="accent">{i + 1}. {nameOf(x, mode)}</Tag>)}
         </div>
       )}
       <TargetsTable

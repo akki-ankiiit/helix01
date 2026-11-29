@@ -1,7 +1,9 @@
 import { motion } from 'framer-motion';
 import { Check, Pencil, X } from 'lucide-react';
 import { useState } from 'react';
-import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { ChartFrame, CHART_AXIS, CHART_TOOLTIP } from '@/components/ui/primitives';
+import { cn } from '@/lib/cn';
 import type { Project } from '@/types';
 import { PROP } from '@/data/properties';
 import { MAT } from '@/data/rawMaterials';
@@ -13,7 +15,7 @@ import { TypeText } from '@/components/ai/TypeText';
 import { DiffPreview } from '@/components/ai/DiffPreview';
 import { CitationChip } from '@/components/ai/CitationChip';
 import { RecipeTable } from '@/components/tables/RecipeTable';
-import { StatusPill } from '@/components/ui/Pill';
+import { Tag } from '@/components/ui/Pill';
 import { Button } from '@/components/ui/Button';
 import { StateFrame } from '@/components/ui/StateFrame';
 import { useStageRun } from '@/agent/useAgentRun';
@@ -32,17 +34,19 @@ export function AnalysisMatrix({ p }: { p: Project }) {
   const mode = useMode();
   const bm = s.benchmarks[0];
   const trials = p.trials.filter((t) => p.results.some((r) => r.trialId === t.id && r.status !== 'pending'));
+  const sci = mode === 'scientist';
+  const dot = (st: string) => <span className={cn('h-2 w-2 shrink-0 rounded-full', st === 'pass' ? 'bg-pass' : st === 'borderline' ? 'bg-borderline' : 'bg-fail')} />;
   return (
-    <div className="scroll-thin overflow-auto rounded-lg border border-line">
+    <div className="scroll-thin overflow-auto rounded-xl border border-line">
       <table className="w-full">
         <thead>
           <tr>
             <th className="th min-w-[200px]">Property</th>
-            <th className="th">Target</th>
+            {sci && <th className="th">Target</th>}
             <th className="th text-right">{bm?.name ?? 'Benchmark'}</th>
             {trials.map((t) => (
-              <th key={t.id} className="th min-w-[118px] text-right">
-                {t.id} <span className="font-normal text-ink3">it{t.iteration}</span>
+              <th key={t.id} className="th min-w-[96px] text-right">
+                {t.id}
               </th>
             ))}
           </tr>
@@ -55,21 +59,21 @@ export function AnalysisMatrix({ p }: { p: Project }) {
               <tr key={pid}>
                 <td className="td">
                   {mode === 'scientist' ? PROP[pid]?.name : PROP[pid]?.plainName}
-                  {t?.priority === 'must' && <span className="ml-1 text-2xs font-semibold text-accent">must</span>}
+                  {t?.priority === 'must' && <Tag tone="accent" className="ml-2">Must</Tag>}
                 </td>
-                <td className="td mono text-xs">{t ? targetText(t) : '—'}</td>
-                <td className="td mono text-right text-xs text-ink2">{bv ?? '—'}</td>
+                {sci && <td className="td mono text-ink2">{t ? targetText(t) : '—'}</td>}
+                <td className="td mono text-right text-ink3">{bv ?? '—'}</td>
                 {trials.map((tr) => {
                   const r = p.results.find((x) => x.trialId === tr.id && x.propertyId === pid);
                   return (
-                    <td key={tr.id} className="td text-right" style={{ background: r && r.status !== 'pending' ? `var(--${r.status}-soft)` : undefined }}>
+                    <td key={tr.id} className="td text-right" style={{ background: r && r.status !== 'pending' ? `color-mix(in srgb, var(--${r.status}-soft) 70%, transparent)` : undefined }}>
                       {r && r.status !== 'pending' ? (
-                        <span className="flex items-center justify-end gap-1.5">
-                          <span className="mono">{r.mean.toFixed(2)}</span>
-                          <StatusPill status={r.status} />
+                        <span className="flex items-center justify-end gap-2">
+                          <span className="mono text-ink">{r.mean.toFixed(2)}</span>
+                          {dot(r.status)}
                         </span>
                       ) : (
-                        <span className="text-2xs text-ink3">Pending</span>
+                        <span className="mono text-ink3">—</span>
                       )}
                     </td>
                   );
@@ -79,16 +83,16 @@ export function AnalysisMatrix({ p }: { p: Project }) {
           })}
           <tr>
             <td className="td font-medium">{mode === 'scientist' ? 'Cost (₹/kg)' : 'Price per kg'}</td>
-            <td className="td mono text-xs">≤ {p.constraints.costCeiling}</td>
-            <td className="td mono text-right text-xs text-ink2">{bm?.pricePerKg ?? '—'}</td>
+            {sci && <td className="td mono text-ink2">≤ {p.constraints.costCeiling}</td>}
+            <td className="td mono text-right text-ink3">{bm?.pricePerKg ?? '—'}</td>
             {trials.map((tr) => {
               const c = costPerKg(tr.recipe);
               const over = checkCost(c, p.constraints.costCeiling);
               return (
-                <td key={tr.id} className="td text-right" style={{ background: over ? 'var(--fail-soft)' : 'var(--pass-soft)' }}>
-                  <span className="flex items-center justify-end gap-1.5">
-                    <span className="mono">{c.toFixed(2)}</span>
-                    <StatusPill status={over ? 'fail' : 'pass'} />
+                <td key={tr.id} className="td text-right" style={{ background: `color-mix(in srgb, var(--${over ? 'fail' : 'pass'}-soft) 70%, transparent)` }}>
+                  <span className="flex items-center justify-end gap-2">
+                    <span className="mono text-ink">{c.toFixed(2)}</span>
+                    {dot(over ? 'fail' : 'pass')}
                   </span>
                 </td>
               );
@@ -104,21 +108,21 @@ function PassChart({ p }: { p: Project }) {
   const ids = [...new Set(p.results.filter((r) => r.status !== 'pending').map((r) => r.trialId))];
   const data = ids.map((id) => ({ id, ...trialScore(id, p.results) }));
   return (
-    <div className="h-[150px] rounded-lg border border-line p-2">
-      <div className="label px-1">Targets passed per trial</div>
-      <ResponsiveContainer width="100%" height="88%">
-        <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -24 }}>
-          <XAxis dataKey="id" tick={{ fontSize: 11, fill: 'var(--text-2)' }} axisLine={false} tickLine={false} />
-          <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: 'var(--text-3)' }} axisLine={false} tickLine={false} />
-          <Tooltip cursor={{ fill: 'var(--surface-2)' }} contentStyle={{ fontSize: 12, background: 'var(--surface)', border: '1px solid var(--line)' }} />
-          <Bar dataKey="pass" radius={[3, 3, 0, 0]}>
+    <ChartFrame title="Targets met per trial" height={168}>
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart data={data} margin={{ top: 4, right: 4, bottom: 0, left: 0 }} barCategoryGap="28%">
+          <CartesianGrid vertical={false} stroke="var(--line)" />
+          <XAxis dataKey="id" {...CHART_AXIS} />
+          <YAxis allowDecimals={false} width={24} {...CHART_AXIS} />
+          <Tooltip {...CHART_TOOLTIP} />
+          <Bar dataKey="pass" radius={[4, 4, 0, 0]} maxBarSize={32}>
             {data.map((d) => (
               <Cell key={d.id} fill={d.pass === d.total ? 'var(--pass)' : 'var(--accent)'} />
             ))}
           </Bar>
         </BarChart>
       </ResponsiveContainer>
-    </div>
+    </ChartFrame>
   );
 }
 
@@ -135,7 +139,7 @@ export function StageAnalysis({ p }: { p: Project }) {
   if (status === 'failed') return <StateFrame state="failed" message={p.stageNotes?.analysis ?? "I couldn't finish the analysis."} onRetry={() => startAnalysis(p.id)} agent="analyst" />;
 
   const met = !!p.finalTrial && !p.proposal && (p.stages.final === 'running' || p.stages.final === 'complete');
-  const summary = run?.typed['analysis.summary'] ?? (met ? `**Targets met ✓** — ${p.finalTrial} passes all must-have targets.` : p.proposal?.summary);
+  const summary = run?.typed['analysis.summary'] ?? (met ? `**Target check complete** — ${p.finalTrial} meets must-have targets on the entered results. Not experimental validation.` : p.proposal?.summary);
   const prop = p.proposal;
   const highlight = prop ? Object.fromEntries(prop.trials.map((t) => [t.id, new Set(prop.changes.filter((c) => c.trialId === t.id).map((c) => c.materialId))])) : undefined;
 
@@ -145,17 +149,14 @@ export function StageAnalysis({ p }: { p: Project }) {
       {run && (run.status === 'running' || run.status === 'paused') && <AgentConsole runId={run.id} />}
       <AnalysisMatrix p={p} />
       <ProjectGraphs p={p} placement="analysis" defaultCollapsed />
-      <div className="grid gap-4 lg:grid-cols-[1fr_300px]">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
       {summary ? (
-        <div className="flex flex-col gap-4 rounded-lg border border-line bg-surface2/60 p-5 sm:flex-row">
-          <div className="flex shrink-0 flex-col items-center gap-1">
-            <AgentBadge id="analyst" preset="hero" size={88} placement={`analysis-${p.id}`} status={run?.status === 'running' ? 'working' : 'idle'} orb="composing" />
-            <span className="text-xs font-semibold text-ink">Delta</span>
-            <span className="text-2xs text-ink3">Analyst</span>
-          </div>
-          <div className="flex-1">
-            <TypeText text={summary} id={`analysis:${p.id}:${summary}`} className="font-display text-[20px] leading-8 text-ink" />
-            <div className="mt-2 flex gap-1">
+        <div className="flex flex-col gap-4 rounded-xl border border-line p-5 sm:flex-row">
+          <AgentBadge id="analyst" preset="console" size={48} placement={`analysis-${p.id}`} status={run?.status === 'running' ? 'working' : 'idle'} orb="composing" />
+          <div className="min-w-0 flex-1">
+            <div className="eyebrow mb-2">Summary</div>
+            <TypeText text={summary} id={`analysis:${p.id}:${summary}`} className="text-base leading-7 text-ink" />
+            <div className="mt-3 flex gap-1">
               {['s1', 's6', 's7'].map((id) => {
                 const idx = p.sources.findIndex((x) => x.id === id);
                 return idx >= 0 ? <CitationChip key={id} n={Number(id.slice(1))} source={p.sources[idx]} /> : null;
@@ -169,9 +170,9 @@ export function StageAnalysis({ p }: { p: Project }) {
       {prop && (
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="space-y-3">
           <div className="flex items-center gap-2">
-            <AgentTag id="analyst" placement={`prop-${p.id}`} title={false} />
-            <span className="text-sm font-semibold">Proposed next trials · iteration {p.iteration + 1}</span>
-            <span className="text-xs text-ink3">changes highlighted in green</span>
+            <AgentTag id="analyst" placement={`prop-${p.id}`} iconOnly prefix="Proposed by" />
+            <span className="text-sm font-medium text-ink">Proposed next trials</span>
+            <Tag tone="accent">Iteration {p.iteration + 1}</Tag>
           </div>
           <RecipeTable
             trials={prop.trials}
@@ -190,10 +191,10 @@ export function StageAnalysis({ p }: { p: Project }) {
           {!readOnly && (
             <div className="flex flex-wrap gap-2">
               <Button variant="primary" onClick={() => acceptIteration(p.id)}>
-                <Check size={14} /> Accept next iteration
+                <Check /> Accept next iteration
               </Button>
-              <Button onClick={() => setEditing((e) => !e)}>
-                <Pencil size={13} /> {editing ? 'Done editing' : 'Edit'}
+              <Button variant="secondary" onClick={() => setEditing((e) => !e)}>
+                <Pencil /> {editing ? 'Done editing' : 'Edit'}
               </Button>
               <Button
                 variant="danger"
@@ -203,19 +204,19 @@ export function StageAnalysis({ p }: { p: Project }) {
                   useProjects.getState().log(p.id, useUI.getState().userName, 'Rejected proposed iteration');
                 }}
               >
-                <X size={13} /> Reject next iteration
+                <X /> Reject
               </Button>
             </div>
           )}
         </motion.div>
       )}
       {met && (
-        <div className="flex items-center gap-3 rounded-lg border border-pass/30 bg-[var(--pass-soft)] p-3 text-sm">
-          <Check size={16} className="text-pass" />
-          <b className="text-pass">Targets met ✓</b>
-          <span className="text-ink2">{p.finalTrial} is ready to lock. Final formulation unlocked below.</span>
-          <a href="#final" className="ml-auto text-xs font-medium text-accent">
-            Go to Final →
+        <div className="flex items-center gap-3 rounded-xl border border-pass/25 bg-[var(--pass-soft)] px-4 py-3 text-sm">
+          <Check size={18} className="shrink-0 text-pass" />
+          <span className="font-medium text-pass">Meets must-have targets</span>
+          <span className="mono text-ink2">{p.finalTrial}</span>
+          <a href="#final" className="btn btn-sm btn-secondary ml-auto">
+            Go to final
           </a>
         </div>
       )}

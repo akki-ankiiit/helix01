@@ -24,7 +24,7 @@ function RejectedDrawer({ data, open, onClose }: { data: ResearchData; open: boo
   const reconsider = useChoices((s) => s.reconsider);
   return (
     <Drawer open={open} onClose={onClose} title={`${rejected.length} rejected routes`} width={560}>
-      <p className="mb-4 text-xs text-ink2">Weave generated {data.routes.length} routes and dropped these because they break a constraint in your brief.</p>
+      <p className="mb-4 text-xs text-ink2">Woodward generated {data.routes.length} routes and dropped these because they break a constraint in your brief.</p>
       <div className="space-y-2">
         {rejected.map((r) => {
           const back = reconsidered.includes(r.id);
@@ -33,21 +33,21 @@ function RejectedDrawer({ data, open, onClose }: { data: ResearchData; open: boo
               <div className="flex items-start gap-3">
                 <span className="mono mt-0.5 text-xs text-ink3">{r.id}</span>
                 <div className="min-w-0 flex-1">
-                  <div className="text-sm font-semibold text-ink">{r.name}</div>
-                  <div className="mt-1 flex flex-wrap items-center gap-1.5 text-2xs">
-                    <span className="inline-flex h-[22px] items-center gap-1 rounded-[6px] bg-[var(--fail-soft)] px-2 font-semibold text-fail">
-                      <X size={11} strokeWidth={3} /> {r.reason}
+                  <div className="text-sm font-medium text-ink">{r.name}</div>
+                  <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
+                    <span className="inline-flex h-[22px] items-center gap-1 rounded-md bg-[var(--fail-soft)] px-2 font-medium text-fail">
+                      <X size={14} strokeWidth={3} /> {r.reason}
                     </span>
                     <span className="text-ink2">Failed: {r.constraint}</span>
                   </div>
                 </div>
                 <Button size="sm" variant={back ? 'ghost' : 'secondary'} className="h-8" disabled={back} onClick={() => reconsider(r.id)}>
-                  <RotateCcw size={12} /> {back ? 'Reconsidered' : 'Reconsider'}
+                  <RotateCcw size={14} /> {back ? 'Reconsidered' : 'Reconsider'}
                 </Button>
               </div>
               {back && (
-                <div className="mt-2 flex items-center gap-1.5 rounded-md bg-[var(--borderline-soft)] px-2.5 py-1.5 text-2xs font-medium text-borderline">
-                  <AlertTriangle size={11} /> Moved to the feasible list — it still fails “{r.constraint}”.
+                <div className="mt-2 flex items-center gap-1.5 rounded-md bg-[var(--borderline-soft)] px-2.5 py-1.5 text-xs font-medium text-borderline">
+                  <AlertTriangle size={14} /> Moved to the feasible list — it still fails “{r.constraint}”.
                 </div>
               )}
             </div>
@@ -76,16 +76,16 @@ function GenerationGrid({ data, t, order }: { data: ResearchData; t: number; ord
           return (
             <motion.div key={r.id} layoutId={`rp-c-${r.id}`} layout="position" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: shown ? (failed ? 0.55 : 1) : 0, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} transition={{ duration: 0.3, ease: EASE }} className={cn('flex h-[118px] flex-col rounded-lg border p-3', failed ? 'border-dashed border-line bg-surface2/50' : 'border-line bg-surface')}>
               <div className="flex items-center gap-2">
-                <span className="mono text-2xs font-semibold text-ink3">{r.feasible ? 'Route' : r.id}</span>
+                <span className="mono text-xs font-medium text-ink3">{r.feasible ? 'Route' : r.id}</span>
                 {failed ? (
-                  <span className="ml-auto inline-flex h-[22px] items-center gap-1 rounded-[6px] bg-[var(--fail-soft)] px-2 text-2xs font-semibold text-fail">
-                    <X size={11} strokeWidth={3} /> {r.reason}
+                  <span className="ml-auto inline-flex h-[22px] items-center gap-1 rounded-md bg-[var(--fail-soft)] px-2 text-xs font-medium text-fail">
+                    <X size={14} strokeWidth={3} /> {r.reason}
                   </span>
                 ) : (
-                  j < 0 && rej >= 1 && <span className="ml-auto inline-flex h-[22px] items-center rounded-[6px] bg-accent-soft px-2 text-2xs font-semibold text-accent">feasible</span>
+                  j < 0 && rej >= 1 && <span className="ml-auto inline-flex h-[22px] items-center rounded-md bg-accent-soft px-2 text-xs font-medium text-accent">feasible</span>
                 )}
               </div>
-              <div className={cn('mt-1.5 line-clamp-2 text-xs font-semibold leading-4', failed ? 'text-ink3 line-through' : 'text-ink')}>{sci ? r.name : r.plain}</div>
+              <div className={cn('mt-1.5 line-clamp-2 text-xs font-medium leading-4', failed ? 'text-ink3 line-through' : 'text-ink')}>{sci ? r.name : r.plain}</div>
               <div className="mt-auto space-y-1.5">
                 <div className={cn('h-2 w-full rounded', failed ? 'bg-line' : 'skeleton')} />
                 <div className={cn('h-2 w-2/3 rounded', failed ? 'bg-line' : 'skeleton')} />
@@ -159,19 +159,19 @@ export function ActPathways({ data, id }: { data: ResearchData; id: string }) {
   const rowVariants = wide ? vlist.slice(2) : vlist;
   const back = rejected.filter((r) => reconsidered.includes(r.id));
   const typing = step >= END || (step === STEP_INDEX.rank && rank > 0.3);
-  const vtag = <span className="inline-flex h-[22px] items-center rounded-[6px] bg-accent-soft px-2 text-2xs font-semibold text-accent">Variant</span>;
+  const vtag = <span className="inline-flex h-[22px] items-center rounded-md bg-accent-soft px-2 text-xs font-medium text-accent">Variant</span>;
 
   return (
-    <section id={id} ref={wrap} aria-label={sci ? 'Act 2: Synthesis pathways' : 'Recipe options'} className="scroll-mt-[140px] overflow-hidden rounded-xl border border-line bg-surface shadow-card">
+    <section id={id} ref={wrap} aria-label={sci ? 'Act 2: Synthesis pathways' : 'Recipe options'} className="scroll-mt-20 overflow-hidden rounded-xl border border-line bg-surface shadow-card">
       <header className="flex min-h-[88px] flex-wrap items-center gap-x-6 gap-y-3 border-b border-line px-6 py-4">
         <AgentBadge id="weaver" preset="console" size={56} placement="rp-act-path" status={step < G ? 'idle' : step < END ? 'working' : 'idle'} orb={step === STEP_INDEX.predict || step === STEP_INDEX.score ? 'solving' : 'weaving'} anchor="rp-act:weaver" />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-baseline gap-x-2">
-            <span className="text-2xs font-semibold text-accent">Act 2</span>
-            <h3 className="text-2xl font-semibold leading-8 tracking-[-0.02em] text-ink" style={{ fontSize: 24 }}>
+            <span className="text-xs font-medium text-accent">Act 2</span>
+            <h3 className="text-2xl font-medium leading-8 tracking-[-0.02em] text-ink" style={{ fontSize: 24 }}>
               {sci ? 'Synthesis pathways' : 'Recipe options'}
             </h3>
-            <span className="text-sm text-ink3">· Weave · Formulator</span>
+            <span className="text-sm text-ink3">· Woodward · Formulator</span>
           </div>
           <p className="mt-0.5 max-w-[560px] text-xs leading-5 text-ink2">Turns the evidence into ranked composition routes and predicts how each will perform against your targets.</p>
         </div>
@@ -190,13 +190,13 @@ export function ActPathways({ data, id }: { data: ResearchData; id: string }) {
         <>
           <div className="agent-grid min-h-[720px] px-6 py-5" style={{ backgroundSize: '16px 16px' }}>
             <div className="mb-4 flex h-8 items-center gap-3">
-              <span className="text-sm font-semibold text-ink">
+              <span className="text-sm font-medium text-ink">
                 {phase === 'dormant' ? (sci ? 'Waiting for evidence' : 'Waiting for the facts') : phase === 'generate' ? (sci ? 'Generating routes' : 'Drafting recipes') : phase === 'eval' ? (step === STEP_INDEX.score ? (sci ? 'Scoring' : 'Scoring') : sci ? 'Predicting performance' : 'Predicting how they’ll do') : sci ? 'Ranked pathways' : 'Recipe options, best first'}
               </span>
               <AnimatePresence>
                 {showRejectedPill && (
                   <motion.button initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} type="button" onClick={() => setRejOpen(true)} className="inline-flex h-8 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-xs font-medium text-ink2 hover:border-ink3 hover:text-ink">
-                    <X size={12} className="text-fail" strokeWidth={3} /> {rejected.length} rejected <span className="text-accent">(view)</span>
+                    <X size={14} className="text-fail" strokeWidth={3} /> {rejected.length} rejected <span className="text-accent">(view)</span>
                   </motion.button>
                 )}
               </AnimatePresence>
@@ -206,7 +206,7 @@ export function ActPathways({ data, id }: { data: ResearchData; id: string }) {
                 <div className="grid h-[640px] place-items-center rounded-lg border border-dashed border-line bg-surface/60">
                   <div className="flex flex-col items-center gap-3 text-center">
                     <AgentBot id="weaver" preset="console" placement="rp-path-sleep" status="queued" wakeOnHover />
-                    <div className="text-sm font-medium text-ink2">Weave starts when Lumen hands over the evidence.</div>
+                    <div className="text-sm font-medium text-ink2">Woodward starts when Boyle hands over the evidence.</div>
                     <div className="text-xs text-ink3">{data.routes.length} routes will be generated, predicted, scored and ranked.</div>
                   </div>
                 </div>

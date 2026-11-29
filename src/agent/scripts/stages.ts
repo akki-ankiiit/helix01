@@ -266,13 +266,13 @@ export function analysisScript(p: Project): AgentScript {
     ev.push({ t: 'think', text: `${metBy.id} passes every must-have target within cost ceiling.` });
     ev.push({ t: 'step', index: 2, status: 'done' }, { t: 'step', index: 3, status: 'running' });
     ev.push({ t: 'orb', state: 'composing', label: 'Writing the verdict…' });
-    ev.push({ t: 'type', target: 'analysis.summary', text: `**Targets met ✓** — ${metBy.id} passes all must-have targets at ₹ ${costPerKg(metBy.recipe).toFixed(2)}/kg (ceiling ₹ ${p.constraints.costCeiling}). Heat-aged adhesion and deformation now beat ${s.benchmarks[0].name}. Ready to lock as the final formulation.` });
+    ev.push({ t: 'type', target: 'analysis.summary', text: `**Target check complete** — ${metBy.id} meets all must-have targets on the entered results at ₹ ${costPerKg(metBy.recipe).toFixed(2)}/kg (ceiling ₹ ${p.constraints.costCeiling}). This is a workflow check on recorded numbers, not experimental validation. Compare against ${s.benchmarks[0].name} before locking.` });
     ev.push({ t: 'effect', run: () => upd(id, (x) => ({ ...x, proposal: undefined, finalTrial: metBy.id, finalCode: x.finalCode ?? `${s.codePrefix}-014` })) });
     ev.push({ t: 'step', index: 3, status: 'done' });
-    ev.push(stage(id, 'analysis', 'complete', `Targets met ✓ · ${metBy.id}`));
+    ev.push(stage(id, 'analysis', 'complete', `Target check complete · ${metBy.id} meets must-have targets (entered results)`));
     ev.push(stage(id, 'final', 'running', 'Ready to lock'));
-    ev.push(log(id, `Targets met by ${metBy.id}`, 'analyst'));
-    ev.push({ t: 'done', summary: `Targets met ✓ · ${metBy.id}` });
+    ev.push(log(id, `Target check: ${metBy.id} meets must-have targets on entered results`, 'analyst'));
+    ev.push({ t: 'done', summary: `Target check complete · ${metBy.id}` });
   } else {
     const prop = proposeNext(s, p.trials, p.results, p.iteration);
     ev.push({ t: 'think', text: 'Must-have gaps found — proposing the next iteration.' });
@@ -319,7 +319,7 @@ export function iterationScript(p: Project): AgentScript {
       { t: 'step', index: 2, status: 'done' },
       stage(id, 'trials', 'complete', `${p.trials.length + prop.trials.length} trials · iteration ${p.iteration + 1}`),
       stage(id, 'results', 'running', `Waiting for lab · ${prop.trials.map((t) => t.id).join(', ')}`),
-      log(id, `Iteration ${p.iteration + 1} accepted — Delta handed off to Batch`, 'mixer'),
+      log(id, `Iteration ${p.iteration + 1} accepted — Dalton handed off to Carothers`, 'mixer'),
       { t: 'done', summary: `${prop.trials.map((t) => t.id).join(', ')} added` },
     ],
   };

@@ -6,21 +6,23 @@ import type { Mode } from '@/types';
 import { cn } from '@/lib/cn';
 import { useDraft, userSet } from '../useDraft';
 import { AgentBot } from '@/components/agents/AgentBot';
+import { Chip } from '@/components/ui/Pill';
 
-const CARDS: { id: Mode; title: string; sub: string; icon: typeof FlaskConical; bullets: string[] }[] = [
+// Ids stay as stored ("scientist" / "non-scientist") so saved projects keep working; the labels are the onboarding copy.
+const CARDS: { id: Mode; title: string; sub: string; icon: typeof FlaskConical; example: string }[] = [
   {
     id: 'scientist',
-    title: 'Scientist',
-    sub: 'Technical: standards, classes, units, test methods',
+    title: 'Scientist view',
+    sub: 'Units, standard classes and test methods are shown exactly as written.',
     icon: FlaskConical,
-    bullets: ['Structured use-case fields + standard class', 'Pick / upload up to 3 benchmarks', 'Full targets table with operators and methods'],
+    example: 'e.g. “Tensile adhesion, initial ≥ 1 N/mm² · EN 12004”',
   },
   {
     id: 'non-scientist',
-    title: 'Non-scientist',
-    sub: 'Plain: site situations and outcomes',
+    title: 'Non-scientist view',
+    sub: 'Plain outcomes for site conditions, with each technical term explained.',
     icon: HardHat,
-    bullets: ['Picture questions about the site', 'One optional “product to match”', 'Budget band and must-haves'],
+    example: 'e.g. “The tile stays bonded after a wet day on site.”',
   },
 ];
 
@@ -79,32 +81,25 @@ export function StepWho() {
                 )}
               </div>
               <div className="mt-3 flex items-center gap-2">
-                <c.icon size={18} className="text-accent" />
-                <span className="text-lg font-semibold">{c.title}</span>
+                <c.icon size={16} className="text-accent" />
+                <span className="font-display text-md font-medium">{c.title}</span>
               </div>
               <p className="mt-1 text-sm text-ink2">{c.sub}</p>
-              <ul className="mt-3 space-y-1 text-xs text-ink2">
-                {c.bullets.map((b) => (
-                  <li key={b} className="flex gap-1.5">
-                    <span className="text-accent">·</span>
-                    {b}
-                  </li>
-                ))}
-              </ul>
+              <p className="mt-3 text-sm text-ink3">{c.example}</p>
               {selected && meta?.by === 'helix' && (
-                <div className="absolute bottom-4 right-4 flex items-center gap-1.5 rounded-full bg-accent-soft py-1 pl-1 pr-2 text-2xs text-accent" onClick={(e) => e.stopPropagation()}>
-                  <AgentBot id="conductor" preset="micro" placement="who-suggest" />
-                  Helix suggests — {meta.reason}
-                </div>
+                <span className="absolute bottom-4 right-4" onClick={(e) => e.stopPropagation()}>
+                  <Chip tone="accent" icon={<AgentBot id="conductor" as="tile" size={20} placement="who-suggest" />}>Helix suggests: {meta.reason}</Chip>
+                </span>
               )}
             </motion.button>
           );
         })}
       </div>
-      <div className="mt-3 flex items-center justify-between text-xs text-ink3">
-        <span>You can switch any time from the top bar.</span>
-        {meta && <AIChip meta={meta} label="Who is using" path="mode" />}
-      </div>
+      {meta && (
+        <div className="mt-3 flex justify-end">
+          <AIChip meta={meta} label="Who is using" path="mode" />
+        </div>
+      )}
       <div data-ai-path="mode" className="h-0" />
     </div>
   );

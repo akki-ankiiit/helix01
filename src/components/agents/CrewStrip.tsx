@@ -36,21 +36,18 @@ export function AgentHoverCard({ id, did, children, align = 'center' }: { id: Ag
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 4 }}
             transition={{ duration: 0.14 }}
-            className={cn('absolute top-full z-50 mt-2 w-64 rounded-lg border border-line bg-surface p-3 text-left shadow-pop', align === 'center' ? 'left-1/2 -translate-x-1/2' : 'left-0')}
+            className={cn('absolute top-full z-50 mt-2 w-72 rounded-xl border border-line bg-surface p-4 text-left shadow-pop', align === 'center' ? 'left-1/2 -translate-x-1/2' : 'left-0')}
           >
-            <div className="text-sm font-semibold text-ink">
-              {name} <span className="font-normal text-ink3">· {a.title}</span>
+            <div className="flex items-center gap-3">
+              <AgentBot id={id} preset="console" as="mascot" size={40} placement="hovercard" />
+              <div className="min-w-0">
+                <div className="truncate text-sm font-medium text-ink">{name}</div>
+                <div className="mono truncate text-xs text-ink3">{a.title}</div>
+              </div>
             </div>
-            <p className="mt-0.5 text-xs leading-5 text-ink2">{mode === 'scientist' ? a.role : a.plainRole}</p>
-            <div className="mt-2 flex flex-wrap gap-1">
-              {a.tools.map((t) => (
-                <span key={t} className="mono rounded border border-line bg-surface2 px-1 text-[10px] text-ink2">
-                  {t}
-                </span>
-              ))}
-            </div>
-            <div className="mt-2 text-2xs text-ink3">{did ?? (stats?.fills ? `${stats.fills} fields filled · ${(stats.confSum / stats.fills).toFixed(2)} avg confidence` : 'No work on this run yet')}</div>
-            <button onClick={() => openAskAgent(id)} className="mt-2 rounded border border-line px-2 py-1 text-2xs font-medium text-ink hover:border-accent hover:text-accent">
+            <p className="mt-3 text-sm text-ink2">{mode === 'scientist' ? a.role : a.plainRole}</p>
+            <div className="mt-2 text-xs text-ink3">{did ?? (stats?.fills ? `${stats.fills} fields filled · ${(stats.confSum / stats.fills).toFixed(2)} avg confidence` : 'No work on this run yet')}</div>
+            <button onClick={() => openAskAgent(id)} className="btn btn-sm btn-secondary mt-3 w-full">
               Ask {name}
             </button>
           </motion.div>
@@ -62,7 +59,6 @@ export function AgentHoverCard({ id, did, children, align = 'center' }: { id: Ag
 
 function CrewMember({ id, status, scope, index, celebrate, run }: { id: AgentId; status: AgentStatus; scope: string; index: number; celebrate: boolean; run: RunState }) {
   const name = useAgentName(id);
-  const active = status === 'working';
   const done = status === 'done';
   const upcoming = status === 'queued' || status === 'idle';
   const f = run.fills[id];
@@ -73,20 +69,19 @@ function CrewMember({ id, status, scope, index, celebrate, run }: { id: AgentId;
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: upcoming && !celebrate ? 0.6 : 1, y: 0 }}
       transition={{ duration: 0.22, delay: Math.min(index, 8) * 0.03 }}
-      className="flex flex-col items-center"
+      className="flex w-16 flex-col items-center"
     >
       <AgentHoverCard id={id} did={did}>
-        <span className={cn('relative flex flex-col items-center rounded-md px-1 pt-1 transition-transform duration-200', active && 'scale-[1.15]')}>
-          <AgentBot id={id} preset="compact" placement={`crew-${scope}`} status={celebrate ? 'working' : status} anchor={`${scope}:${id}`} />
-          <span className={cn('mt-0.5 h-[2px] w-6 rounded-full', active ? 'bg-accent' : 'bg-transparent')} />
+        <span className="relative flex flex-col items-center">
+          <AgentBot id={id} as="tile" size={32} placement={`crew-${scope}`} status={celebrate ? 'working' : status} anchor={`${scope}:${id}`} />
           {done && !celebrate && (
-            <span className="absolute -right-0.5 top-0 grid h-3 w-3 place-items-center rounded-full bg-surface">
-              <Check size={9} strokeWidth={3} className="text-accent" />
+            <span className="absolute -right-1 -top-1 grid h-4 w-4 place-items-center rounded-full bg-pass text-white ring-2 ring-surface">
+              <Check size={10} strokeWidth={3} />
             </span>
           )}
         </span>
       </AgentHoverCard>
-      <span className={cn('mt-0.5 max-w-[56px] truncate text-[10px] leading-3', active ? 'font-semibold text-ink' : 'text-ink3')}>{name}</span>
+      <span className="sr-only">{name}</span>
     </motion.div>
   );
 }
@@ -111,7 +106,7 @@ export function CrewStrip({ run, className }: { run: RunState; className?: strin
   const latestName = latestJoin?.agent ? AGENTS[latestJoin.agent].name : '';
 
   return (
-    <div className={cn('flex flex-wrap items-end gap-x-1.5 gap-y-2', className)} aria-label="Agents on this run">
+    <div className={cn('flex flex-wrap items-end gap-x-0 gap-y-3', className)} aria-label="Agents on this run">
       <AnimatePresence initial={false}>
         {run.crew.map((id, i) => (
           <CrewMember key={id} id={id} index={i} scope={run.id} status={run.crewStatus[id] ?? 'queued'} celebrate={celebrate} run={run} />
@@ -126,18 +121,20 @@ export function CrewStrip({ run, className }: { run: RunState; className?: strin
   );
 }
 
-/** Overlapping stack of compact bots (projects list, top bar). Only agents in `animate` move. */
-export function CrewStack({ ids, animate = [], max = 5, size = 26, scope }: { ids: AgentId[]; animate?: AgentId[]; max?: number; size?: number; scope: string }) {
+/** A row of element tiles (projects list, monitors): who is on it, without repeating faces. Agents in `animate` ping. */
+export function CrewStack({ ids, animate = [], max = 4, size = 24, scope }: { ids: AgentId[]; animate?: AgentId[]; max?: number; size?: number; scope: string }) {
   const shown = ids.slice(0, max);
   const extra = ids.length - shown.length;
   return (
-    <span className="inline-flex items-center">
-      {shown.map((id, i) => (
-        <span key={id} className="relative rounded-full bg-surface ring-2 ring-surface" style={{ marginLeft: i ? -8 : 0, zIndex: shown.length - i }}>
-          <AgentBot id={id} preset="compact" placement={`stack-${scope}`} size={size} quiet status={animate.includes(id) ? 'working' : 'idle'} />
-        </span>
+    <span className="inline-flex items-center gap-1" aria-label={`${ids.length} agents`}>
+      {shown.map((id) => (
+        <AgentBot key={id} id={id} as="tile" placement={`stack-${scope}`} size={size} status={animate.includes(id) ? 'working' : 'idle'} />
       ))}
-      {extra > 0 && <span className="mono ml-1 text-2xs text-ink3">+{extra}</span>}
+      {extra > 0 && (
+        <span className="mono grid h-6 min-w-6 place-items-center rounded-md px-1 text-xs text-ink3 shadow-[inset_0_0_0_1px_var(--line)]" style={{ height: Math.max(20, size), minWidth: Math.max(20, size) }}>
+          +{extra}
+        </span>
+      )}
     </span>
   );
 }

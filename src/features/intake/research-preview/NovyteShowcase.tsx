@@ -34,7 +34,7 @@ export function NovyteShowcase({ kind, src }: { kind: 'literature' | 'pathways';
           {[0, 1, 2].map((i) => (
             <span key={i} className="h-2.5 w-2.5 rounded-full bg-line" />
           ))}
-          <span className="mono ml-3 truncate text-2xs text-ink3">novyte.app / {kind === 'literature' ? 'literature-review' : 'synthesis-pathways'}</span>
+          <span className="mono ml-3 truncate text-xs text-ink3">novyte.app / {kind === 'literature' ? 'literature-review' : 'synthesis-pathways'}</span>
         </div>
         <button type="button" onClick={() => setZoom(true)} className="relative block w-full cursor-zoom-in" aria-label="Zoom screenshot">
           <img src={url} alt={cfg.alt} className="block max-h-[640px] w-full object-contain" />
@@ -43,7 +43,7 @@ export function NovyteShowcase({ kind, src }: { kind: 'literature' | 'pathways';
               key={c.n}
               onPointerEnter={() => setHot(c.n)}
               onPointerLeave={() => setHot(null)}
-              className={cn('absolute grid h-7 w-7 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-surface text-xs font-bold shadow-pop transition-transform', hot === c.n ? 'scale-110 bg-accent text-on-accent' : 'bg-accent text-on-accent')}
+              className={cn('absolute grid h-7 w-7 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-surface text-xs font-medium shadow-pop transition-transform', hot === c.n ? 'scale-110 bg-accent text-on-accent' : 'bg-accent text-on-accent')}
               style={{ left: `${c.x}%`, top: `${c.y}%` }}
             >
               {c.n}
@@ -54,14 +54,14 @@ export function NovyteShowcase({ kind, src }: { kind: 'literature' | 'pathways';
       <ol className="space-y-2">
         {cfg.callouts.map((c) => (
           <li key={c.n} onPointerEnter={() => setHot(c.n)} onPointerLeave={() => setHot(null)} className={cn('flex items-start gap-3 rounded-lg border p-3 text-sm transition-colors', hot === c.n ? 'border-accent bg-accent-soft/50' : 'border-line')}>
-            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-accent text-2xs font-bold text-on-accent">{c.n}</span>
+            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-accent text-xs font-medium text-on-accent">{c.n}</span>
             <span className="leading-6 text-ink">{c.caption}</span>
           </li>
         ))}
       </ol>
       <AnimatePresence>
         {zoom && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setZoom(false)} className="fixed inset-0 z-[60] grid cursor-zoom-out place-items-center bg-[#111322cc] p-8">
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setZoom(false)} className="fixed inset-0 z-[60] grid cursor-zoom-out place-items-center bg-ink/70 p-8">
             <img src={url} alt={cfg.alt} className="max-h-full max-w-full rounded-lg object-contain shadow-pop" />
             <button type="button" className="absolute right-6 top-6 grid h-9 w-9 place-items-center rounded-full bg-surface text-ink" aria-label="Close">
               <X size={16} />

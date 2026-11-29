@@ -1,9 +1,10 @@
 import { motion } from 'framer-motion';
 import { Columns3, Copy, ExternalLink, MessageSquare, X } from 'lucide-react';
-import { AgentBadge } from '@/components/agents/AgentBadge';
+import { AgentBot } from '@/components/agents/AgentBot';
+import { useIsScientist } from '@/store/ui';
 import { AgentTag, HumanAvatar } from '@/components/agents/AgentTag';
 import { TypeText } from '@/components/ai/TypeText';
-import { StatusPill } from '@/components/ui/Pill';
+import { Chip, StatusPill } from '@/components/ui/Pill';
 import { Button } from '@/components/ui/Button';
 import { openAskAgent } from '@/store/ask';
 import type { AgentId } from '@/agents/registry';
@@ -39,7 +40,7 @@ function ParamBars({ params, values, compare: refVals, ds, compareLabel }: { par
         const d = refVals ? v - (refVals[p.id] ?? 0) : 0;
         const changed = refVals && Math.abs(d) > 0.005 * (hi - lo || 1);
         return (
-          <div key={p.id} className={cn('grid grid-cols-[1fr_auto] items-center gap-x-2 rounded px-1 py-0.5 text-[11px]', changed && (d > 0 ? 'bg-[var(--pass-soft)]' : 'bg-[var(--fail-soft)]'))} title={p.name}>
+          <div key={p.id} className={cn('grid grid-cols-[1fr_auto] items-center gap-x-2 rounded px-1 py-0.5 text-xs', changed && (d > 0 ? 'bg-[var(--pass-soft)]' : 'bg-[var(--fail-soft)]'))} title={p.name}>
             <span className="truncate text-ink2">{middleEllipsis(p.name, 30)}</span>
             <span className="mono text-ink">
               {fmt(v)}
@@ -63,14 +64,14 @@ function ParamBars({ params, values, compare: refVals, ds, compareLabel }: { par
 function Shell({ title, onClose, children, tabs }: { title: React.ReactNode; onClose: () => void; children: React.ReactNode; tabs?: React.ReactNode }) {
   return (
     <motion.aside initial={{ x: 380, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 380, opacity: 0 }} transition={{ duration: 0.22 }} className="absolute bottom-0 right-0 top-0 z-30 flex w-[360px] max-w-full flex-col border-l border-line bg-surface shadow-pop">
-      <div className="flex items-center gap-2 border-b border-line px-3 py-2.5">
-        <div className="min-w-0 flex-1 text-sm font-semibold">{title}</div>
-        <button onClick={onClose} className="rounded p-1 text-ink3 hover:bg-surface2 hover:text-ink" aria-label="Close drawer">
-          <X size={15} />
+      <div className="flex items-center gap-2 border-b border-line px-4 py-2">
+        <div className="min-w-0 flex-1 text-sm font-medium">{title}</div>
+        <button onClick={onClose} className="btn btn-ghost btn-sm btn-icon" aria-label="Close drawer">
+          <X size={16} />
         </button>
       </div>
       {tabs}
-      <div className="scroll-thin flex-1 overflow-auto p-3">{children}</div>
+      <div className="scroll-thin flex-1 overflow-auto p-4">{children}</div>
     </motion.aside>
   );
 }
@@ -82,8 +83,8 @@ export function TrialDrawer({ ds, trial, best, pinned, onTab, onUnpin, onClose, 
       onClose={onClose}
       title={
         <span className="flex items-center gap-2">
-          {trial.name} <span className="mono text-2xs font-normal text-ink3">{trial.label}</span>
-          {trial.id === best?.id && <span className="rounded bg-[#F59E0B] px-1 text-[10px] text-[#0E1116]">★ Best</span>}
+          {trial.name} <span className="mono text-xs font-normal text-ink3">{trial.label}</span>
+          {trial.id === best?.id && <Chip tone="borderline">★ Best</Chip>}
         </span>
       }
       tabs={
@@ -95,7 +96,7 @@ export function TrialDrawer({ ds, trial, best, pinned, onTab, onUnpin, onClose, 
                   {p.label}
                 </button>
                 <button onClick={() => onUnpin(p.id)} className="pr-1 opacity-60 hover:opacity-100" aria-label={`Unpin ${p.label}`}>
-                  <X size={10} />
+                  <X size={14} />
                 </button>
               </span>
             ))}
@@ -103,12 +104,12 @@ export function TrialDrawer({ ds, trial, best, pinned, onTab, onUnpin, onClose, 
         )
       }
     >
-      <div className="mb-3 flex items-center gap-2 text-2xs text-ink3">
+      <div className="mb-4 flex items-center gap-2 text-xs text-ink3">
         Iteration {trial.iteration} ·{' '}
-        {trial.createdBy.kind === 'agent' ? <AgentTag id={trial.createdBy.id as AgentId} placement="trial-drawer" title={false} className="text-2xs" /> : <span className="flex items-center gap-1"><HumanAvatar name={trial.createdBy.id} size={14} /> {trial.createdBy.id}</span>}
+        {trial.createdBy.kind === 'agent' ? <AgentTag id={trial.createdBy.id as AgentId} placement="trial-drawer" title={false} className="text-xs" /> : <span className="flex items-center gap-1"><HumanAvatar name={trial.createdBy.id} size={14} /> {trial.createdBy.id}</span>}
         · {new Date(trial.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
       </div>
-      <div className="label mb-1">Results</div>
+      <div className="eyebrow mb-1">Results</div>
       <table className="mb-4 w-full text-xs">
         <tbody>
           {ds.results.map((r) => (
@@ -122,66 +123,67 @@ export function TrialDrawer({ ds, trial, best, pinned, onTab, onUnpin, onClose, 
           ))}
         </tbody>
       </table>
-      <div className="label mb-1">
-        Parameters <span className="font-normal normal-case text-ink3">{best && trial.id !== best.id ? `· changes vs ${best.label} highlighted` : ''}</span>
+      <div className="eyebrow mb-1">
+        Parameters{best && trial.id !== best.id ? ` · vs ${best.label}` : ''}
       </div>
       <ParamBars params={ds.parameters} values={trial.params} compare={best && trial.id !== best.id ? best.params : undefined} ds={ds} compareLabel={best?.label} />
-      <div className="label mb-1 mt-4">Notes</div>
-      <p className="text-xs text-ink3">{trial.status === 'pending' ? 'Waiting for lab results.' : trial.status === 'failed' ? 'Batch failed in the lab (phase separation). Excluded from the model.' : 'No notes yet.'}</p>
-      <div className="sticky -bottom-3 -mx-3 -mb-3 mt-4 flex flex-wrap gap-1.5 border-t border-line bg-surface px-3 pb-3 pt-3">
+      <div className="eyebrow mb-1 mt-4">Notes</div>
+      <p className="text-xs text-ink3">{trial.status === 'pending' ? 'Waiting for lab results.' : trial.status === 'failed' ? 'Batch failed. Excluded from the model.' : 'No notes yet.'}</p>
+      <div className="sticky -bottom-4 -mx-4 -mb-4 mt-4 flex flex-wrap gap-2 border-t border-line bg-surface p-4">
         {onOpenInTrials && (
           <Button size="sm" onClick={onOpenInTrials}>
-            <ExternalLink size={12} /> Open in Trials
+            <ExternalLink size={14} /> Open in Trials
           </Button>
         )}
         {!readOnly && (
           <Button size="sm" onClick={onDuplicate}>
-            <Copy size={12} /> Duplicate as new trial
+            <Copy size={14} /> Duplicate
           </Button>
         )}
         <Button size="sm" onClick={onCompare}>
-          <Columns3 size={12} /> Compare
+          <Columns3 size={14} /> Compare
         </Button>
-        <Button size="sm" variant="ghost" onClick={() => openAskAgent('analyst', `tell me about ${trial.label}.`, [trial.label])}>
-          <MessageSquare size={12} /> Ask Delta about this trial
+        <Button size="sm" variant="secondary" onClick={() => openAskAgent('analyst', `tell me about ${trial.label}.`, [trial.label])}>
+          <MessageSquare size={14} /> Ask Dalton
         </Button>
       </div>
     </Shell>
   );
 }
 
-/** Q Suggestion: "Why here?" typed by Delta, diff vs Best, and the actions that turn it into a real trial. */
+/** Q Suggestion: "Why here?" typed by Dalton, diff vs Best, and the actions that turn it into a real trial. */
 export function SuggestionDrawer({ ds, q, best, batch, fitting, onClose, onAdd, onRegenerate, onBatch, onPick, readOnly, nextLabel }: { ds: Dataset; q: Suggestion; best?: GTrial; batch: Suggestion[]; fitting: boolean; onClose: () => void; onAdd: () => void; onRegenerate: () => void; onBatch: () => void; onPick: (s: Suggestion) => void; readOnly?: boolean; nextLabel: string }) {
   const r = ds.results.find((x) => x.primary) ?? ds.results[0];
+  const sci = useIsScientist();
   const changed = ds.parameters.filter((p) => best && Math.abs((q.params[p.id] ?? 0) - (best.params[p.id] ?? 0)) > 1e-6);
   return (
     <Shell
       onClose={onClose}
       title={
         <span className="flex items-center gap-2">
-          <span className="text-[var(--suggest)]">◇</span> {q.id === 'Q1' ? 'Q Suggestion' : q.id} <span className="font-normal text-ink3">· next trial proposed by Delta</span>
+          <span className="text-[var(--suggest)]">◇</span> {q.id === 'Q1' ? 'Q Suggestion' : q.id}
         </span>
       }
     >
-      <div className="mb-3 rounded-lg border border-line bg-surface2/50 p-3">
+      <div className="mb-4 rounded-xl border border-line p-4">
         <div className="mb-2 flex items-center gap-2">
-          <AgentBadge id="analyst" preset="console" size={44} placement="suggest-why" status={fitting ? 'working' : 'idle'} orb="composing" />
+          <AgentBot id="analyst" preset="console" size={40} placement="suggest-why" status={fitting ? 'working' : 'idle'} />
           <div>
-            <div className="text-sm font-semibold">Why here?</div>
-            <div className="text-2xs text-ink3">
-              Delta · {q.acquisition.kind} {fmt(q.acquisition.value)}
+            <div className="text-sm font-medium">Why here?</div>
+            <div className="text-xs text-ink3">
+              Dalton{sci && <span className="mono"> · {q.acquisition.kind} {fmt(q.acquisition.value)}</span>}
             </div>
           </div>
         </div>
-        <TypeText text={q.rationale.join(' ')} id={`why:${q.id}:${q.rationale.join('|')}`} className="text-[13px] leading-6 text-ink2" />
+        <TypeText text={q.rationale.join(' ')} id={`why:${q.id}:${q.rationale.join('|')}`} className="text-sm leading-6 text-ink2" />
       </div>
-      <div className="label mb-1">Predicted</div>
+      <div className="eyebrow mb-1">Predicted</div>
       <table className="mb-3 w-full text-xs">
         <tbody>
           {ds.results.map((res) => {
             const p = q.predicted[res.id];
             return (
-              <tr key={res.id} className={cn('border-b border-line last:border-0', res.id === r.id && 'font-semibold')}>
+              <tr key={res.id} className={cn('border-b border-line last:border-0', res.id === r.id && 'font-medium')}>
                 <td className="py-1 text-ink2">{res.name}</td>
                 <td className="mono py-1 text-right">{p ? `${fmt(p.mean)}${p.sd !== null ? ` ± ${fmt(p.sd)}` : ''}` : '—'}</td>
                 <td className="py-1 pl-2 text-right">{p && <StatusPill status={resultStatus(p.mean, res)} />}</td>
@@ -190,7 +192,7 @@ export function SuggestionDrawer({ ds, q, best, batch, fitting, onClose, onAdd, 
           })}
         </tbody>
       </table>
-      <div className="label mb-1">Changes vs {best?.label ?? 'Best'}</div>
+      <div className="eyebrow mb-1">Changes vs {best?.label ?? 'Best'}</div>
       <table className="mb-3 w-full text-xs">
         <tbody>
           {changed.length === 0 && (
@@ -207,7 +209,7 @@ export function SuggestionDrawer({ ds, q, best, batch, fitting, onClose, onAdd, 
                 </td>
                 <td className="mono py-1 text-right text-ink3">{fmt(best?.params[p.id])}</td>
                 <td className="mono py-1 text-right">→ {fmt(q.params[p.id])}</td>
-                <td className={cn('mono py-1 pl-2 text-right font-semibold', d > 0 ? 'text-pass' : 'text-fail')}>
+                <td className={cn('mono py-1 pl-2 text-right font-medium', d > 0 ? 'text-pass' : 'text-fail')}>
                   {d > 0 ? '+' : ''}
                   {fmt(d)}
                 </td>
@@ -218,17 +220,17 @@ export function SuggestionDrawer({ ds, q, best, batch, fitting, onClose, onAdd, 
       </table>
       {batch.length > 1 && (
         <>
-          <div className="label mb-1">Batch for the next lab run</div>
-          <div className="mb-3 flex flex-wrap gap-1">
+          <div className="eyebrow mb-1">Next lab batch</div>
+          <div className="mb-4 flex flex-wrap gap-2">
             {batch.map((b) => (
-              <button key={b.id} onClick={() => onPick(b)} className={cn('mono rounded-md border px-2 py-0.5 text-xs', b.id === q.id ? 'border-[var(--suggest)] text-[var(--suggest)]' : 'border-line text-ink2 hover:border-ink3')}>
+              <button key={b.id} onClick={() => onPick(b)} className={cn('btn btn-secondary btn-sm mono', b.id === q.id && 'border-[var(--suggest)] text-[var(--suggest)]')}>
                 {b.id} · {fmt(b.predicted[r.id]?.mean)}
               </button>
             ))}
           </div>
         </>
       )}
-      <div className="sticky -bottom-3 -mx-3 -mb-3 flex flex-wrap gap-1.5 border-t border-line bg-surface px-3 pb-3 pt-3">
+      <div className="sticky -bottom-4 -mx-4 -mb-4 flex flex-wrap gap-2 border-t border-line bg-surface p-4">
         {!readOnly && (
           <Button size="sm" variant="primary" onClick={onAdd}>
             Add as Trial {nextLabel}
@@ -240,15 +242,15 @@ export function SuggestionDrawer({ ds, q, best, batch, fitting, onClose, onAdd, 
         <Button size="sm" onClick={onBatch} disabled={fitting}>
           Batch suggest (5)
         </Button>
-        <Button size="sm" variant="ghost" onClick={() => openAskAgent('analyst', `why did you suggest ${q.id} here?`, [q.id])}>
-          <MessageSquare size={12} /> Ask Delta
+        <Button size="sm" variant="secondary" onClick={() => openAskAgent('analyst', `why did you suggest ${q.id} here?`, [q.id])}>
+          <MessageSquare size={14} /> Ask Dalton
         </Button>
       </div>
     </Shell>
   );
 }
 
-/** Lasso a cluster in the PCA map → the parameters whose mean differs most from the rest, typed by Delta. */
+/** Lasso a cluster in the PCA map → the parameters whose mean differs most from the rest, typed by Dalton. */
 export function TraitsDrawer({ ds, ids, onClose }: { ds: Dataset; ids: string[]; onClose: () => void }) {
   const inSet = ds.trials.filter((t) => ids.includes(t.id));
   const rest = ds.trials.filter((t) => !ids.includes(t.id));
@@ -270,8 +272,8 @@ export function TraitsDrawer({ ds, ids, onClose }: { ds: Dataset; ids: string[];
   return (
     <Shell onClose={onClose} title="Common traits">
       <div className="mb-3 flex items-start gap-2">
-        <AgentBadge id="analyst" preset="compact" placement="traits" status="idle" />
-        <TypeText text={text} id={`traits:${ids.join(',')}`} className="text-[13px] leading-6 text-ink2" />
+        <AgentBot id="analyst" as="tile" size={28} placement="traits" status="idle" />
+        <TypeText text={text} id={`traits:${ids.join(',')}`} className="text-sm leading-6 text-ink2" />
       </div>
       <table className="w-full text-xs">
         <thead>

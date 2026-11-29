@@ -99,14 +99,14 @@ export function ViewSwitcher({ view, onChange, disabled, onPrefetch, moreOpen, s
           className={cn('flex h-8 items-center gap-1 whitespace-nowrap rounded-md px-3 text-xs font-medium', inMore ? 'bg-surface text-ink shadow-card' : 'text-ink2 hover:text-ink')}
         >
           {inMore && <span className="h-1.5 w-1.5 rounded-full bg-accent" />}
-          {inMore ? VIEW_LABEL[view] : 'More'} <ChevronDown size={12} />
+          {inMore ? VIEW_LABEL[view] : 'More'} <ChevronDown size={14} />
         </button>
       </div>
       {moreOpen && (
         <div role="menu" className="absolute right-0 top-full z-40 mt-1 w-[300px] rounded-lg border border-line bg-surface p-1 shadow-pop">
           {MORE.map((g) => (
             <div key={g.group} className="py-1">
-              <div className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-ink3">{g.group}</div>
+              <div className="px-2 pb-1 text-xs font-medium text-ink3">{g.group}</div>
               {g.items.map((it) => {
                 const dis = disabled(it.id);
                 return (
@@ -124,7 +124,7 @@ export function ViewSwitcher({ view, onChange, disabled, onPrefetch, moreOpen, s
                     <it.icon size={15} className="mt-0.5 shrink-0 text-accent" />
                     <span>
                       <span className="block text-xs font-medium text-ink">{it.label}</span>
-                      <span className="block text-[11px] leading-4 text-ink3">{dis ?? it.desc}</span>
+                      <span className="block text-xs leading-4 text-ink3">{dis ?? it.desc}</span>
                     </span>
                   </button>
                 );

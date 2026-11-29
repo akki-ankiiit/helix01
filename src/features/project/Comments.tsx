@@ -4,7 +4,7 @@ import { useUI } from '@/store/ui';
 import { uid } from '@/lib/format';
 import { renderInline } from '@/components/ai/TypeText';
 import { AgentBot } from '@/components/agents/AgentBot';
-import { AgentTag, HumanAvatar } from '@/components/agents/AgentTag';
+import { HumanAvatar } from '@/components/agents/AgentTag';
 import { AGENTS, type AgentId } from '@/agents/registry';
 
 /** Older entries were signed "helix" only: route them to the agent whose work they describe. */
@@ -34,14 +34,16 @@ export function CommentsThread({ projectId, target }: { projectId: string; targe
     setText('');
   };
   return (
-    <div className="space-y-2">
+    <div className="space-y-3">
       {list.map((c) => (
-        <div key={c.id} className="flex gap-2 text-sm">
-          {c.agent ? <AgentBot id={c.agent} preset="compact" size={24} placement={`comment-${c.id}`} /> : <HumanAvatar name={c.author} size={24} />}
-          <div>
-            <span className="text-xs font-semibold">{c.agent ? AGENTS[c.agent].name : c.author}</span>
-            {c.agent && <span className="text-2xs text-ink3"> · {AGENTS[c.agent].title}</span>} <span className="text-2xs text-ink3">{new Date(c.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
-            <div className="text-ink2">{renderInline(c.text.replace(/@(\w+\.?)/g, '**@$1**'))}</div>
+        <div key={c.id} className="flex gap-3 text-sm">
+          {c.agent ? <AgentBot id={c.agent} as="mascot" size={28} placement={`comment-${c.id}`} /> : <HumanAvatar name={c.author} size={24} />}
+          <div className="min-w-0">
+            <div className="flex items-baseline gap-2">
+              {c.agent ? <span className="sr-only">{AGENTS[c.agent].name}</span> : <span className="text-sm font-medium text-ink">{c.author}</span>}
+              <span className="mono text-xs text-ink3">{new Date(c.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
+            </div>
+            <div className="mt-0.5 text-ink2">{renderInline(c.text.replace(/@(\w+\.?)/g, '**@$1**'))}</div>
           </div>
         </div>
       ))}
@@ -50,7 +52,7 @@ export function CommentsThread({ projectId, target }: { projectId: string; targe
         {mention !== undefined && (
           <div className="absolute top-full z-20 mt-1 w-48 rounded-md border border-line bg-surface p-1 shadow-pop">
             {PEOPLE.filter((x) => x.toLowerCase().startsWith(mention.toLowerCase())).map((x) => (
-              <button key={x} onClick={() => setText(text.replace(/@\w*$/, `@${x.split(' ')[0]} `))} className="block w-full rounded px-2 py-1 text-left text-xs hover:bg-surface2">
+              <button key={x} onClick={() => setText(text.replace(/@\w*$/, `@${x.split(' ')[0]} `))} className="block w-full rounded-md px-2 py-1.5 text-left text-sm hover:bg-surface2">
                 {x}
               </button>
             ))}
@@ -65,24 +67,22 @@ export function ActivityLog({ projectId }: { projectId: string }) {
   const p = useProject(projectId);
   if (!p) return null;
   return (
-    <div className="space-y-2.5">
-      {p.activity.slice(0, 40).map((a) => (
-        <div key={a.id} className="flex gap-2 text-xs">
-          <div className="min-w-0">
-            <div>
-              {a.who === 'helix' || a.agent ? (
-                <AgentTag id={a.agent ?? agentForActivity(a.text)} placement={`activity-${projectId}`} title={false} className="mr-1" />
-              ) : (
-                <span className="mr-1 inline-flex items-center gap-1 align-middle">
-                  <HumanAvatar name={a.who} size={18} /> <b className="font-semibold">{a.who}</b>
-                </span>
-              )}
-              <span className="text-ink2">{a.text}</span>
+    <ol className="relative space-y-4 before:absolute before:bottom-2 before:left-[11px] before:top-2 before:w-px before:bg-line">
+      {p.activity.slice(0, 40).map((a) => {
+        const agent = a.who === 'helix' || a.agent ? (a.agent ?? agentForActivity(a.text)) : undefined;
+        return (
+          <li key={a.id} className="relative flex gap-3 text-sm">
+            <span className="relative z-10 rounded-md bg-surface">{agent ? <AgentBot id={agent} as="mascot" size={28} placement={`activity-${projectId}`} /> : <HumanAvatar name={a.who} size={24} />}</span>
+            <div className="min-w-0">
+              <div className="flex items-baseline justify-between gap-2">
+                {agent ? <span className="sr-only">{AGENTS[agent].name}</span> : <span className="truncate font-medium text-ink">{a.who}</span>}
+                <span className="mono shrink-0 text-xs text-ink3">{new Date(a.at).toLocaleString('en-GB', { day: 'numeric', month: 'short' })}</span>
+              </div>
+              <p className="mt-0.5 text-ink2">{a.text}</p>
             </div>
-            <div className="mono text-[10px] text-ink3">{new Date(a.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</div>
-          </div>
-        </div>
-      ))}
-    </div>
+          </li>
+        );
+      })}
+    </ol>
   );
 }

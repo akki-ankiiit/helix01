@@ -113,7 +113,7 @@ export function Parallel({ ctx, act, importance }: { ctx: VizCtx; act: VizAct; i
       {Object.keys(ranges).length > 0 && (
         <div className="flex flex-wrap gap-1.5 px-2 pt-2">
           {Object.entries(ranges).map(([id, rs]) => (
-            <span key={id} className="flex items-center gap-1 rounded-full border border-line bg-surface2 py-0.5 pl-2 pr-1 text-2xs text-ink">
+            <span key={id} className="flex items-center gap-1 rounded-full border border-line bg-surface2 py-0.5 pl-2 pr-1 text-xs text-ink">
               {middleEllipsis(ctx.name(id), 18)} <span className="mono">{rs.map(([a, b]) => `${fmt(Math.min(a, b))}–${fmt(Math.max(a, b))}`).join(', ')}</span>
               <button
                 aria-label={`Clear ${ctx.name(id)} range`}
@@ -124,7 +124,7 @@ export function Parallel({ ctx, act, importance }: { ctx: VizCtx; act: VizAct; i
                   applyRanges(next);
                 }}
               >
-                <X size={10} />
+                <X size={14} />
               </button>
             </span>
           ))}

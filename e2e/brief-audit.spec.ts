@@ -285,7 +285,7 @@ test('intake — non-scientist @full', async () => {
   await step('Where used');
   await req('MD-03-NS', async () => {
     await expect(page.locator('[data-ai-path^="guided."]').first()).toBeVisible();
-    await visible(/What Terra understood/);
+    await visible(/What Arrhenius understood/);
   });
   await req('FL-03', async () => visible(/same brief in both modes/));
   await step('Match');
@@ -418,7 +418,7 @@ test('workflow @full', async () => {
   await page.locator('aside').filter({ hasText: 'Specimen readings' }).getByRole('button').first().click().catch(() => {});
 
   // run the lab loop: sample results → analysis → accept next iteration
-  await rs.getByRole('button', { name: /Load sample lab results/ }).click();
+  await rs.getByRole('button', { name: /Load demo results/ }).click();
   await page.waitForTimeout(2500);
   const an = await stage('analysis');
   await expect(an.getByRole('button', { name: /Accept next iteration/ })).toBeVisible({ timeout: 20_000 });
@@ -483,7 +483,7 @@ test('final + states @full', async () => {
   await page.goto('/projects/p-epoxy');
   await page.waitForTimeout(800);
   await stage('pathways');
-  await req('ST-01', async () => visible(/I design pathways once Lumen finishes/));
+  await req('ST-01', async () => visible(/I design pathways once Boyle finishes/));
   await page.goto('/projects/p-wp');
   await page.waitForTimeout(800);
   await req('ST-02', async () => expect(page.getByText(/Running|Waiting/).first()).toBeVisible());

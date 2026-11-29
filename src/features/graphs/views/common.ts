@@ -71,8 +71,8 @@ export interface VizCtx {
   qValue: (q: Suggestion, id: string) => { v: number | null; sd: number | null };
 }
 
-export const MONO = 'JetBrains Mono, ui-monospace, monospace';
-export const SANS = 'Inter, DM Sans, system-ui, sans-serif';
+export const MONO = 'IBM Plex Mono, ui-monospace, monospace';
+export const SANS = 'IBM Plex Sans, system-ui, sans-serif';
 
 export function axisTitle(ctx: VizCtx, id: string, extra = ''): string {
   const u = ctx.unit(id);
