@@ -34,7 +34,7 @@ function Section({ title, agent, waiting, filled, writing, children }: { title: 
   return (
     <div className="border-b border-line py-3 last:border-0">
       <div className="mb-1 flex items-center gap-2">
-        {(filled || writing) && <AgentBot id={agent} as="tile" size={20} placement={`brief-${title}`} status={writing ? 'working' : 'idle'} />}
+        {(filled || writing) && <AgentBot id={agent} size={20} placement={`brief-${title}`} status={writing ? 'working' : 'idle'} />}
         <span className="eyebrow">{title}</span>
         {writing && <HelixOrb state="composing" size={20} />}
       </div>

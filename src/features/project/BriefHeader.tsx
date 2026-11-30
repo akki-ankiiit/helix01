@@ -35,9 +35,9 @@ export function BriefHeader({ p, onViewBrief, onExport }: { p: Project; onViewBr
   const priorityName = (id: string) => (id === 'cost' ? (mode === 'scientist' ? 'Cost per kg' : 'Price per kg') : mode === 'scientist' ? (PROP[id]?.name ?? id).replace('Tensile adhesion — ', 'Adhesion, ') : (PROP[id]?.plainName ?? id));
 
   return (
-    <header id="brief" className="card scroll-mt-16 divide-y divide-line px-6 py-5">
+    <header id="brief" className="card scroll-mt-16 divide-y divide-line px-4 py-3 sm:px-5">
       {/* 1 · identity */}
-      <div className="pb-5">
+      <div className="pb-2.5">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <p className="min-w-0 text-sm text-ink3">
             {sci && (
@@ -52,8 +52,8 @@ export function BriefHeader({ p, onViewBrief, onExport }: { p: Project; onViewBr
           </p>
           <StatusBadge tone={APPROVAL_TONE[p.approval]}>{APPROVAL_LABEL[p.approval]}</StatusBadge>
         </div>
-        <div className="mt-3 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-          <div className="flex min-w-0 flex-1 items-start gap-4">
+        <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <div className="flex min-w-[min(100%,36rem)] flex-1 items-start gap-4">
             {working && (
               <span className="hidden sm:inline-flex">
                 <AgentBadge id={run!.agent} preset="console" size={52} placement={`brief-header-${p.id}`} status={run!.status === 'paused' ? 'paused' : 'working'} orb={run!.orb} />
@@ -91,7 +91,7 @@ export function BriefHeader({ p, onViewBrief, onExport }: { p: Project; onViewBr
       </div>
 
       {/* 2 · facts */}
-      <dl className={sci ? 'grid grid-cols-2 gap-x-8 gap-y-5 py-5 md:grid-cols-4' : 'grid grid-cols-2 gap-x-8 gap-y-5 py-5 md:grid-cols-3'}>
+      <dl className={sci ? 'grid grid-cols-2 gap-x-6 gap-y-2 py-2.5 md:grid-cols-4' : 'grid grid-cols-2 gap-x-6 gap-y-2 py-2.5 md:grid-cols-3'}>
         {sci ? (
           <Metadata label="Standard">
             <span className="mono">{p.standard.split(' / ')[0]}</span>
@@ -111,12 +111,12 @@ export function BriefHeader({ p, onViewBrief, onExport }: { p: Project; onViewBr
       </dl>
 
       {/* 3 · priorities */}
-      <div className="pt-5">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-2.5">
         <h2 className="eyebrow">{sci ? 'Optimising for' : 'What matters most'}</h2>
-        <ol className="mt-2 flex flex-wrap gap-x-10 gap-y-1">
+        <ol className="flex flex-wrap gap-x-5 gap-y-1">
           {p.top3.map((id, i) => (
-            <li key={id} className="flex min-h-9 items-center gap-3 text-sm text-ink">
-              <span className="mono grid h-6 w-6 shrink-0 place-items-center rounded-full bg-surface2 text-xs text-ink2">{i + 1}</span>
+            <li key={id} className="flex min-h-6 items-center gap-2 text-sm text-ink">
+              <span className="mono grid h-5 w-5 shrink-0 place-items-center rounded-full bg-surface2 text-xs text-ink2">{i + 1}</span>
               {priorityName(id)}
             </li>
           ))}

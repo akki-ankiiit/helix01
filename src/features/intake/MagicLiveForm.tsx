@@ -86,7 +86,7 @@ export function MagicLiveForm({ onOpen }: { onOpen: (s: IntakeStep) => void }) {
                 const v = getIn(d, path);
                 const text = fmt(path, v);
                 return (
-                  <AIField key={path} path={path} label={label} meta={d.meta[path]} display={text} compact>
+                  <AIField key={path} path={path} label={label} meta={d.meta[path]} display={text} compact className={path === 'categoryId' ? 'sm:col-span-2' : undefined}>
                     <div className={cn('flex h-9 items-center truncate rounded-md border border-line bg-surface px-3 text-sm', text ? 'text-ink' : 'text-ink3')}>{text || '—'}</div>
                   </AIField>
                 );

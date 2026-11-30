@@ -36,7 +36,7 @@ export function AgentTag({
   const a = AGENTS[id];
   return (
     <span className={cn('inline-flex min-w-0 items-center gap-1.5 align-middle text-xs leading-5', className)} title={iconOnly ? `${prefix ? `${prefix} ` : ''}${name} · ${a.title}` : mode === 'scientist' ? a.role : a.plainRole}>
-      <AgentBot id={id} as="mascot" placement={placement} status={status ?? 'idle'} size={Math.max(28, size)} />
+      <AgentBot id={id} placement={placement} status={status ?? 'idle'} size={Math.max(28, size)} />
       {iconOnly ? (
         <span className="sr-only">
           {prefix} {name}

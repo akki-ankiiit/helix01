@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { polygonHull } from 'd3-polygon';
 import { curveCatmullRomClosed, line } from 'd3-shape';
 import { Maximize2, Upload, X } from 'lucide-react';
-import { memo, useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
+import { Fragment, memo, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent } from 'react';
 import { R_TYPES, type ResearchData, type RSource, type RType } from '@/data/demo/research';
 import { AgentBot } from '@/components/agents/AgentBot';
 import { HelixOrb } from '@/components/ai/HelixOrb';
@@ -10,6 +10,7 @@ import { hashString } from '@/lib/motion';
 import { cn } from '@/lib/cn';
 import { CX, CY, VH, VW, computeLayout, uploadSpot, type MapLayout, type MapNode, type Pt } from './layout';
 import { PHASE, STEP_INDEX, easeInOut, easeOut, seg } from './script';
+import type { OrbState } from '@/components/ai/HelixOrb';
 import { useChoices, useInteract, usePlayback, useProg, useReduced } from './store';
 import { ORANGE, ShapeIcon, ProgText, shapePath, useScientist } from './shared';
 
@@ -23,6 +24,8 @@ interface NodeView {
   fill: string;
   opacity: number;
   visible: boolean;
+  /** still falling in (draws a comet tail) */
+  landing?: boolean;
 }
 
 /** Position and look of a node for the current timeline position. */
@@ -43,7 +46,7 @@ function viewOf(nd: MapNode, step: number, search: number, cluster: number, excl
   const r = lerp(3.2, nd.r, screen);
   const fill = excluded ? 'var(--text-3)' : screen > 0.35 ? (rel ? (nd.src.type === 'Uploaded' ? 'var(--pass)' : 'var(--accent)') : 'var(--text-3)') : 'var(--text-2)';
   const opacity = excluded ? 0.45 : rel ? lerp(0.7, 1, screen) : lerp(0.7, 0.4, screen);
-  return { x: p.x, y: p.y, r, fill, opacity: opacity * Math.min(1, land * 1.6), visible: true };
+  return { x: p.x, y: p.y, r, fill, opacity: opacity * Math.min(1, land * 1.6), visible: true, landing: land < 1 };
 }
 
 function hullPath(pts: Pt[], pad = 18): string | null {
@@ -57,8 +60,19 @@ function hullPath(pts: Pt[], pad = 18): string | null {
   return line().curve(curveCatmullRomClosed.alpha(0.5))(h);
 }
 
-const Node = memo(function Node({ nd, v, ring, highlight, flash, dim, hidden, settled, onEnter, onLeave, onClick }: { nd: MapNode; v: NodeView; ring: boolean; highlight: boolean; flash: number; dim: boolean; hidden: boolean; settled: boolean; onEnter: (e: RPointerEvent, s: RSource) => void; onLeave: () => void; onClick: (s: RSource) => void }) {
+/** Orb gradient and glow ids per fill colour. */
+const ORB_ID: Record<string, string> = { 'var(--accent)': 'accent', 'var(--pass)': 'pass', 'var(--text-2)': 'mid', 'var(--text-3)': 'dim' };
+
+const Node = memo(function Node({ nd, v, ring, highlight, flash, dim, hidden, settled, alive, popped, onEnter, onLeave, onClick }: { nd: MapNode; v: NodeView; ring: boolean; highlight: boolean; flash: number; dim: boolean; hidden: boolean; settled: boolean; alive: boolean; popped: boolean; onEnter: (e: RPointerEvent, s: RSource) => void; onLeave: () => void; onClick: (s: RSource) => void }) {
   if (!v.visible) return null;
+  const rel = nd.src.status === 'relevant';
+  const R = v.r * (rel ? 1.3 : 1.2);
+  const oid = ORB_ID[v.fill] ?? 'mid';
+  const h = hashString(nd.src.id);
+  const float = { '--fx': `${((h % 7) - 3) * 0.6}px`, '--fy': `${(((h >> 3) % 7) - 3) * 0.6}px`, animationDuration: `${4.5 + (h % 30) / 10}s`, animationDelay: `-${(h % 40) / 10}s` } as CSSProperties;
+  const tailLen = v.landing ? Math.min(26, Math.hypot(nd.start.x - v.x, nd.start.y - v.y) * 0.22) : 0;
+  const tailDir = Math.hypot(nd.start.x - v.x, nd.start.y - v.y) || 1;
+  const tail = v.landing ? { x: ((nd.start.x - v.x) / tailDir) * tailLen, y: ((nd.start.y - v.y) / tailDir) * tailLen } : null;
   return (
     <g
       data-node={nd.src.id}
@@ -69,16 +83,42 @@ const Node = memo(function Node({ nd, v, ring, highlight, flash, dim, hidden, se
         e.stopPropagation();
         onClick(nd.src);
       }}
-      className="cursor-pointer"
+      className="orb-node cursor-pointer"
     >
-      <circle r={Math.max(8, v.r + 4)} fill="transparent" />
-      {flash > 0 && <circle r={v.r + 2 + (1 - flash) * 12} fill="none" stroke="var(--accent)" strokeWidth={2} opacity={flash} />}
-      {ring && <circle r={v.r + 3.2} fill="none" stroke={ORANGE} strokeWidth={2} />}
-      {highlight && <circle r={v.r + 6} fill="none" stroke="var(--accent)" strokeWidth={2.5} />}
-      <path d={shapePath(nd.src.type, v.r)} fill={v.fill} opacity={v.opacity} />
+      <circle r={Math.max(9, R + 5)} fill="transparent" />
+      {tail && <line x1={0} y1={0} x2={tail.x} y2={tail.y} stroke="var(--accent)" strokeOpacity={0.45} strokeWidth={Math.max(1.4, R * 0.7)} strokeLinecap="round" />}
+      <g className={cn(alive && settled && 'orb-float')} style={alive && settled ? float : undefined}>
+        {popped && alive && <circle r={R} fill="none" stroke={`var(${oid === 'pass' ? '--pass' : '--accent'})`} strokeWidth={1.6} className="orb-burst" />}
+        <g className={cn('orb-body', popped && alive && 'orb-pop')}>
+          <circle r={R} fill={`url(#orb-${oid})`} opacity={v.opacity} />
+          <ellipse cx={-R * 0.3} cy={-R * 0.36} rx={R * 0.34} ry={R * 0.2} fill="#fff" opacity={0.5 * v.opacity} transform={`rotate(-30 ${-R * 0.3} ${-R * 0.36})`} />
+          {R >= 6.5 && <path d={shapePath(nd.src.type, R * 0.4)} fill="#fff" opacity={0.9 * v.opacity} />}
+        </g>
+        {flash > 0 && <circle r={R + 2 + (1 - flash) * 14} fill="none" stroke="var(--accent)" strokeWidth={2} opacity={flash} />}
+        {ring && <circle r={R + 3.2} fill="none" stroke={ORANGE} strokeWidth={2} />}
+        {ring && alive && (
+          <g transform="rotate(-24) scale(1 0.42)" aria-hidden>
+            <circle r={R + 9} fill="none" stroke={ORANGE} strokeOpacity={0.35} strokeWidth={1} vectorEffect="non-scaling-stroke" />
+            <g className="orb-spin" style={{ animationDuration: `${3.6 + (h % 20) / 10}s` }}>
+              <circle cx={R + 9} r={2.6} fill={ORANGE} />
+            </g>
+          </g>
+        )}
+        {highlight && <circle r={R + 6} fill="none" stroke="var(--accent)" strokeWidth={2.5} className={alive ? 'orb-halo' : undefined} />}
+      </g>
     </g>
   );
 });
+
+const ORB_FOR_STEP = (step: number): OrbState => {
+  if (step === STEP_INDEX.analyse) return 'working';
+  if (step === STEP_INDEX.identify) return 'weaving';
+  if (step === STEP_INDEX.strategy) return 'composing';
+  if (step === STEP_INDEX.search) return 'searching';
+  if (step === STEP_INDEX.cluster) return 'shaping';
+  if (step === STEP_INDEX.extract) return 'solving';
+  return 'breathing';
+};
 
 export function KnowledgeMap({ data, onSize }: { data: ResearchData; onSize?: (w: number) => void }) {
   const scientist = useScientist();
@@ -200,6 +240,8 @@ export function KnowledgeMap({ data, onSize }: { data: ResearchData; onSize?: (w
   }, [step, factsT, data.facts, reduced]);
 
   const hoverId = hoverSource ?? hoverCite?.sourceId;
+  /** ambient motion (floating, orbiting, glowing) is on unless reduced motion is requested */
+  const alive = !reduced;
   const hulls = useMemo(
     () =>
       data.clusters.map((c) => {
@@ -239,6 +281,17 @@ export function KnowledgeMap({ data, onSize }: { data: ResearchData; onSize?: (w
         role="img"
         aria-label={`Knowledge map: ${data.counts.scanned} sources scanned, ${data.counts.relevant} relevant in ${data.clusters.length} clusters`}
       >
+        <defs>
+          {([['accent', 'var(--accent)'], ['pass', 'var(--pass)'], ['mid', 'var(--text-2)'], ['dim', 'var(--text-3)']] as const).map(([id, c]) => (
+            <Fragment key={id}>
+              <radialGradient id={`orb-${id}`} cx="35%" cy="30%" r="78%">
+                <stop offset="0%" stopColor={`color-mix(in srgb, ${c} 50%, #fff)`} />
+                <stop offset="55%" stopColor={c} />
+                <stop offset="100%" stopColor={`color-mix(in srgb, ${c} 58%, #000)`} />
+              </radialGradient>
+            </Fragment>
+          ))}
+        </defs>
         <g transform={`translate(${z.x} ${z.y}) scale(${z.k})`}>
           {/* hulls */}
           {data.clusters.map((c, i) => {
@@ -251,8 +304,26 @@ export function KnowledgeMap({ data, onSize }: { data: ResearchData; onSize?: (w
           {/* spokes from the brief */}
           {hullT > 0 &&
             layout.centers.map((c, i) => (
-              <line key={i} x1={CX} y1={CY} x2={c.x} y2={c.y} stroke="var(--accent)" strokeOpacity={0.2 * hullT} strokeWidth={0.8 + (data.clusters[i].count / 14) * 2.4} strokeDasharray="2 5" strokeLinecap="round" />
+              <line key={i} x1={CX} y1={CY} x2={c.x} y2={c.y} stroke="var(--accent)" strokeOpacity={0.2 * hullT} strokeWidth={0.8 + (data.clusters[i].count / 14) * 2.4} strokeDasharray="2 5" strokeLinecap="round" className={alive ? 'flow-dash' : undefined} />
             ))}
+          {/* cluster hubs: small orbs the sources gather around */}
+          {hullT > 0 &&
+            layout.centers.map((c, i) => {
+              const hot = hoverCluster === data.clusters[i].id;
+              return (
+                <g key={`hub-${i}`} transform={`translate(${c.x} ${c.y})`} opacity={Math.min(1, hullT * 1.4) * (hoverCluster !== undefined && !hot ? 0.3 : 0.9)} aria-hidden>
+                  <circle r={7} fill="url(#orb-accent)" />
+                  <g transform={`rotate(${i * 40 - 20}) scale(1 0.4)`}>
+                    <circle r={15} fill="none" stroke="var(--accent)" strokeOpacity={0.4} strokeWidth={1} vectorEffect="non-scaling-stroke" />
+                    {alive && (
+                      <g className="orb-spin" style={{ animationDuration: `${5 + (i % 3)}s` }}>
+                        <circle cx={15} r={2.2} fill="var(--accent)" />
+                      </g>
+                    )}
+                  </g>
+                </g>
+              );
+            })}
           {/* edges */}
           {screenT > 0 &&
             layout.edges.map(([a, b], i) => {
@@ -263,16 +334,30 @@ export function KnowledgeMap({ data, onSize }: { data: ResearchData; onSize?: (w
               const sb = layout.nodes[b].src;
               if (hidden.has(sa.type) || hidden.has(sb.type) || excluded.has(sa.id) || excluded.has(sb.id)) return null;
               const hot = hoverId === sa.id || hoverId === sb.id;
-              return <line key={i} x1={va.x} y1={va.y} x2={vb.x} y2={vb.y} stroke={hot ? 'var(--accent)' : 'var(--text-2)'} strokeOpacity={hot ? 0.85 : 0.25 * screenT} strokeWidth={hot ? 1.4 : 1} vectorEffect="non-scaling-stroke" />;
+              return <line key={i} x1={va.x} y1={va.y} x2={vb.x} y2={vb.y} stroke={hot ? 'var(--accent)' : 'var(--text-2)'} strokeOpacity={hot ? 0.85 : 0.25 * screenT} strokeWidth={hot ? 1.4 : 1} strokeDasharray={hot ? '3 4' : undefined} className={hot && alive ? 'flow-dash' : undefined} vectorEffect="non-scaling-stroke" />;
             })}
-          {/* brief */}
+          {/* brief: a nucleus orb with orbiting electrons and pulse waves while Helix is thinking */}
           <g transform={`translate(${CX} ${CY})`}>
-            <motion.g animate={step === STEP_INDEX.analyse && !reduced ? { scale: [1, 1.07, 1] } : { scale: 1 }} transition={step === STEP_INDEX.analyse ? { duration: 1.4, repeat: Infinity } : { duration: 0.2 }}>
-              <rect x={-46} y={-20} width={92} height={40} rx={12} fill="var(--surface)" stroke="var(--accent)" strokeWidth={1.5} />
-              <text y={5} textAnchor="middle" fontSize={13} fontWeight={600} fill="var(--accent)">
+            {alive && step >= STEP_INDEX.analyse && step <= STEP_INDEX.search && [0, 1].map((k) => <circle key={k} r={38} fill="none" stroke="var(--accent)" strokeWidth={1.4} className="orb-burst-loop" style={{ animationDelay: `${k * 1.1}s` } as CSSProperties} />)}
+            {[0, 60, 120].map((rot, k) => (
+              <g key={rot} transform={`rotate(${rot}) scale(1 0.34)`} aria-hidden>
+                <circle r={50 + k * 4} fill="none" stroke="var(--accent)" strokeOpacity={0.28} strokeWidth={1} vectorEffect="non-scaling-stroke" />
+                {alive && (
+                  <g className="orb-spin" style={{ animationDuration: `${6 + k * 2}s`, animationDirection: k === 1 ? 'reverse' : 'normal' }}>
+                    <circle cx={50 + k * 4} r={3.4} fill="var(--accent)" />
+                  </g>
+                )}
+              </g>
+            ))}
+            <foreignObject x={-32} y={-32} width={64} height={64} style={{ overflow: 'visible' }}>
+              <HelixOrb state={ORB_FOR_STEP(step)} size={64} paused={!alive} />
+            </foreignObject>
+            <g transform="translate(0 58)">
+              <rect x={-38} y={-10} width={76} height={20} rx={10} fill="var(--surface)" stroke="var(--accent)" strokeOpacity={0.6} />
+              <text y={4} textAnchor="middle" fontSize={11.5} fontWeight={600} fill="var(--accent)">
                 {scientist ? 'Your brief' : 'Your request'}
               </text>
-            </motion.g>
+            </g>
           </g>
           {/* nodes */}
           {layout.nodes.map((nd, i) => (
@@ -286,6 +371,8 @@ export function KnowledgeMap({ data, onSize }: { data: ResearchData; onSize?: (w
               dim={hoverCluster !== undefined && nd.src.cluster !== hoverCluster}
               hidden={hidden.has(nd.src.type)}
               settled={settled}
+              alive={alive}
+              popped={nd.src.status === 'relevant' && screenT > 0.5 && !excluded.has(nd.src.id)}
               onEnter={onEnter}
               onLeave={onLeave}
               onClick={onClick}

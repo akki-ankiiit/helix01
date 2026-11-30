@@ -24,7 +24,7 @@ export function ResearchStatusStrip({ run }: { run?: RunState }) {
     <div role="status" aria-live="polite" className="term rounded-xl">
       <div className="flex items-center gap-3 px-3 py-2">
         {run.status === 'running' ? <span className="signal-dot shrink-0" aria-hidden="true" /> : <span className="h-2 w-2 shrink-0 rounded-full bg-[color:var(--line-2)]" aria-hidden="true" />}
-        <AgentBot id={run.agent} as="tile" size={24} placement="status-strip" status={active ? 'working' : 'idle'} />
+        <AgentBot id={run.agent} size={24} placement="status-strip" status={active ? 'working' : 'idle'} />
         <span className="term-acc shrink-0">{name}</span>
         <span className="term-dim shrink-0">›</span>
         <span className="min-w-0 flex-1 truncate text-[color:var(--term-ink)]">{run.label}</span>

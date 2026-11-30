@@ -76,11 +76,10 @@ export function StageShell({
   return (
     <section id={id} className="scroll-mt-16">
       <div className={cn('relative flex min-h-[68px] w-full items-center gap-2 py-3 pl-5 pr-3 text-left transition-colors', open ? 'bg-surface' : 'hover:bg-surface2/50')}>
-        {open && <span className="absolute inset-y-3 left-0 w-[3px] rounded-r-full bg-accent" aria-hidden />}
         {/* fixed columns (owner tile · title · status · note) so every stage header lines up */}
         <button onClick={onToggle} className="grid min-w-0 flex-1 grid-cols-[36px_minmax(0,180px)_136px_minmax(0,1fr)] items-center gap-x-4 rounded-lg text-left outline-none focus-visible:shadow-glow">
           <span className="relative inline-flex" title={`${ownerName} · ${AGENTS[owner].title}`} data-bot-anchor={`project:${projectId}:${owner}`}>
-            <AgentBot id={owner} as="mascot" size={44} placement={`stage-${projectId}-${id}`} status={ownerStatus} frozen={frozen} />
+            <AgentBot id={owner} size={44} placement={`stage-${projectId}-${id}`} status={ownerStatus} frozen={frozen} />
           </span>
           <span className="flex min-w-0 flex-col">
             <span className="truncate text-md font-medium leading-6 text-ink">

@@ -1,9 +1,9 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, Check, FastForward, RotateCcw } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, RotateCcw } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 // d3 + the research theatre load only when the Research step opens
 const ResearchPreview = lazy(() => import('./research-preview/ResearchPreview').then((m) => ({ default: m.ResearchPreview })));
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useProjects, INTAKE_STEPS, type IntakeStep } from '@/store/project';
 import { useUI } from '@/store/ui';
 import { useTasks } from '@/store/tasks';
@@ -105,6 +105,7 @@ function flowNode(step: IntakeStep): FlowNode {
 
 export function IntakeWizard() {
   const nav = useNavigate();
+  const location = useLocation();
   const draft = useProjects((s) => s.draft);
   const { patchDraft, resetDraft, addProject } = useProjects();
   const mode = useMode();
@@ -118,6 +119,15 @@ export function IntakeWizard() {
   const interacted = useRef(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const visitedLow = useRef<Set<Element>>(new Set());
+
+  // Sidebar "New formulation" passes { fresh: true }: start from an empty brief, even when this page is already open.
+  useEffect(() => {
+    if (!(location.state as { fresh?: boolean } | null)?.fresh) return;
+    if (draft.runId) agent.cancel(draft.runId);
+    resetDraft();
+    setStepMode(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.key]);
 
   const view: 'hero' | 'magic' | 'steps' = stepMode ? 'steps' : draft.magic === 'idle' ? 'hero' : 'magic';
 
@@ -273,11 +283,6 @@ export function IntakeWizard() {
               </motion.div>
             )}
             <Toggle checked={autopilot} onChange={(v) => setUI({ autopilot: v })} label={<span className="whitespace-nowrap text-xs font-medium text-ink">Autopilot {autopilot ? 'on' : 'off'}</span>} />
-            {run?.status === 'running' && (
-              <Button size="sm" variant="secondary" onClick={() => draft.runId && agent.skip(draft.runId)}>
-                <FastForward size={16} /> Skip animation
-              </Button>
-            )}
             <Button
               size="sm"
               variant="secondary"

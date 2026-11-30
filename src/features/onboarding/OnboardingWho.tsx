@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { DistortionWave, defaultStyle, duration } from 'distortion-waves';
-import { LabHero } from '@/components/fx/LabHero';
 import { HelixOrb } from '@/components/ai/HelixOrb';
 import { Button } from '@/components/ui/Button';
 import { useUI } from '@/store/ui';
@@ -46,7 +45,7 @@ export function OnboardingWho() {
   }
 
   return (
-    <div className="mx-auto max-w-[900px] py-8">
+    <div className="mx-auto max-w-[820px] py-2 sm:py-6">
       <DistortionWave
         className="rounded-xl border border-line bg-surface"
         style={{ overflow: 'hidden' }}
@@ -59,7 +58,7 @@ export function OnboardingWho() {
           if (revealed) openProjects();
         }}
         revealedContent={
-          <div className="grid min-h-[480px] place-items-center bg-surface p-8 text-center">
+          <div className="grid min-h-[360px] place-items-center bg-surface p-8 text-center">
             <div>
               <HelixOrb state="connecting" size={64} className="mx-auto" />
               <p className="mt-3 text-base font-medium text-ink">Opening Projects</p>
@@ -67,17 +66,19 @@ export function OnboardingWho() {
           </div>
         }
         overlay={
-          <div className="pointer-events-none flex h-full items-end justify-end p-5">
+          <div className="pointer-events-none flex h-full items-end justify-end p-4 sm:p-5">
             <Button ref={button} className="pointer-events-auto" variant="primary" size="md" disabled={!mode || opening} onClick={continueToProjects}>
               Continue <ArrowRight size={16} />
             </Button>
           </div>
         }
       >
-        <div className="space-y-4 bg-surface px-5 pb-24 pt-5 md:px-8" inert={opening}>
-          <LabHero text="Who is using Helix?" height={128} fontSize={64} />
-          <p className="text-base text-ink2">Sets the language of the next screens. Switch any time from the top bar.</p>
-          <StepWho />
+        <div className="space-y-4 bg-surface px-4 pb-20 pt-5 sm:px-6 sm:pt-6" inert={opening}>
+          <header>
+            <h1 className="font-display text-2xl font-medium text-ink sm:text-[32px]">Who is using Helix?</h1>
+            <p className="mt-1 text-sm text-ink2">Choose how Helix explains formulations. You can switch views any time from the top bar.</p>
+          </header>
+          <StepWho compact />
         </div>
       </DistortionWave>
       <p role="status" className="sr-only">

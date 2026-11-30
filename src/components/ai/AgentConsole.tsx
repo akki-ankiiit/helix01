@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronDown, FastForward, Pause, Play, Square, X } from 'lucide-react';
+import { ChevronDown, Pause, Play, Square, X } from 'lucide-react';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTasks } from '@/store/tasks';
@@ -111,7 +111,7 @@ export function AgentConsole({ runId, idleLabel = 'Waiting for your input', clas
         </div>
         <div className="flex items-center gap-3 px-4 py-3">
           <span data-agent-origin>
-            <AgentBot id="conductor" as="tile" size={24} placement="console-idle" status="waiting" />
+            <AgentBot id="conductor" size={24} placement="console-idle" status="waiting" />
           </span>
           <span className="term-acc">{BRAND.agentName}</span>
           <span className="term-dim min-w-0 truncate">› {idleLabel}</span>
@@ -131,7 +131,7 @@ export function AgentConsole({ runId, idleLabel = 'Waiting for your input', clas
       <motion.button layout onClick={() => setCollapsed(false)} aria-label={`Expand ${run.title}`} className={cn('term flex w-full items-center gap-3 px-3 py-2 text-left', className)}>
         <TermDots />
         <span data-agent-origin>
-          <AgentBot id={run.agent} as="tile" size={20} placement={`console-${run.id}`} status={headStatus(run)} />
+          <AgentBot id={run.agent} size={20} placement={`console-${run.id}`} status={headStatus(run)} />
         </span>
         <span className="truncate text-[color:var(--term-ink)]">{run.title}</span>
         <span className="term-dim hidden min-w-0 truncate sm:inline">— {run.summary ?? run.label}</span>
@@ -171,7 +171,7 @@ export function AgentConsole({ runId, idleLabel = 'Waiting for your input', clas
         <div className="flex items-center gap-3">
           <span data-agent-origin>
             <AgentSwap id={run.agent}>
-              <AgentBot id={run.agent} as="tile" size={32} placement={`console-${run.id}`} status={headStatus(run)} anchor={`${run.id}:head:${run.agent}`} />
+              <AgentBot id={run.agent} size={32} placement={`console-${run.id}`} status={headStatus(run)} anchor={`${run.id}:head:${run.agent}`} />
             </AgentSwap>
           </span>
           <div className="min-w-0 flex-1">
@@ -233,9 +233,6 @@ export function AgentConsole({ runId, idleLabel = 'Waiting for your input', clas
                   <Pause /> Pause
                 </button>
               )}
-              <button className={TERM_BTN} onClick={() => agent.skip(run.id)}>
-                <FastForward /> Skip animation
-              </button>
               <span className="mx-1 h-4 w-px bg-[color:var(--term-line)]" aria-hidden="true" />
               <button className={TERM_BTN_DANGER} onClick={() => agent.cancel(run.id)}>
                 <Square /> Stop Process
@@ -312,7 +309,7 @@ function Who({ id, scope, working }: { id: AgentId; scope: string; working?: boo
   const name = useAgentName(id);
   return (
     <span className="inline-flex min-w-0 items-center gap-1.5 align-top">
-      <AgentBot id={id} as="tile" size={20} placement={`trace-${scope}`} status={working ? 'working' : 'idle'} />
+      <AgentBot id={id} size={20} placement={`trace-${scope}`} status={working ? 'working' : 'idle'} />
       <span className="term-acc truncate">{name}</span>
     </span>
   );

@@ -37,11 +37,11 @@ function CrewCelebration({ p, frozen }: { p: Project; frozen: boolean }) {
   }, [party, p.id]);
   return (
     <div className="flex items-center gap-4" aria-label={`Crew on this project: ${crew.map(agentName).join(', ')}`}>
-      <AgentBot id="scribe" as="mascot" size={56} placement={`final-${p.id}`} status={party ? 'done' : 'idle'} frozen={frozen} />
+      <AgentBot id="scribe" size={56} placement={`final-${p.id}`} status={party ? 'done' : 'idle'} frozen={frozen} />
       <div className="flex flex-wrap items-center gap-1">
         {crew.map((id, i) => (
           <motion.span key={id} initial={party ? { y: 0 } : false} animate={party ? { y: [0, -6, 0] } : undefined} transition={{ delay: i * 0.06, duration: 0.5 }}>
-            <AgentBot id={id} as="tile" size={32} placement={`final-${p.id}`} status="idle" />
+            <AgentBot id={id} size={32} placement={`final-${p.id}`} status="idle" />
           </motion.span>
         ))}
         {p.approvers?.map((a) => (

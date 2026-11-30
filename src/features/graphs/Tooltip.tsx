@@ -34,28 +34,28 @@ export function Tooltip({ tip, width }: { tip: TipData | null; width: number }) 
       <div className="flex items-center gap-2">
         <b className="font-medium">{q ? 'Q Suggestion' : t?.name}</b>
         {shown.best && <span className="chip bg-[var(--borderline-soft)] text-borderline">★ Best</span>}
-        {t?.status === 'pending' && <span className="rounded border border-white/30 px-1 text-xs">Pending</span>}
-        {t?.status === 'failed' && <span className="rounded bg-white/15 px-1 text-xs">Failed</span>}
+        {t?.status === 'pending' && <span className="rounded border border-bg/40 px-1 text-xs">Pending</span>}
+        {t?.status === 'failed' && <span className="rounded bg-bg/20 px-1 text-xs">Failed</span>}
       </div>
-      {q && <div className="text-xs text-white/60">next trial proposed by Dalton</div>}
+      {q && <div className="text-xs text-bg/75">next trial proposed by Dalton</div>}
       {shown.lines.map((l) => (
         <div key={l.name} className="flex justify-between gap-4">
-          <span className="text-white/70">{middleEllipsis(l.name, 28)}:</span>
+          <span className="text-bg/80">{middleEllipsis(l.name, 28)}:</span>
           <span className="mono">{l.value}</span>
         </div>
       ))}
       {shown.extra?.map((e) => (
-        <div key={e} className="text-white/85">
+        <div key={e} className="text-bg/90">
           {e}
         </div>
       ))}
-      {q && shown.ei !== undefined && <div className="mono text-xs text-white/70">Expected improvement {fmt(shown.ei)}</div>}
+      {q && shown.ei !== undefined && <div className="mono text-xs text-bg/80">Expected improvement {fmt(shown.ei)}</div>}
       {t && (
-        <div className="mt-0.5 text-xs text-white/50">
+        <div className="mt-0.5 text-xs text-bg/65">
           Iteration {t.iteration} · by {t.createdBy.kind === 'agent' ? agentName(t.createdBy.id as AgentId) : t.createdBy.id}
         </div>
       )}
-      <div className="text-xs text-white/40">{q ? 'Click for “Why here?”' : 'Click to pin'}</div>
+      <div className="text-xs text-bg/60">{q ? 'Click for “Why here?”' : 'Click to pin'}</div>
     </div>
   );
 }

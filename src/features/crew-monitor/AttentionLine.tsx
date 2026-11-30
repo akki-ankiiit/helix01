@@ -29,7 +29,7 @@ export function NeedYouLine({ items, highlight }: { items: AttentionItem[]; high
             {items.map((i) => (
               <li key={i.id}>
                 <button onClick={() => (close(), nav(i.href))} className="flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-sm hover:bg-surface2">
-                  <AgentBot id={i.agent} as="tile" size={24} placement="needyou" />
+                  <AgentBot id={i.agent} size={24} placement="needyou" />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium text-ink">{i.text}</span>
                     <span className="block truncate text-xs text-ink3">{i.project}</span>
@@ -56,7 +56,7 @@ export function AwaitingLabLine({ tests }: { tests: PendingTest[] }) {
       width={320}
       trigger={(open) => (
         <button className={cn('flex h-9 w-full items-center gap-2.5 rounded-lg px-2 text-left text-sm transition-colors', open ? 'bg-surface2' : 'hover:bg-surface2')} title={`${tests.length} aged tests awaiting the lab, earliest due ${shortDue(tests[0].dueDate)}`}>
-          <span className={cn('mono grid h-5 min-w-5 place-items-center rounded-md px-1 text-xs font-medium', overdue ? 'bg-fail text-white' : 'bg-[var(--borderline-soft)] text-borderline')}>{tests.length}</span>
+          <span className={cn('mono grid h-5 min-w-5 place-items-center rounded-md px-1 text-xs font-medium', overdue ? 'bg-fail text-on-accent' : 'bg-[var(--borderline-soft)] text-borderline')}>{tests.length}</span>
           <span className="shrink-0 font-medium text-ink">{overdue ? `${overdue} overdue` : 'Awaiting lab'}</span>
           <span className="mono min-w-0 flex-1 truncate whitespace-nowrap text-right text-xs text-ink3">{shortDue(tests[0].dueDate)}</span>
         </button>
@@ -65,7 +65,7 @@ export function AwaitingLabLine({ tests }: { tests: PendingTest[] }) {
       {(close) => (
         <div>
           <div className="mb-3 flex items-center gap-2.5 text-sm font-medium text-ink">
-            <AgentBot id="lab" as="mascot" size={32} placement="awaiting-lab-pop" status="queued" /> Franklin is waiting for the lab
+            <AgentBot id="lab" size={32} placement="awaiting-lab-pop" status="queued" /> Franklin is waiting for the lab
           </div>
           <ul className="scroll-thin max-h-72 space-y-1 overflow-auto">
             {tests.map((t) => (

@@ -39,7 +39,7 @@ export function AgentHoverCard({ id, did, children, align = 'center' }: { id: Ag
             className={cn('absolute top-full z-50 mt-2 w-72 rounded-xl border border-line bg-surface p-4 text-left shadow-pop', align === 'center' ? 'left-1/2 -translate-x-1/2' : 'left-0')}
           >
             <div className="flex items-center gap-3">
-              <AgentBot id={id} preset="console" as="mascot" size={40} placement="hovercard" />
+              <AgentBot id={id} preset="console" size={40} placement="hovercard" />
               <div className="min-w-0">
                 <div className="truncate text-sm font-medium text-ink">{name}</div>
                 <div className="mono truncate text-xs text-ink3">{a.title}</div>
@@ -73,9 +73,9 @@ function CrewMember({ id, status, scope, index, celebrate, run }: { id: AgentId;
     >
       <AgentHoverCard id={id} did={did}>
         <span className="relative flex flex-col items-center">
-          <AgentBot id={id} as="tile" size={32} placement={`crew-${scope}`} status={celebrate ? 'working' : status} anchor={`${scope}:${id}`} />
+          <AgentBot id={id} size={32} placement={`crew-${scope}`} status={celebrate ? 'working' : status} anchor={`${scope}:${id}`} />
           {done && !celebrate && (
-            <span className="absolute -right-1 -top-1 grid h-4 w-4 place-items-center rounded-full bg-pass text-white ring-2 ring-surface">
+            <span className="absolute -right-1 -top-1 grid h-4 w-4 place-items-center rounded-full bg-pass text-on-accent ring-2 ring-surface">
               <Check size={10} strokeWidth={3} />
             </span>
           )}
@@ -128,7 +128,7 @@ export function CrewStack({ ids, animate = [], max = 4, size = 24, scope }: { id
   return (
     <span className="inline-flex items-center gap-1" aria-label={`${ids.length} agents`}>
       {shown.map((id) => (
-        <AgentBot key={id} id={id} as="tile" placement={`stack-${scope}`} size={size} status={animate.includes(id) ? 'working' : 'idle'} />
+        <AgentBot key={id} id={id} placement={`stack-${scope}`} size={size} status={animate.includes(id) ? 'working' : 'idle'} />
       ))}
       {extra > 0 && (
         <span className="mono grid h-6 min-w-6 place-items-center rounded-md px-1 text-xs text-ink3 shadow-[inset_0_0_0_1px_var(--line)]" style={{ height: Math.max(20, size), minWidth: Math.max(20, size) }}>

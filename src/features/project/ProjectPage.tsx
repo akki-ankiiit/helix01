@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { useLocation, useParams, Link } from 'react-router-dom';
-import { FileText } from 'lucide-react';
+import { useLocation, useNavigate, useParams, Link } from 'react-router-dom';
+import { ChevronDown, FileText } from 'lucide-react';
 import type { Project, StageId } from '@/types';
 import { useProject } from '@/store/project';
 import { useUI } from '@/store/ui';
@@ -26,7 +26,7 @@ import { BriefHeader } from './BriefHeader';
 import { StageTabs, type JourneyId } from './StageTabs';
 import { ResearchStatusStrip } from './ResearchStatusStrip';
 import { useStageRunAny } from '@/agent/useAgentRun';
-import type { FlowNode } from './FlowRail';
+import { ProjectNextStep } from './ProjectNextStep';
 import { StageShell } from './StageShell';
 import { ActivityLog, CommentsThread } from './Comments';
 import { StageLiterature } from './stages/StageLiterature';
@@ -36,26 +36,18 @@ import { StageResults } from './stages/StageResults';
 import { StageAnalysis } from './stages/StageAnalysis';
 import { StageFinal } from './stages/StageFinal';
 
-function flowState(p: Project): { current: FlowNode; done: Set<FlowNode> } {
-  const done = new Set<FlowNode>(['who', 'category', 'subcategory', 'usecase', 'brief']);
-  const st = p.stages;
-  if (st.literature === 'complete') done.add('literature');
-  if (st.pathways === 'complete') done.add('pathways');
-  if (st.trials === 'complete') done.add('trials');
-  if (st.results === 'complete') done.add('results');
-  if (st.final === 'running' || st.final === 'complete') done.add('met');
-  if (st.final === 'complete') done.add('final');
-  const map: Record<StageId, FlowNode> = { literature: 'literature', pathways: 'pathways', trials: 'trials', results: 'results', analysis: 'met', final: 'final' };
-  const running = STAGES.find((s) => st[s] === 'running' || st[s] === 'failed' || st[s] === 'low-confidence');
-  const firstWaiting = STAGES.find((s) => st[s] !== 'complete');
-  return { current: map[running ?? firstWaiting ?? 'final'], done };
+function currentStage(project: Project): StageId {
+  const stages = project.stages;
+  return STAGES.find((stage) => ['running', 'failed', 'low-confidence'].includes(stages[stage]))
+    ?? STAGES.find((stage) => stages[stage] !== 'complete')
+    ?? 'final';
 }
 
 function SpecCard({ p }: { p: Project }) {
   const s = SCENARIO[p.scenarioId];
   return (
     <div className="card flex flex-col gap-5 p-5 md:flex-row md:items-start">
-      <AgentBot id="scribe" as="mascot" size={48} placement={`spec-${p.id}`} />
+      <AgentBot id="scribe" size={48} placement={`spec-${p.id}`} />
       <div className="min-w-0 flex-1 space-y-3">
         <div className="eyebrow">Recommended product spec</div>
         <TypeText text={s.summary.plain} id={`spec:${p.id}`} className="text-base text-ink2" />
@@ -112,6 +104,7 @@ export function ProjectPage() {
   const activeRun = useStageRunAny(useParams().id ?? '');
   const { id } = useParams();
   const { hash } = useLocation();
+  const navigate = useNavigate();
   const p = useProject(id);
   const mode = useMode();
   const nsOutput = useUI((s) => s.nonScientistOutput);
@@ -142,7 +135,7 @@ export function ProjectPage() {
       }
       return n;
     });
-    if (hash) setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 300);
+    if (hash) setTimeout(() => revealInScroller(hash.slice(1)), 300);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [runningKey, hash, id]);
 
@@ -158,7 +151,7 @@ export function ProjectPage() {
 
   if (!p) return <StateFrame state="empty" message="Project not found." action={<Link to="/projects" className="text-sm text-accent">Back to projects</Link>} />;
 
-  const { current } = flowState(p);
+  const stage = currentStage(p);
   const toggle = (s: StageId) =>
     setOpen((cur) => {
       const n = new Set(cur);
@@ -177,23 +170,41 @@ export function ProjectPage() {
   const approved = p.approval === 'approved';
   const sidePanels = (
     <div className="divide-y divide-line">
-      <section className="pb-5">
-        <h2 className="eyebrow mb-4">Activity</h2>
-        <div className="scroll-thin max-h-[420px] overflow-auto">
-          <ActivityLog projectId={p.id} />
+      <section className="pb-4">
+        <h2 className="eyebrow mb-2">Project context</h2>
+        <dl className="grid gap-2 text-sm">
+          <div className="flex justify-between gap-3"><dt className="text-ink2">Owner</dt><dd className="text-ink">{p.owner}</dd></div>
+          {p.approvers && p.approvers.length > 0 && (
+            <div className="flex justify-between gap-3"><dt className="text-ink2">Approved by</dt><dd className="text-right text-ink">{p.approvers.join(', ')}</dd></div>
+          )}
+        </dl>
+      </section>
+      <section className="py-4">
+        <h2 className="eyebrow mb-2">Crew activity</h2>
+        <div className="scroll-thin max-h-[320px] overflow-auto">
+          <ActivityLog projectId={p.id} limit={3} />
         </div>
       </section>
-      <section className="pt-5">
-        <h2 className="eyebrow mb-4">Comments</h2>
+      <details className="group pt-4">
+        <summary className="eyebrow mb-2 flex cursor-pointer list-none items-center justify-between hover:text-ink2">
+          Comments
+          <ChevronDown size={14} className="transition-transform group-open:rotate-180" />
+        </summary>
         <CommentsThread projectId={p.id} target="project" />
-      </section>
+      </details>
     </div>
   );
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4" onClickCapture={(event) => {
+        // in-page links (journey tabs, next step, stage links) go through the router, so the page does not jump the window
+        const link = (event.target as HTMLElement).closest('a[href^="#"]');
+        if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        navigate({ hash: link.getAttribute('href') ?? '' });
+      }}>
       <StageTabs
-        current={journeyStep(current)}
+        current={journeyStep(stage)}
         mode={mode}
         status={{
           brief: 'complete',
@@ -204,27 +215,37 @@ export function ProjectPage() {
           decision: p.stages.final === 'waiting' ? p.stages.analysis : p.stages.final,
         }}
       />
-      <ResearchStatusStrip run={activeRun} />
-      <BriefHeader p={p} onViewBrief={() => setBrief(true)} onExport={() => printPdf(`Formulation brief — ${p.name}`, buildReport('dossier', p), p.summary.replace(/\*\*/g, ''))} />
-      {approved && <StateFrame state="read-only" message="Approved project — changes require a new revision" />}
-      {mode === 'non-scientist' && nsOutput === 'spec' && <SpecCard p={p} />}
-      {!wide && (
-        <div className="flex justify-end">
-          <Button size="sm" variant="secondary" onClick={() => setActivity(true)}>
-            Activity and comments
-          </Button>
-        </div>
-      )}
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
-        <div className="card min-w-0 divide-y divide-line overflow-hidden">
-          {STAGES.map((s, i) => (
-            <StageShell key={s} n={i + 1} id={s} projectId={p.id} status={p.stages[s]} note={p.stageNotes?.[s]} open={open.has(s)} onToggle={() => toggle(s)} frozen={approved}>
-              {BODY[s]}
-            </StageShell>
-          ))}
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="flex min-w-0 flex-col gap-4">
+          {/* decision first on narrow screens; identity header first on desktop */}
+          <div className="order-1 xl:order-2">
+            <ProjectNextStep project={p} stage={stage} mode={mode} onOpenStage={(next) => setOpen((previous) => new Set(previous).add(next))} />
+          </div>
+          <div className="order-2 xl:order-1">
+            <BriefHeader p={p} onViewBrief={() => setBrief(true)} onExport={() => printPdf(`Formulation brief — ${p.name}`, buildReport('dossier', p), p.summary.replace(/\*\*/g, ''))} />
+          </div>
+          <div className="order-3 flex flex-col gap-4">
+            <ResearchStatusStrip run={activeRun} />
+            {approved && <StateFrame state="read-only" message="Approved project — changes require a new revision" />}
+            {mode === 'non-scientist' && nsOutput === 'spec' && <SpecCard p={p} />}
+            {!wide && (
+              <div className="flex justify-end">
+                <Button size="sm" variant="secondary" onClick={() => setActivity(true)}>
+                  Activity and comments
+                </Button>
+              </div>
+            )}
+          </div>
+          <div className="card order-4 min-w-0 divide-y divide-line overflow-hidden">
+            {STAGES.map((s, i) => (
+              <StageShell key={s} n={i + 1} id={s} projectId={p.id} status={p.stages[s]} note={p.stageNotes?.[s]} open={open.has(s)} onToggle={() => toggle(s)} frozen={approved}>
+                {BODY[s]}
+              </StageShell>
+            ))}
+          </div>
         </div>
         {wide && (
-          <aside className="card scroll-thin sticky top-16 max-h-[calc(100dvh-var(--header-h)-64px-24px)] self-start overflow-y-auto p-5">{sidePanels}</aside>
+          <aside className="card scroll-thin sticky top-16 max-h-[calc(100dvh-var(--header-h)-64px-24px)] self-start overflow-y-auto p-4">{sidePanels}</aside>
         )}
       </div>
       <Drawer open={brief} onClose={() => setBrief(false)} title="Full brief" width={760}>
@@ -237,9 +258,18 @@ export function ProjectPage() {
   );
 }
 
+/** Scrolls the app's main column (the only scroller on this page) so the section sits below the sticky journey row. */
+function revealInScroller(id: string) {
+  const target = document.getElementById(id);
+  const scroller = target?.closest('main');
+  if (!target || !scroller) return;
+  const offset = target.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+  const reduced = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  scroller.scrollTo({ top: scroller.scrollTop + offset - 80, behavior: reduced ? 'auto' : 'smooth' });
+}
+
 /** Journey step for the flow node the project is on (Brief → Evidence → Candidates → Experiments → Results → Decision). */
-function journeyStep(node: string): JourneyId {
-  if (['who', 'category', 'subcategory', 'usecase', 'brief'].includes(node)) return 'brief';
+function journeyStep(node: StageId): JourneyId {
   if (node === 'literature') return 'evidence';
   if (node === 'pathways') return 'candidates';
   if (node === 'trials') return 'experiments';

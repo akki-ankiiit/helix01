@@ -92,7 +92,7 @@ function Row({
         </div>
         {err && (
           <div className="mt-0.5 flex items-center gap-1 text-2xs font-semibold text-fail">
-            <AgentBot id="targets" as="tile" placement={`tgt-err-${row.propertyId}`} size={20} /> <XCircle size={14} /> {errorLabel(err)}
+            <AgentBot id="targets" placement={`tgt-err-${row.propertyId}`} size={20} /> <XCircle size={14} /> {errorLabel(err)}
           </div>
         )}
         {low && !err && <div className="text-2xs font-medium text-borderline">Low confidence — please check</div>}

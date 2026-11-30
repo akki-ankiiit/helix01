@@ -54,6 +54,3 @@ export function wearsAccessories(preset: Preset, _mode: Mode, size?: number): bo
   if (size !== undefined) return size >= 40;
   return preset === 'hero' || preset === 'console';
 }
-
-/** At or below this size an agent is drawn as its element tile, not as a face. */
-export const TILE_MAX = 26;

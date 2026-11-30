@@ -30,7 +30,7 @@ function useAskContext() {
 export function AskHelixPanel() {
   const open = useUI((s) => s.askOpen);
   const set = useUI((s) => s.set);
-  const { messages, draft, thinking, push, patch, set: setAsk, context, speaker } = useAsk();
+  const { messages, draft, thinking, push, patch, set: setAsk, context, speaker, target } = useAsk();
   const custom = useAgents((s) => s.custom);
   const [pick, setPick] = useState(0);
   const ctx = useAskContext();
@@ -50,6 +50,7 @@ export function AskHelixPanel() {
   const hostStatus: AgentStatus = thinking === 'idle' ? (focused || draft ? 'waiting' : 'idle') : 'working';
 
   const nameOf = (id: AgentId) => custom[id]?.name || AGENTS[id].name;
+  const host: AgentId = target ?? 'conductor';
   const mention = draft.match(/(?:^|\s)@(\w*)$/)?.[1];
   const mentionList = mention !== undefined ? AGENT_IDS.filter((id) => nameOf(id).toLowerCase().startsWith(mention.toLowerCase())) : [];
   const insertMention = (id: AgentId) => {
@@ -65,7 +66,7 @@ export function AskHelixPanel() {
 
   const ask = (q: string) => {
     if (!q.trim()) return;
-    const who = addressed(q) ?? 'conductor';
+    const who = addressed(q) ?? target ?? 'conductor';
     push({ id: uid('m'), role: 'user', text: q });
     setAsk({ draft: '', speaker: who });
     const a = answer(q.replace(/@\w+\s*/g, '').trim() || q, { ...ctx, agent: who });
@@ -105,8 +106,8 @@ export function AskHelixPanel() {
           className="fixed bottom-0 right-0 top-0 z-40 flex w-full flex-col border-l border-line bg-surface shadow-pop sm:w-[400px]"
         >
           <div className="flex h-[68px] items-center gap-2.5 border-b border-line px-4">
-            <AgentBot id="conductor" preset="console" size={48} placement="ask-header" status={hostStatus} />
-            <span className="h3">Ask Helix</span>
+            <AgentBot id={host} preset="console" size={48} placement="ask-header" status={hostStatus} />
+            <span className="h3">{host === 'conductor' ? 'Ask Helix' : `Ask ${nameOf(host)}`}</span>
             <kbd className="chip mono bg-surface2 text-ink3">⌘J</kbd>
             <button onClick={() => set({ askOpen: false })} className="btn btn-ghost btn-sm btn-icon ml-auto" aria-label="Close">
               <X size={16} />
@@ -130,7 +131,7 @@ export function AskHelixPanel() {
                 <div className="flex flex-wrap justify-center gap-2">
                   {(['scholar', 'weaver', 'mixer', 'cost', 'analyst'] as AgentId[]).map((id) => (
                     <button key={id} onClick={() => (setAsk({ draft: `@${nameOf(id)} ` }), inputRef.current?.focus())} className="btn btn-secondary btn-sm pl-1">
-                      <AgentBot id={id} as="tile" size={24} placement="ask-suggest" /> @{nameOf(id)}
+                      <AgentBot id={id} size={24} placement="ask-suggest" /> @{nameOf(id)}
                     </button>
                   ))}
                 </div>
@@ -143,7 +144,7 @@ export function AskHelixPanel() {
                 </div>
               ) : (
                 <div key={m.id} className="flex gap-2">
-                  <AgentBot id={m.agent ?? 'conductor'} as="tile" size={28} placement={`ask-msg-${m.id}`} status={m.typing ? 'working' : 'idle'} />
+                  <AgentBot id={m.agent ?? 'conductor'} size={28} placement={`ask-msg-${m.id}`} status={m.typing ? 'working' : 'idle'} />
                   <div className="min-w-0 flex-1 space-y-2">
                     <div className="text-xs font-medium text-ink2">
                       {agentName(m.agent ?? 'conductor')} <span className="font-normal text-ink3">· {AGENTS[m.agent ?? 'conductor'].title}</span>
@@ -209,7 +210,7 @@ export function AskHelixPanel() {
             )}
             {thinking !== 'idle' && thinking !== 'composing' && (
               <div className="flex items-center gap-2 text-xs text-ink3">
-                <AgentBot id={speaker} as="tile" size={28} placement="ask-thinking" status="working" />
+                <AgentBot id={speaker} size={28} placement="ask-thinking" status="working" />
                 <span className="font-medium text-ink2">{agentName(speaker)}</span> {thinking === 'searching' ? 'is searching project data…' : 'is reasoning…'}
               </div>
             )}
@@ -233,14 +234,14 @@ export function AskHelixPanel() {
                     onMouseDown={(e) => (e.preventDefault(), insertMention(id))}
                     className={`flex w-full items-center gap-2 rounded px-2 py-1 text-left text-xs ${i === pick % mentionList.length ? 'bg-surface2' : 'hover:bg-surface2'}`}
                   >
-                    <AgentBot id={id} as="tile" size={24} placement="ask-mention" />
+                    <AgentBot id={id} size={24} placement="ask-mention" />
                     <span className="font-medium text-ink">@{nameOf(id)}</span>
                     <span className="truncate text-ink3">{AGENTS[id].title}</span>
                   </button>
                 ))}
               </div>
             )}
-            <div className="flex items-end gap-2 rounded-xl border border-line bg-surface p-2 focus-within:border-accent focus-within:shadow-glow">
+            <div className="flex items-end gap-2 rounded-xl border border-line bg-surface p-2 focus-within:border-[1.5px] focus-within:border-accent">
               <textarea
                 ref={inputRef}
                 rows={2}

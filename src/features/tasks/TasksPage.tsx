@@ -62,7 +62,7 @@ export function TasksPage() {
 
                   <div className="flex min-w-0 items-center gap-3">
                     <span className="relative inline-flex shrink-0">
-                      <AgentBot id={owner.id} as="tile" size={28} placement={`tasks-${r.id}`} status={owner.status} />
+                      <AgentBot id={owner.id} size={28} placement={`tasks-${r.id}`} status={owner.status} />
                       {r.status === 'running' && <span className="signal-dot absolute -right-1 -top-1" aria-hidden="true" />}
                     </span>
                     <div className="min-w-0">

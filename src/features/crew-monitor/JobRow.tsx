@@ -29,7 +29,7 @@ export function JobRow({ job, top, compact }: { job: Job; top: boolean; compact?
   return (
     <motion.div {...ROW} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} className="group rounded-lg px-2 py-2 hover:bg-surface2">
       <button onClick={() => nav(job.href)} className="grid w-full grid-cols-[24px_minmax(0,1fr)_auto] items-center gap-x-2.5 text-left" title={`${job.title} — ${sub}`}>
-        <AgentBot id={job.ownerAgent} as="tile" size={24} placement={`monitor-${job.id}`} status={job.status === 'paused' ? 'paused' : 'working'} />
+        <AgentBot id={job.ownerAgent} size={24} placement={`monitor-${job.id}`} status={job.status === 'paused' ? 'paused' : 'working'} />
         <span className="min-w-0">
           <span className="block truncate text-sm font-medium leading-5 text-ink">{job.title}</span>
           <span className="block truncate text-xs text-ink3">{sub}</span>
@@ -94,9 +94,9 @@ export function FinishedRow({ job }: { job: Job }) {
   return (
     <motion.div {...ROW} className={cn('grid grid-cols-[24px_minmax(0,1fr)_auto] items-center gap-x-2.5 rounded-lg px-2 py-2', failed ? 'bg-[var(--fail-soft)]' : 'hover:bg-surface2')}>
       <span className="relative">
-        <AgentBot id={job.ownerAgent} as="tile" size={24} placement={`monitor-done-${job.id}`} status={failed ? 'failed' : 'idle'} />
+        <AgentBot id={job.ownerAgent} size={24} placement={`monitor-done-${job.id}`} status={failed ? 'failed' : 'idle'} />
         {!failed && (
-          <span className="absolute -bottom-1 -right-1 grid h-3.5 w-3.5 place-items-center rounded-full bg-pass text-white ring-2 ring-surface">
+          <span className="absolute -bottom-1 -right-1 grid h-3.5 w-3.5 place-items-center rounded-full bg-pass text-on-accent ring-2 ring-surface">
             <Check size={14} strokeWidth={3.5} />
           </span>
         )}

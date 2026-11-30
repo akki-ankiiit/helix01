@@ -1,5 +1,5 @@
 import { NavLink, useLocation } from 'react-router-dom';
-import { Atom, Crosshair, FlaskConical, LayoutTemplate, ListTodo, PanelLeftClose, PanelLeftOpen, Plus, ScrollText, Settings2, TestTubes, X } from 'lucide-react';
+import { Atom, Crosshair, FlaskConical, LayoutTemplate, ListTodo, PanelLeftClose, PanelLeftOpen, ScrollText, Settings2, TestTubes, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useUI } from '@/store/ui';
 import { useProjects } from '@/store/project';
@@ -59,7 +59,6 @@ function SidebarBody({ onNavigate, rail, layoutKey }: { onNavigate: () => void; 
   const role = useUI((s) => s.role);
   const userName = useUI((s) => s.userName);
   const set = useUI((s) => s.set);
-  const { pathname } = useLocation();
   return (
     <div className={cn('flex h-full flex-col', rail ? 'items-center px-3' : 'px-3')}>
       {/* brand row: same height as the top bar so the two read as one band */}
@@ -80,16 +79,6 @@ function SidebarBody({ onNavigate, rail, layoutKey }: { onNavigate: () => void; 
           </>
         )}
       </div>
-
-      <NavLink
-        to="/projects/new"
-        onClick={onNavigate}
-        title={rail ? 'New formulation' : undefined}
-        className={cn('btn btn-primary mt-2 shrink-0', rail ? 'btn-icon h-10 w-10' : 'btn-md w-full justify-start', pathname === '/projects/new' && 'pointer-events-none opacity-60')}
-      >
-        <Plus />
-        {!rail && 'New formulation'}
-      </NavLink>
 
       <nav className={cn('mt-5 shrink-0 space-y-5', rail && 'flex flex-col items-center')} aria-label="Main">
         {GROUPS.map((g) => (

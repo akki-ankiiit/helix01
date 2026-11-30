@@ -108,7 +108,7 @@ export function StepSubcategory() {
         {sub && counts && (
           <motion.div key={sub.id} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} className="card h-fit space-y-4 p-5">
             <div className="flex items-center gap-2">
-              {d.meta.subcategoryId?.by === 'helix' ? <AgentBot id="classifier" as="tile" size={24} placement="subcat-card" /> : null}
+              {d.meta.subcategoryId?.by === 'helix' ? <AgentBot id="classifier" size={24} placement="subcat-card" /> : null}
               <span className="text-sm font-medium">{sub.name}</span>
               {sci && d.meta.subcategoryId?.by === 'helix' && <span className="mono ml-auto text-xs text-ink3" title="Picked by Pauling">{d.meta.subcategoryId.confidence?.toFixed(2)}</span>}
             </div>

@@ -159,7 +159,7 @@ export function StageTrials({ p }: { p: Project }) {
               </select>
             </div>
             <div className="flex items-center gap-2 text-sm text-ink2">
-              <AgentBot id="mixer" as="tile" size={24} placement="swap" /> Same function: {MAT[swap]?.fn}
+              <AgentBot id="mixer" size={24} placement="swap" /> Same function: {MAT[swap]?.fn}
             </div>
             <table className="w-full">
               <thead>

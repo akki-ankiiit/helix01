@@ -71,7 +71,7 @@ export function StepCategory() {
         <span className="text-xs text-ink3">{list.length} categories</span>
       </div>
 
-      <div data-ai-path="categoryId" className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-3">
+      <div data-ai-path="categoryId" className="grid auto-rows-fr gap-4 sm:grid-cols-2 2xl:grid-cols-3">
         {list.map((c, i) => {
           const selected = d.categoryId === c.id;
           const also = alsoPossible.includes(c.id);
@@ -88,8 +88,8 @@ export function StepCategory() {
                 userSet('subcategoryId', undefined, 'Subcategory');
               }}
               className={cn(
-                'relative flex flex-col rounded-xl border bg-surface p-4 text-left transition-shadow',
-                selected ? 'border-accent shadow-glow' : 'border-line hover:border-ink3',
+                'relative flex h-full min-h-[132px] flex-col rounded-xl border bg-surface p-4 text-left transition-shadow',
+                selected ? 'border-accent' : 'border-line hover:border-ink3',
                 selected && catPhase === 'filling' && 'ai-shimmer',
                 also && 'border-dashed',
               )}
@@ -108,7 +108,7 @@ export function StepCategory() {
               <p className="mt-2 line-clamp-2 text-xs text-ink2">{mode === 'scientist' ? highlight(c.example, q) : c.plainExample}</p>
               {selected && meta?.by === 'helix' && (
                 <span className="mt-2 inline-flex w-fit items-center gap-2 text-xs text-ink3" title={`Picked by ${agentName(meta.agent ?? 'classifier')}`}>
-                  <AgentBot id={meta.agent ?? 'classifier'} as="tile" placement={`cat-${c.id}`} size={24} />
+                  <AgentBot id={meta.agent ?? 'classifier'} placement={`cat-${c.id}`} size={24} />
                   {mode === 'scientist' && <span className="mono">{meta.confidence?.toFixed(2)}</span>}
                 </span>
               )}

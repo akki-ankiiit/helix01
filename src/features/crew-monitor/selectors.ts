@@ -52,12 +52,12 @@ export interface PendingTest {
 export const useCrewMonitor = create<{ collapsed: boolean; opened: string[]; set: (p: Partial<{ collapsed: boolean; opened: string[] }>) => void; open: (id: string) => void }>()(
   persist(
     (set) => ({
-      collapsed: false,
+      collapsed: true,
       opened: [],
       set: (p) => set(p),
       open: (id) => set((s) => ({ opened: s.opened.includes(id) ? s.opened : [...s.opened, id] })),
     }),
-    { name: 'helix:v1:crew-monitor', partialize: (s) => ({ collapsed: s.collapsed }) },
+    { name: 'helix:v2:crew-monitor', partialize: (s) => ({ collapsed: s.collapsed }) },
   ),
 );
 

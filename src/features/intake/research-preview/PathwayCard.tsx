@@ -389,7 +389,7 @@ export function PathwayCard({ r, size, data, predictT = 1, scoreT = 1, others = 
     </Section>
   );
   const sHaz = (
-    <Section title={sci ? 'Hazards and risks' : 'Safety and risks'} right={<span className="inline-flex items-center gap-1 text-xs text-ink3"><AgentBot id="sentinel" as="tile" size={20} placement={`rp-guard-${r.id}`} status="idle" /></span>}>
+    <Section title={sci ? 'Hazards and risks' : 'Safety and risks'} right={<span className="inline-flex items-center gap-1 text-xs text-ink3"><AgentBot id="sentinel" size={20} placement={`rp-guard-${r.id}`} status="idle" /></span>}>
       <Hazards r={r} />
     </Section>
   );

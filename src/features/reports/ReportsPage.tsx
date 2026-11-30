@@ -43,7 +43,7 @@ export function ReportsPage() {
       <SectionTitle title="Reports" />
       <div className="grid gap-4 md:grid-cols-3">
         {(Object.keys(REPORT_LABEL) as ReportKind[]).map((k) => (
-          <button key={k} onClick={() => setKind(k)} className={cn('card p-5 text-left transition-shadow', kind === k ? 'border-accent shadow-glow' : 'hover:border-ink3')}>
+          <button key={k} onClick={() => setKind(k)} className={cn('card p-5 text-left transition-shadow', kind === k ? 'border-accent' : 'border-line hover:border-ink3')}>
             <FileText size={16} className="text-accent" />
             <div className="mt-2 font-medium">{REPORT_LABEL[k]}</div>
             <div className="text-xs text-ink2">{k === 'trial-sheet' ? 'Recipes and test plan' : k === 'results' ? 'Results by trial' : 'Final recipe and approvals'}</div>
