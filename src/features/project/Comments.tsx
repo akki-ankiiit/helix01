@@ -37,7 +37,7 @@ export function CommentsThread({ projectId, target }: { projectId: string; targe
     <div className="space-y-3">
       {list.map((c) => (
         <div key={c.id} className="flex gap-3 text-sm">
-          {c.agent ? <AgentBot id={c.agent} as="mascot" size={28} placement={`comment-${c.id}`} /> : <HumanAvatar name={c.author} size={24} />}
+          {c.agent ? <AgentBot id={c.agent} size={28} placement={`comment-${c.id}`} /> : <HumanAvatar name={c.author} size={24} />}
           <div className="min-w-0">
             <div className="flex items-baseline gap-2">
               {c.agent ? <span className="sr-only">{AGENTS[c.agent].name}</span> : <span className="text-sm font-medium text-ink">{c.author}</span>}
@@ -63,16 +63,21 @@ export function CommentsThread({ projectId, target }: { projectId: string; targe
   );
 }
 
-export function ActivityLog({ projectId }: { projectId: string }) {
+/** `limit` shows the latest few entries with a "Show all" toggle, so the rail stays quiet by default. */
+export function ActivityLog({ projectId, limit }: { projectId: string; limit?: number }) {
   const p = useProject(projectId);
+  const [all, setAll] = useState(false);
   if (!p) return null;
+  const items = p.activity.slice(0, 40);
+  const shown = limit && !all ? items.slice(0, limit) : items;
   return (
+    <>
     <ol className="relative space-y-4 before:absolute before:bottom-2 before:left-[11px] before:top-2 before:w-px before:bg-line">
-      {p.activity.slice(0, 40).map((a) => {
+      {shown.map((a) => {
         const agent = a.who === 'helix' || a.agent ? (a.agent ?? agentForActivity(a.text)) : undefined;
         return (
           <li key={a.id} className="relative flex gap-3 text-sm">
-            <span className="relative z-10 rounded-md bg-surface">{agent ? <AgentBot id={agent} as="mascot" size={28} placement={`activity-${projectId}`} /> : <HumanAvatar name={a.who} size={24} />}</span>
+            <span className="relative z-10 rounded-md bg-surface">{agent ? <AgentBot id={agent} size={28} placement={`activity-${projectId}`} /> : <HumanAvatar name={a.who} size={24} />}</span>
             <div className="min-w-0">
               <div className="flex items-baseline justify-between gap-2">
                 {agent ? <span className="sr-only">{AGENTS[agent].name}</span> : <span className="truncate font-medium text-ink">{a.who}</span>}
@@ -84,5 +89,11 @@ export function ActivityLog({ projectId }: { projectId: string }) {
         );
       })}
     </ol>
+    {limit && items.length > limit && (
+      <button onClick={() => setAll((v) => !v)} className="mt-3 text-xs font-medium text-accent hover:underline">
+        {all ? 'Show less' : `Show all ${items.length}`}
+      </button>
+    )}
+    </>
   );
 }

@@ -272,7 +272,7 @@ export function TraitsDrawer({ ds, ids, onClose }: { ds: Dataset; ids: string[];
   return (
     <Shell onClose={onClose} title="Common traits">
       <div className="mb-3 flex items-start gap-2">
-        <AgentBot id="analyst" as="tile" size={28} placement="traits" status="idle" />
+        <AgentBot id="analyst" size={28} placement="traits" status="idle" />
         <TypeText text={text} id={`traits:${ids.join(',')}`} className="text-sm leading-6 text-ink2" />
       </div>
       <table className="w-full text-xs">

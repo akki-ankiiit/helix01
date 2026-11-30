@@ -1,7 +1,7 @@
 import { memo, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { BotAvatar, type BotAvatarProps, type BotAvatarState } from 'bot-avatars';
 import { AGENTS, type AgentId, type AgentStatus } from '@/agents/registry';
-import { PERSONALITY, presetProps, TILE_MAX, wearsAccessories, type Preset } from '@/agents/presets';
+import { PERSONALITY, presetProps, wearsAccessories, type Preset } from '@/agents/presets';
 import { hash01 } from '@/agents/hash';
 import { useAgentStatus } from '@/agents/useAgentStatus';
 import { useAnimSlot } from '@/agents/animSlots';
@@ -9,7 +9,6 @@ import { useAgents } from '@/store/agents';
 import { useUI } from '@/store/ui';
 import { cn } from '@/lib/cn';
 import type { Mode } from '@/types';
-import { ElementTile } from './Mascot';
 
 export type BotOverride = Partial<Omit<BotAvatarProps, 'type' | 'state' | 'seed'>>;
 
@@ -76,8 +75,6 @@ export interface AgentBotProps {
   className?: string;
   style?: CSSProperties;
   override?: BotOverride;
-  /** force the element tile (signatures, stacks, filled-by marks) or the mascot, regardless of size */
-  as?: 'tile' | 'mascot';
   /** review surfaces only (playground): render as if in this mode / theme */
   mode?: Mode;
   theme?: 'light' | 'dark';
@@ -87,7 +84,7 @@ export interface AgentBotProps {
  * The only way to render an agent. Large → its bot mascot; small or repeated → its periodic-table element tile,
  * so a face appears once per context and every signature still says who did the work.
  */
-export const AgentBot = memo(function AgentBot({ id, preset = 'compact', placement, size, status: statusProp, quiet, frozen, wakeOnHover, anchor, className, style, override, as, mode: modeProp, theme: themeProp }: AgentBotProps) {
+export const AgentBot = memo(function AgentBot({ id, preset = 'compact', placement, size, status: statusProp, quiet, frozen, wakeOnHover, anchor, className, style, override, mode: modeProp, theme: themeProp }: AgentBotProps) {
   const a = AGENTS[id];
   const globalStatus = useAgentStatus(id);
   const status = statusProp ?? globalStatus;
@@ -100,14 +97,13 @@ export const AgentBot = memo(function AgentBot({ id, preset = 'compact', placeme
   const [hover, setHover] = useState(false);
   const p = presetProps(preset, mode, theme);
   const px = typeof size === 'number' ? size : typeof size === 'string' ? parseInt(size, 10) || p.size : p.size;
-  const tile = as === 'tile' || (as !== 'mascot' && (preset === 'micro' || px <= TILE_MAX));
 
   const personality = custom?.personality ?? (motion === 'calm' ? undefined : motion);
   const still = personality === 'still';
   const big = preset === 'hero' || preset === 'console' || px >= 44;
   const personalityProps = personality && big ? PERSONALITY[personality] : undefined;
 
-  const wantsMotion = !tile && !frozen && !still && status !== 'paused' && !(quiet && status !== 'working') && !(override?.paused ?? false);
+  const wantsMotion = !frozen && !still && status !== 'paused' && !(quiet && status !== 'working') && !(override?.paused ?? false);
   const animate = useAnimSlot(wantsMotion);
 
   const wake = (wakeOnHover || status === 'waiting') && hover && !frozen;
@@ -126,46 +122,40 @@ export const AgentBot = memo(function AgentBot({ id, preset = 'compact', placeme
   const acc = a.accessories ?? {};
   const name = custom?.name || a.name;
   const color = custom?.color ?? a.color;
-  const box = tile ? Math.max(20, px) : px;
-
   return (
     <span
       ref={ref}
       role="img"
       aria-label={`${name}, ${a.title}, ${STATUS_LABEL[status]}`}
-      title={tile ? `${name} · ${a.title}` : undefined}
+      title={`${name} · ${a.title}`}
       data-bot-anchor={anchor}
       onPointerEnter={wakeOnHover || status === 'waiting' ? () => setHover(true) : undefined}
       onPointerLeave={wakeOnHover || status === 'waiting' ? () => setHover(false) : undefined}
       className={cn('relative inline-flex shrink-0 items-center justify-center', className)}
-      style={{ width: box, height: box, ...style }}
+      style={{ width: px, height: px, ...style }}
     >
-      {tile ? (
-        <ElementTile symbol={a.symbol} number={a.number} color={color} size={px} status={status} />
-      ) : (
-        <BotAvatar
-          key={`${id}-${placement}`}
-          tabIndex={-1}
-          type={a.type}
-          face={mode === 'non-scientist' ? 'mouth' : a.face}
-          state={state}
-          seed={hash01(id + placement)}
-          hat={wear ? (acc.hat ?? 'none') : 'none'}
-          glasses={wear ? (acc.glasses ?? 'none') : 'none'}
-          headphones={wear ? (acc.headphones ?? false) : false}
-          bowTie={wear ? (acc.bowTie ?? false) : false}
-          accessoryColor={shade(color, 0.42)}
-          {...p}
-          color={color}
-          {...personalityProps}
-          {...moodProps(status)}
-          {...(frozen || still ? { interactive: false } : {})}
-          size={px}
-          {...(themeProp ? { theme: themeProp } : {})}
-          {...override}
-          paused={!animate}
-        />
-      )}
+      <BotAvatar
+        key={`${id}-${placement}`}
+        tabIndex={-1}
+        type={a.type}
+        face={mode === 'non-scientist' ? 'mouth' : a.face}
+        state={state}
+        seed={hash01(id + placement)}
+        hat={wear ? (acc.hat ?? 'none') : 'none'}
+        glasses={wear ? (acc.glasses ?? 'none') : 'none'}
+        headphones={wear ? (acc.headphones ?? false) : false}
+        bowTie={wear ? (acc.bowTie ?? false) : false}
+        accessoryColor={shade(color, 0.42)}
+        {...p}
+        color={color}
+        {...personalityProps}
+        {...moodProps(status)}
+        {...(frozen || still ? { interactive: false } : {})}
+        size={px}
+        {...(themeProp ? { theme: themeProp } : {})}
+        {...override}
+        paused={!animate}
+      />
     </span>
   );
 });

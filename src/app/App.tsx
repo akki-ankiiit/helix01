@@ -1,5 +1,6 @@
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom';
 import { Layout } from './Layout';
+import { RouteError } from './RouteError';
 import { useUI } from '@/store/ui';
 import { ProjectsPage } from '@/features/projects/ProjectsPage';
 import { IntakeWizard } from '@/features/intake/IntakeWizard';
@@ -26,6 +27,7 @@ const router = createBrowserRouter([
   {
     path: '/',
     element: <Layout />,
+    errorElement: <RouteError />,
     children: [
       { index: true, element: <Home /> },
       { path: 'onboarding/who', element: <OnboardingWho /> },

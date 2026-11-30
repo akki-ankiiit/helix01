@@ -49,7 +49,7 @@ function run(nodes: SimNode[], setup: (sim: ReturnType<typeof forceSimulation<Si
 
 export function radiusOf(s: RSource): number {
   if (s.status !== 'relevant') return 2.4;
-  return 4.6 + Math.max(0, Math.min(1, (s.relevance - 0.6) / 0.36)) * 4.4;
+  return 5.2 + Math.max(0, Math.min(1, (s.relevance - 0.6) / 0.36)) * 4.8;
 }
 
 const TYPE_EDGE: Record<string, (rnd: () => number) => Pt> = {

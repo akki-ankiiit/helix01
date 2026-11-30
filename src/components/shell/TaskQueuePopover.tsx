@@ -43,7 +43,7 @@ export function TaskRow({ r, projectName }: { r: RunState; projectName?: string 
   return (
     <div className="flex items-center gap-3 py-2.5">
       <span className="relative inline-flex shrink-0">
-        <AgentBot id={o.id} as="tile" size={24} placement={`queue-${r.id}`} status={o.status} />
+        <AgentBot id={o.id} size={24} placement={`queue-${r.id}`} status={o.status} />
         {r.status === 'running' && <span className="signal-dot absolute -right-1 -top-1" aria-hidden="true" />}
       </span>
       <div className="min-w-0 flex-1">

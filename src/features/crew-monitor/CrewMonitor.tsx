@@ -65,7 +65,7 @@ export function CrewMonitor({ variant = 'sidebar' }: { variant?: 'sidebar' | 'po
                 <div className="px-2 py-2 text-sm text-ink3">No jobs yet</div>
               ) : idle && !needs.length ? (
                 <div className="flex items-center gap-2.5 px-2 py-1.5">
-                  <AgentBot id="conductor" as="mascot" size={32} placement="monitor-idle" status="queued" wakeOnHover />
+                  <AgentBot id="conductor" size={32} placement="monitor-idle" status="queued" wakeOnHover />
                   <span className="text-sm text-ink2">All caught up</span>
                 </div>
               ) : null}

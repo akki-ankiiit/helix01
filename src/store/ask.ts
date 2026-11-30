@@ -26,6 +26,8 @@ interface AskState {
   thinking: 'idle' | 'searching' | 'solving' | 'composing';
   /** agent currently answering */
   speaker: AgentId;
+  /** agent the panel is opened for (Helix when unset) */
+  target?: AgentId;
   push: (m: AskMessage) => void;
   patch: (id: string, p: Partial<AskMessage>) => void;
   set: (p: Partial<AskState>) => void;
@@ -43,13 +45,14 @@ export const useAsk = create<AskState>()((set) => ({
 }));
 
 /** Open Ask Helix, optionally pre-filling a question about a specific field/row. */
-export function openAsk(prefill?: string, context?: string[]) {
+export function openAsk(prefill?: string, context?: string[], target?: AgentId) {
   useUI.getState().set({ askOpen: true });
+  useAsk.getState().set({ target });
   if (prefill !== undefined) useAsk.getState().set({ draft: prefill });
   if (context) useAsk.getState().set({ context });
 }
 
 /** Open Ask Helix addressed to a specialist: "@Arrhenius why …". */
 export function openAskAgent(id: AgentId, question = '', context?: string[]) {
-  openAsk(id === 'conductor' && !question ? '' : `@${agentName(id)} ${question}`.trimEnd() + (question ? '' : ' '), context);
+  openAsk(id === 'conductor' && !question ? '' : `@${agentName(id)} ${question}`.trimEnd() + (question ? '' : ' '), context, id);
 }

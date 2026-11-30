@@ -42,7 +42,7 @@ function Choice({ selected, onClick, children, className }: { selected: boolean;
       onClick={onClick}
       className={cn(
         'relative rounded-xl border bg-surface text-left outline-none transition-[border-color,box-shadow] focus-visible:shadow-glow',
-        selected ? 'border-accent shadow-[0_0_0_1px_var(--accent)]' : 'border-line hover:border-line2',
+        selected ? 'border-accent' : 'border-line hover:border-line2',
         className,
       )}
     >
@@ -62,24 +62,24 @@ const ROLES: { id: Role; label: string; icon: typeof FlaskConical }[] = [
 ];
 
 function ThemePreview({ dark }: { dark?: boolean }) {
-  const bg = dark ? '#07060d' : '#f6f6fa';
-  const sf = dark ? '#0e0c18' : '#ffffff';
-  const ln = dark ? '#201c33' : '#e6e4ef';
-  const tx = dark ? '#2d2846' : '#e6e4ef';
+  const bg = dark ? '#121119' : '#f6f6fa';
+  const sf = dark ? '#1a1923' : '#ffffff';
+  const ln = dark ? '#2c2b3a' : '#e2e0ec';
+  const tx = dark ? '#44435a' : '#e2e0ec';
   return (
     <svg viewBox="0 0 160 90" className="block h-auto w-full rounded-t-[11px]" aria-hidden>
       <rect width="160" height="90" fill={bg} />
       <rect width="40" height="90" fill={sf} />
       <rect x="40" width="0.8" height="90" fill={ln} />
-      <rect x="8" y="10" width="10" height="10" rx="3" fill={dark ? '#aa97ff' : '#6d4aff'} />
+      <rect x="8" y="10" width="10" height="10" rx="3" fill={dark ? '#a898f4' : '#5a3bf0'} />
       {[30, 40, 50, 60].map((y, i) => (
-        <rect key={y} x="8" y={y} width={i === 0 ? 24 : 20} height="4" rx="2" fill={i === 0 ? (dark ? '#aa97ff' : '#6d4aff') : tx} opacity={i === 0 ? 0.6 : 1} />
+        <rect key={y} x="8" y={y} width={i === 0 ? 24 : 20} height="4" rx="2" fill={i === 0 ? (dark ? '#a898f4' : '#5a3bf0') : tx} opacity={i === 0 ? 0.6 : 1} />
       ))}
       <rect x="50" y="12" width="60" height="6" rx="3" fill={tx} />
       <rect x="50" y="28" width="100" height="52" rx="6" fill={sf} stroke={ln} />
       <rect x="58" y="38" width="40" height="4" rx="2" fill={tx} />
       <rect x="58" y="48" width="70" height="4" rx="2" fill={tx} />
-      <rect x="58" y="62" width="26" height="9" rx="3" fill={dark ? '#aa97ff' : '#6d4aff'} />
+      <rect x="58" y="62" width="26" height="9" rx="3" fill={dark ? '#a898f4' : '#5a3bf0'} />
     </svg>
   );
 }
@@ -133,7 +133,7 @@ export function SettingsPage() {
           </Row>
           <Row title="Agent motion">
             <div className="flex items-center gap-3">
-              <AgentBot id="conductor" as="mascot" size={36} placement={`settings-${ui.botMotion}`} status={ui.botMotion === 'lively' ? 'working' : 'idle'} />
+              <AgentBot id="conductor" size={36} placement={`settings-${ui.botMotion}`} status={ui.botMotion === 'lively' ? 'working' : 'idle'} />
               <Tabs
                 value={ui.botMotion}
                 onChange={(v) => ui.set({ botMotion: v })}

@@ -37,7 +37,7 @@ export function DiffPreview({
     <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className={cn('rounded-xl border border-line bg-surface', className)}>
       {title && (
         <div className="flex items-center gap-2 border-b border-line px-4 py-2 text-sm font-medium">
-          <AgentBot id={agent} as="tile" size={24} placement={`diff-${title}`} status={state === 'open' ? 'working' : 'idle'} />
+          <AgentBot id={agent} size={24} placement={`diff-${title}`} status={state === 'open' ? 'working' : 'idle'} />
           <span>{title}</span>
           {state !== 'open' && <span className="ml-auto">{state === 'accepted' ? <StatusPill status="pass" label="Accepted" /> : <Chip tone="pending">Rejected</Chip>}</span>}
         </div>

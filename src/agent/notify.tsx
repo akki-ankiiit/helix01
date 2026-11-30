@@ -13,7 +13,7 @@ function HopBot({ id, placement }: { id: AgentId; placement: string }) {
     const t = setTimeout(() => setHop(false), 700);
     return () => clearTimeout(t);
   }, []);
-  return <AgentBot id={id} as="tile" size={32} placement={placement} status={hop ? 'working' : 'idle'} />;
+  return <AgentBot id={id} size={32} placement={placement} status={hop ? 'working' : 'idle'} />;
 }
 
 /** Completion toast: owner bot + "Woodward finished: …" + "Review results". */
@@ -48,7 +48,7 @@ export function notifyRunning(title: string, agent: AgentId = 'conductor') {
   toast.custom(
     (t) => (
       <div className="flex w-[360px] items-center gap-3 rounded-xl border border-line bg-surface p-3 shadow-pop">
-        <AgentBot id={agent} as="tile" size={32} placement={`toast-${String(t)}`} status="working" />
+        <AgentBot id={agent} size={32} placement={`toast-${String(t)}`} status="working" />
         <div className="text-sm text-ink">{title}</div>
       </div>
     ),

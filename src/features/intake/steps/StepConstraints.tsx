@@ -39,7 +39,7 @@ export function StepConstraints() {
                 key={b.id}
                 data-ai-target={`constraints.budgetBand:${b.id}`}
                 onClick={() => set('budgetBand', b.id, 'Budget band')}
-                className={cn('rounded-xl border bg-surface p-4 text-left transition-shadow', c.budgetBand === b.id ? 'border-accent shadow-glow' : 'border-line hover:border-ink3')}
+                className={cn('rounded-xl border bg-surface p-4 text-left transition-shadow', c.budgetBand === b.id ? 'border-accent' : 'border-line hover:border-ink3')}
               >
                 <div className="mono text-lg font-medium text-accent">{b.range}</div>
                 <div className="mt-1 text-md font-medium">{b.label}</div>
@@ -78,7 +78,7 @@ export function StepConstraints() {
         </div>
         {over && over.kind === 'cost-over-ceiling' && (
           <div role="alert" className="mt-2 flex items-center gap-2 rounded-xl border border-fail/30 bg-[var(--fail-soft)] p-4 text-sm text-fail">
-            <AgentBot id="sentinel" as="tile" placement="constraints-over" size={24} status="low-confidence" />
+            <AgentBot id="sentinel" placement="constraints-over" size={24} status="low-confidence" />
             <span>
               Over ceiling: cheapest known route is ₹ {cheapest.toFixed(2)}/kg (+{over.overPct} %).
             </span>

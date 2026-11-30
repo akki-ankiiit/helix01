@@ -63,7 +63,7 @@ export function AIChip({ meta, label, path, onAccept, onChange }: { meta: AIMeta
           title={edited ? 'Edited by you' : `${name} · ${AGENTS[id].title}`}
           aria-label={edited ? 'Edited by you' : `Filled by ${name}`}
         >
-          {edited ? <HumanAvatar name={user} size={24} /> : <AgentBot id={id} as="tile" placement={`chip-${path ?? label ?? ''}`} status={low ? 'low-confidence' : 'idle'} size={24} />}
+          {edited ? <HumanAvatar name={user} size={24} /> : <AgentBot id={id} placement={`chip-${path ?? label ?? ''}`} status={low ? 'low-confidence' : 'idle'} size={24} />}
         </button>
       )}
     >
@@ -76,7 +76,7 @@ export function AIChip({ meta, label, path, onAccept, onChange }: { meta: AIMeta
         ) : (
           <div className="space-y-2 text-xs">
             <div className="flex items-center gap-2">
-              <AgentBot id={id} as="tile" size={28} placement={`chip-pop-${path ?? label ?? ''}`} status={low ? 'low-confidence' : 'idle'} />
+              <AgentBot id={id} size={28} placement={`chip-pop-${path ?? label ?? ''}`} status={low ? 'low-confidence' : 'idle'} />
               <span className="min-w-0 font-medium text-ink">
                 {name} <span className="font-normal text-ink3">· {AGENTS[id].title}</span>
               </span>

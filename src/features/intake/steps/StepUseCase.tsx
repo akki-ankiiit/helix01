@@ -171,13 +171,13 @@ function GuidedQuestions() {
                   key={o.label}
                   data-ai-target={`guided.${q.id}:${i}`}
                   onClick={() => choose(i)}
-                  className={cn('relative flex h-32 flex-col items-center justify-center gap-2 rounded-xl border bg-surface p-3 text-center transition-shadow', sel ? 'border-accent shadow-glow' : 'border-line hover:border-ink3')}
+                  className={cn('relative flex h-32 flex-col items-center justify-center gap-2 rounded-xl border bg-surface p-3 text-center transition-shadow', sel ? 'border-accent' : 'border-line hover:border-ink3')}
                 >
                   <Icon name={o.icon} size={28} className={sel ? 'text-accent' : 'text-ink2'} />
                   <span className="text-sm font-medium">{o.label}</span>
                   {helix && (
                     <span className="absolute right-2 top-2">
-                      <Pill tone="accent" icon={<AgentBot id="site" as="tile" placement={`guided-opt-${q.id}`} size={20} />}>Helix</Pill>
+                      <Pill tone="accent" icon={<AgentBot id="site" placement={`guided-opt-${q.id}`} size={20} />}>Helix</Pill>
                     </span>
                   )}
                 </button>
@@ -203,7 +203,7 @@ function GuidedQuestions() {
             )}
             {answered !== undefined && d.meta[`guided.${q.id}`]?.by !== 'user' && (
               <span className="ml-auto flex items-center gap-1.5 text-xs text-ink3">
-                <AgentBot id="site" as="tile" size={20} placement="guided-note" /> Answered from your request
+                <AgentBot id="site" size={20} placement="guided-note" /> Answered from your request
               </span>
             )}
           </div>
@@ -222,7 +222,7 @@ export function UnderstoodTable() {
   return (
     <div className="card overflow-hidden">
       <button onClick={() => setOpen((o) => !o)} className="flex w-full items-center gap-2 px-5 py-4 text-left text-sm font-medium">
-        <AgentBot id="site" as="tile" size={24} placement="understood" /> What Arrhenius understood
+        <AgentBot id="site" size={24} placement="understood" /> What Arrhenius understood
         <span className="text-xs text-ink3">· {keys.length}</span>
         <ChevronDown size={16} className={cn('ml-auto transition-transform', open && 'rotate-180')} />
       </button>

@@ -119,7 +119,7 @@ export function GraphsCard({ dataset: base, storeKey, placement, defaultView = '
   const card = (
     <section className={cn('card overflow-hidden', fullscreen && 'fixed inset-3 z-[70] flex flex-col shadow-pop')} aria-label="Graphs">
       <div className="flex min-h-[60px] items-center gap-3 px-5 py-3">
-        <AgentBot id={owner} as="tile" placement={`graphs-${placement}`} status={rt.fitting && sameData ? 'working' : 'idle'} size={28} className="shrink-0" />
+        <AgentBot id={owner} placement={`graphs-${placement}`} status={rt.fitting && sameData ? 'working' : 'idle'} size={28} className="shrink-0" />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2 text-sm font-medium text-ink">
             Graphs

@@ -48,7 +48,7 @@ function Top3() {
                 </div>
                 {reason && (
                   <p className="mt-2 flex items-start gap-1.5 text-xs leading-5 text-ink2">
-                    <AgentBot id="targets" as="tile" size={20} placement={`top3-${slot}`} className="mt-0.5 shrink-0" />
+                    <AgentBot id="targets" size={20} placement={`top3-${slot}`} className="mt-0.5 shrink-0" />
                     <span>{reason}</span>
                   </p>
                 )}
@@ -76,7 +76,7 @@ export function StepTargets() {
       {mode === 'scientist' && d.targets.length > 0 && <Top3 />}
       {mode === 'non-scientist' && d.top3.length > 0 && (
         <div className="card flex flex-wrap items-center gap-2 p-5 text-sm" data-ai-path="top3">
-          <AgentBot id="targets" as="tile" size={24} placement="top3-plain" />
+          <AgentBot id="targets" size={24} placement="top3-plain" />
           <span className="text-ink2">Focus:</span>
           {d.top3.map((x, i) => <Tag key={x} tone="accent">{i + 1}. {nameOf(x, mode)}</Tag>)}
         </div>

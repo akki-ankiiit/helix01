@@ -4,7 +4,6 @@ import { useAgents, type Personality } from '@/store/agents';
 import { useUI, useIsScientist } from '@/store/ui';
 import { AgentBot } from '@/components/agents/AgentBot';
 import { AgentStatusChip, relTime } from '@/components/agents/AgentCard';
-import { ElementTile } from '@/components/agents/Mascot';
 import { Drawer, Tabs } from '@/components/ui/primitives';
 import { Button } from '@/components/ui/Button';
 import { useAgentStatus } from '@/agents/useAgentStatus';
@@ -49,7 +48,6 @@ export function AgentDrawer({ id, onClose }: { id: AgentId | null; onClose: () =
         </span>
         <div className="min-w-0 flex-1">
           <div className="mb-2 flex items-center gap-2">
-            <ElementTile symbol={a.symbol} number={a.number} color={color} size={36} />
             <div className="min-w-0">
               <div className="truncate text-sm font-medium text-ink">{a.fullName}</div>
               <div className="truncate text-xs text-ink3">{a.known}</div>
@@ -71,7 +69,7 @@ export function AgentDrawer({ id, onClose }: { id: AgentId | null; onClose: () =
         <div className="grid grid-cols-7 gap-1">
           {STATES.map((s) => (
             <div key={s} className="flex flex-col items-center gap-1">
-              <AgentBot id={id} preset="console" as="mascot" size={40} status={s} placement={`mood-${s}`} frozen />
+              <AgentBot id={id} preset="console" size={40} status={s} placement={`mood-${s}`} frozen />
               <span className="w-full truncate text-center text-xs text-ink3">{s === 'low-confidence' ? 'unsure' : s}</span>
             </div>
           ))}

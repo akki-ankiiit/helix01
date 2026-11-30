@@ -268,7 +268,7 @@ export function StepBenchmark() {
         </div>
         {d.benchmarks[0] && (
           <p className="flex items-center gap-2 text-sm text-ink2">
-            <AgentBot id="benchmark" as="tile" size={24} placement="bm-plain" /> Matching <span className="font-medium text-ink">{d.benchmarks[0].name}</span>
+            <AgentBot id="benchmark" size={24} placement="bm-plain" /> Matching <span className="font-medium text-ink">{d.benchmarks[0].name}</span>
           </p>
         )}
         <Button variant="ghost" size="sm" onClick={() => userSet('benchmarks', [], 'Benchmark')}>

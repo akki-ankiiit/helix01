@@ -12,15 +12,15 @@
   /* Lab light: cool instrument-white, violet signal accent, ink text */
   --bg: #f6f6fa;
   --surface: #ffffff;
-  --secondary: #f1f0f7;
-  --line: #e6e4ef;
-  --line-2: #d3d0e2;
-  --text: #17152a;
-  --text-2: #4e4b63;
-  --text-3: #67647b;
-  --accent: #6d4aff;
-  --accent-hover: #5a39e6;
-  --accent-soft: #f0ecff;
+  --secondary: #efeff6;
+  --line: #e2e0ec;
+  --line-2: #c4c1d6;
+  --text: #171526;
+  --text-2: #474460;
+  --text-3: #5d5a75;
+  --accent: #5a3bf0;
+  --accent-hover: #4a2ed6;
+  --accent-soft: #ece8ff;
   --accent-glow: rgba(109, 74, 255, 0.22);
   --suggest: #e0559b;
   --on-accent: #ffffff;
@@ -34,61 +34,61 @@
   --term-line: #e8e5f3;
   --term-head: #f5f3fc;
   --term-scan: rgba(40, 20, 120, 0.022);
-  --pass: #127a52;
-  --borderline: #9a6400;
-  --fail: #c2344a;
-  --info: #2563c9;
-  --pass-soft: #e5f4ec;
-  --borderline-soft: #fbf1dc;
-  --fail-soft: #fbe9ec;
-  --info-soft: #e8effc;
-  --grid-dot: rgba(23, 21, 42, 0.07);
-  --grid-line: rgba(109, 74, 255, 0.05);
+  --pass: #0f6e49;
+  --borderline: #865600;
+  --fail: #b42a41;
+  --info: #1f58bd;
+  --pass-soft: #e3f3ea;
+  --borderline-soft: #faefd6;
+  --fail-soft: #fae6ea;
+  --info-soft: #e6edfb;
+  --grid-dot: rgba(23, 21, 38, 0.05);
+  --grid-line: transparent;
   --shadow: 0 1px 2px rgba(23, 21, 42, 0.05);
   --shadow-lg: 0 18px 44px -14px rgba(35, 20, 90, 0.22), 0 2px 6px rgba(23, 21, 42, 0.05);
-  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--accent) 24%, transparent);
+  --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
   color-scheme: light;
 }
 
 .dark {
   /* Control room: violet-black, violet signal, phosphor green for live terminal output */
-  --bg: #07060d;
-  --surface: #0e0c18;
-  --secondary: #151223;
-  --line: #201c33;
-  --line-2: #2d2846;
-  --text: #ece9f7;
-  --text-2: #a7a2c0;
-  --text-3: #857fa0;
-  --accent: #aa97ff;
-  --accent-hover: #bbaaff;
-  --accent-soft: #221b3d;
-  --accent-glow: rgba(170, 151, 255, 0.26);
-  --suggest: #ff8fc4;
-  --on-accent: #1c1238;
-  --term: #7dff9b;
-  --term-bg: #05040b;
-  --term-ink: #cdc8e6;
-  --term-dim: #7a7496;
-  --term-acc: #aa97ff;
-  --term-warn: #f2c25b;
-  --term-err: #ff7d8f;
-  --term-line: rgba(170, 151, 255, 0.10);
-  --term-head: rgba(170, 151, 255, 0.04);
-  --term-scan: rgba(255, 255, 255, 0.025);
-  --pass: #5fe3a1;
-  --borderline: #f2c25b;
-  --fail: #ff7d8f;
-  --info: #7fb2ff;
-  --pass-soft: #0e2a1e;
-  --borderline-soft: #2a2312;
-  --fail-soft: #2e141a;
-  --info-soft: #101f36;
-  --grid-dot: rgba(190, 180, 255, 0.06);
-  --grid-line: rgba(170, 151, 255, 0.045);
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-lg: 0 24px 56px -16px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(170, 151, 255, 0.05);
-  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--accent) 26%, transparent);
+  --bg: #09080d;
+  --surface: #1e1d2a;
+  --secondary: #2b2a3a;
+  --line: #3c3b55;
+  --line-2: #54536f;
+  --text: #ebe9f3;
+  --text-2: #b8b5ca;
+  --text-3: #9996b0;
+  --accent: #a898f4;
+  --accent-hover: #bcaffa;
+  --accent-soft: #2c2646;
+  --accent-glow: rgba(168, 152, 244, 0.08);
+  --suggest: #f59ac8;
+  --on-accent: #16112b;
+  --term: #86dba6;
+  --term-bg: #0c0b12;
+  --term-ink: #cbc8dc;
+  --term-dim: #8f8ca6;
+  --term-acc: #a898f4;
+  --term-warn: #e6bf70;
+  --term-err: #f2919f;
+  --term-line: rgba(255, 255, 255, 0.08);
+  --term-head: rgba(255, 255, 255, 0.03);
+  --term-scan: transparent;
+  --pass: #72d6a6;
+  --borderline: #e6bf70;
+  --fail: #f2919f;
+  --info: #8fb5f0;
+  --pass-soft: #15291f;
+  --borderline-soft: #2a2415;
+  --fail-soft: #2d1b20;
+  --info-soft: #16233a;
+  --grid-dot: rgba(190, 180, 255, 0.04);
+  --grid-line: transparent;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 18px 40px -16px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
   color-scheme: dark;
 }
 
@@ -143,15 +143,9 @@ body,
 .app-main::-webkit-scrollbar {
   display: none;
 }
-/* Lab canvas: a faint blueprint grid with a soft signal glow at the top */
+/* Canvas: flat. A grid and glow behind the content competes with the data for attention, so the page stays one calm surface. */
 .app-main {
   background-color: var(--bg);
-  background-image:
-    radial-gradient(1200px 420px at 70% -120px, color-mix(in srgb, var(--accent) 9%, transparent), transparent 70%),
-    linear-gradient(var(--grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-  background-size: auto, 32px 32px, 32px 32px;
-  background-attachment: local, local, local;
 }
 .page-content {
   max-width: 1360px;
@@ -384,10 +378,10 @@ a {
 
   /* Controls: inputs 40 px, small 32 px */
   .input {
-    @apply h-10 w-full rounded-md border border-line bg-surface px-3 text-sm text-ink outline-none placeholder:text-ink3 focus:border-accent focus:shadow-glow disabled:opacity-60;
+    @apply h-10 w-full rounded-md border border-line2 bg-surface px-3 text-sm text-ink outline-none placeholder:text-ink3 focus:border-[1.5px] focus:border-accent disabled:opacity-60;
     transition: border-color 150ms ease, box-shadow 150ms ease;
   }
-  .input:hover:not(:focus):not(:disabled) { border-color: var(--line-2); }
+  .input:hover:not(:focus):not(:disabled) { border-color: var(--text-3); }
   textarea.input { @apply h-auto py-2.5 leading-6; }
   select.input {
     @apply appearance-none pr-9;
@@ -420,6 +414,23 @@ a {
   }
 }
 
+/* ---------- Knowledge map orbs (literature review) ---------- */
+.orb-float { animation: orb-float 5s ease-in-out infinite; }
+.orb-halo { transform-box: fill-box; transform-origin: center; animation: orb-halo 3.4s ease-in-out infinite; }
+.orb-spin { transform-origin: 0 0; animation: orb-spin 5s linear infinite; }
+.orb-pop { transform-origin: 0 0; animation: orb-pop 650ms cubic-bezier(0.2, 1.4, 0.4, 1) 1; }
+.orb-burst { transform-origin: 0 0; animation: orb-burst 900ms ease-out 1 forwards; }
+.orb-burst-loop { transform-origin: 0 0; animation: orb-burst 2.2s ease-out infinite; }
+.flow-dash { animation: flow-dash 1.2s linear infinite; }
+.orb-body { transform-origin: 0 0; transition: transform 200ms cubic-bezier(0.2, 1.4, 0.4, 1); }
+.orb-node:hover .orb-body { transform: scale(1.3); }
+@keyframes orb-float { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(var(--fx, 1px), var(--fy, 1px)); } }
+@keyframes orb-spin { to { transform: rotate(360deg); } }
+@keyframes orb-halo { 0%, 100% { opacity: 0.55; transform: scale(1); } 50% { opacity: 1; transform: scale(1.14); } }
+@keyframes orb-pop { 0% { transform: scale(0.55); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+@keyframes orb-burst { 0% { opacity: 0.7; transform: scale(0.8); } 100% { opacity: 0; transform: scale(2.6); } }
+@keyframes flow-dash { to { stroke-dashoffset: -14; } }
+
 /* Buttons: pressed feedback; hover only where hover is real. */
 .btn:active:not(:disabled) { transform: scale(0.98); }
 @media (hover: hover) and (pointer: fine) {
@@ -448,18 +459,6 @@ a {
 .lucide {
   stroke-width: 1.6px;
 }
-
-/* ---------- Element tiles (agents at small sizes) ---------- */
-.element-tile.is-working::after {
-  content: '';
-  position: absolute;
-  inset: -3px;
-  border-radius: inherit;
-  border: 1.5px solid var(--tile);
-  opacity: 0;
-  animation: tile-ping 1.6s ease-out infinite;
-}
-@keyframes tile-ping { 0% { opacity: 0.7; transform: scale(0.92); } 100% { opacity: 0; transform: scale(1.18); } }
 
 /* ---------- Sidebar ---------- */
 .nav-item {
@@ -530,7 +529,8 @@ a {
   box-shadow: var(--shadow);
 }
 .term::before {
-  /* scanlines */
+  /* scanlines (off) */
+  display: none;
   content: '';
   position: absolute;
   inset: 0;
@@ -554,7 +554,7 @@ a {
 .term-acc { color: var(--term-acc); }
 .term-warn { color: var(--term-warn); }
 .term-err { color: var(--term-err); }
-.dark .term-glow { text-shadow: 0 0 8px color-mix(in srgb, var(--term) 55%, transparent); }
+.dark .term-glow { text-shadow: none; }
 /* controls inside the terminal follow its own ink */
 .term .btn-ghost { color: var(--term-dim); }
 @media (hover: hover) and (pointer: fine) {
@@ -600,3 +600,10 @@ a {
 @media (prefers-reduced-motion: reduce) {
   .scan-bar::after, .signal-dot, .term-cursor { animation: none; }
 }
+
+/* Dark mode: no glowing effects. Highlights are solid colour and a clear border, never a halo, pulse or sweep. */
+.dark .monitor-hairline { animation: none; opacity: 0.35; }
+.dark .signal-dot { animation: none; box-shadow: none; }
+.dark .ai-shimmer::after { display: none; }
+.dark .pulse-ring { animation: none; }
+.dark .scan-bar { background: color-mix(in srgb, var(--accent) 10%, transparent); }

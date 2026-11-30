@@ -67,7 +67,7 @@ export function FlowRail({ current, done, iteration = 1, looping, branch, compac
             <AnimatePresence>
               {looping && (
                 <motion.div
-                  className="absolute h-2.5 w-2.5 rounded-full bg-accent shadow-[0_0_10px_var(--accent)]"
+                  className="absolute h-2.5 w-2.5 rounded-full bg-accent"
                   initial={{ right: -6, opacity: 0, top: 16 }}
                   animate={{ 
                     right: ['-6px', '-6px', 'calc(100% - 6px)', 'calc(100% - 6px)'],
